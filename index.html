@@ -184,7 +184,7 @@ function proposeCode(prenom,nom){
 let view={tab:'deps'};
 function go(v){view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go({tab:b.dataset.tab}));
-$('#backBtn').onclick=()=>go({tab:view.tab});
+$('#backBtn').onclick=()=>{if(view.fiche)return go({tab:view.tab});if(view.tab==='add'){addState.step=addState.step==='review'&&addState.text?'text':'start';render()}};
 $('#gear').onclick=settings;
 
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
@@ -203,7 +203,7 @@ function bindEye(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=
 function render(){
   document.documentElement.style.setProperty('--fs',S.settings.fs+'px');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
-  $('#backBtn').style.visibility=view.fiche?'visible':'hidden';
+  $('#backBtn').style.visibility=(view.fiche||(view.tab==='add'&&!view.fiche&&addState.step!=='start'))?'visible':'hidden';
   const app=$('#app');
   app.innerHTML=view.fiche?fiche(view.fiche):({deps:deposantes,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
   bindEye(app);(binders[view.fiche?'fiche':view.tab]||(()=>{}))(app);
