@@ -21,7 +21,7 @@
    LAYOUT: une colonne centrée (téléphone et ordinateur), barre d'onglets en bas */
 :root{color-scheme:light;--bg:#fff;--blk:#F3F2F0;--ink:#3B2416;--mute:#7E6F64;--terra:#873D24;--link:#1F5FA8;--saf:#E9A825;--ok:#2E7D4F;--due:#B9773A;--dueBg:#F6EADB;--line:#E3DFDA;--red:#B3261E;--kraft:#C9A57A}
 *{box-sizing:border-box;min-width:0}
-html{font-size:var(--fs,18px);-webkit-text-size-adjust:100%}
+html{font-size:var(--fs,16px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -159,7 +159,7 @@ function sample(){
     ['d4','Robe Isabel Marant',520],['d4','Bottines Repetto',300,prev+'-11']];
   const n={};const items=L.map(([dep,lib,prix,sold])=>{n[dep]=(n[dep]||0)+1;const c=d.find(x=>x.id===dep).code+n[dep];
     return{id:uid(),depId:dep,code:c,libelle:lib,prix,photo:null,ajoute:prev+'-01',vendu:sold?{date:sold,prix,pct:25,part:Math.round(prix*.25)}:null}});
-  return{deps:d,items,achats:[],paiements:[],settings:{fs:18,pct:25,sign:'Eva'},hide:false,lastSave:null,exemple:true};
+  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:25,sign:'Eva',v:2},hide:false,lastSave:null,exemple:true};
 }
 
 /* ---------- calculs ---------- */
@@ -510,7 +510,7 @@ function settings(){
   modal(`<h2>Réglages</h2>
   <p><button class="lnk" id="sx">⤓ Sauvegarder en Excel</button></p>
   <p><span class="mute">Importer mes anciens Excel</span><br><span class="small mute">Disponible dès qu'on aura un de ses fichiers.</span></p>
-  <label>Taille du texte</label><div class="seg" id="fsz">${[[18,'Normal'],[21,'Grand'],[24,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div>
+  <label>Taille du texte</label><div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div>
   <label for="dp">% pour les nouvelles déposantes</label><input id="dp" type="number" value="${S.settings.pct}">
   <label for="sg">Signature des e-mails</label><input id="sg" value="${esc(S.settings.sign)}">
   ${S.exemple?'<p style="margin-top:20px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
@@ -548,7 +548,7 @@ async function exportXL(){
 }
 
 /* ---------- démarrage ---------- */
-(async()=>{S=await load();if(!S){S=sample();save()}render()})();
+(async()=>{S=await load();if(!S){S=sample();save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}render()})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
