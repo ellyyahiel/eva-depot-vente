@@ -215,7 +215,6 @@ const binders={};
 function deposantes(){
   const list=[...S.deps].sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr'));
   return `<h1>Déposantes</h1>
-  ${S.exemple?'<p class="small mute">Données d\'exemple pour essayer. Vous pourrez les effacer dans les réglages.</p>':''}
   <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
   <div style="display:flex;justify-content:flex-end;margin-top:14px">${eyeBtn()}</div>
   <div id="dl">${list.map(d=>{const it=itemsOf(d.id);return `<button class="row" data-dep="${esc(d.id)}" data-n="${esc(norm(d.prenom+' '+d.nom+' '+d.code))}">
