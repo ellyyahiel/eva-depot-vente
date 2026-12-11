@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Eva">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,11 +29,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:20;background:#000;height:calc(64px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:grid;grid-template-columns:56px 1fr 56px;align-items:center}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #141413;height:calc(64px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:grid;grid-template-columns:100px 1fr 100px;align-items:center}
+.top .left{display:flex;align-items:center;padding-left:4px}
 .logo{justify-self:center;width:52px;height:52px;display:block}
 .icobtn{background:none;border:0;width:48px;height:48px;display:grid;place-items:center;cursor:pointer;color:inherit;padding:0}
-.top .icobtn{color:#fff;justify-self:center}
-.back{color:#fff}
+.top .icobtn{color:var(--ink)}
+.back{color:var(--ink)}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 main{max-width:760px;margin:0 auto;padding:20px 18px calc(95px + env(safe-area-inset-bottom))}
 h1{font-size:1.6rem;line-height:1.15;margin:4px 0 16px;font-weight:700}
@@ -77,7 +78,7 @@ nav.tabs svg.i{width:26px;height:26px}
 .pop .x{position:absolute;top:6px;right:6px}
 .pop h2{margin:0 0 14px;padding-right:44px;font-size:1.25rem}
 @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-.ov.topsheet{top:calc(64px + env(safe-area-inset-top));place-items:start center;padding:0;z-index:15}
+.ov.topsheet{top:calc(64px + env(safe-area-inset-top));place-items:start start;padding:0;z-index:15}
 .topsheet .pop{width:min(760px,100%);max-height:calc(100vh - 180px);animation:drop .25s ease-out}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
 .stamp{display:inline-block;border:3px solid var(--terra);color:var(--terra);font-weight:700;font-size:1.6rem;padding:4px 18px;transform:rotate(-8deg);animation:stamp .35s ease-out}
@@ -101,9 +102,12 @@ nav.tabs svg.i{width:26px;height:26px}
 </style>
 
 <header class="top">
-  <button class="icobtn back" id="backBtn" aria-label="Retour" style="visibility:hidden"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="left">
+    <button class="icobtn" id="menuBtn" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icobtn back" id="backBtn" aria-label="Retour" style="visibility:hidden"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
   <img class="logo" alt="Eva Circular Luxury" src="data:image/png;base64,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">
-  <button class="icobtn" id="gear" aria-label="Réglages"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <span></span>
 </header>
 
 <main id="app"><p class="mute">Chargement…</p></main>
@@ -186,7 +190,7 @@ let hist=[];
 function go(v,noHist){if(!noHist&&JSON.stringify(v)!==JSON.stringify(view)){hist.push(view);if(hist.length>30)hist.shift()}view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go({tab:b.dataset.tab}));
 $('#backBtn').onclick=()=>{if(view.tab==='add'&&!view.fiche&&addState.step!=='start'){addState.step=addState.step==='review'&&addState.text?'text':'start';return render()}if(hist.length)return go(hist.pop(),true);if(view.fiche)go({tab:view.tab},true)};
-$('#gear').onclick=settings;
+$('#menuBtn').onclick=settings;
 
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function modal(html,mount,top){
@@ -204,10 +208,10 @@ function bindEye(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=
 function render(){
   document.documentElement.style.setProperty('--fs',S.settings.fs+'px');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
-  $('#backBtn').style.visibility=(view.fiche||hist.length||(view.tab==='add'&&!view.fiche&&addState.step!=='start'))?'visible':'hidden';
+  $('#backBtn').style.visibility=(view.fiche||view.page||hist.length||(view.tab==='add'&&!view.fiche&&addState.step!=='start'))?'visible':'hidden';
   const app=$('#app');
-  app.innerHTML=view.fiche?fiche(view.fiche):({deps:deposantes,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
-  bindEye(app);(binders[view.fiche?'fiche':view.tab]||(()=>{}))(app);
+  app.innerHTML=view.page==='email'?emailPage():view.fiche?fiche(view.fiche):({deps:deposantes,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
+  bindEye(app);(binders[view.page==='email'?'email':view.fiche?'fiche':view.tab]||(()=>{}))(app);
 }
 const binders={};
 
@@ -508,20 +512,45 @@ binders.pay=r=>{
 
 /* ---------- Réglages ---------- */
 function settings(){
-  modal(`<h2>Réglages</h2>
-  <p><button class="lnk" id="sx">⤓ Sauvegarder en Excel</button></p>
-  <p><span class="mute">Importer mes anciens Excel</span><br><span class="small mute">Disponible dès qu'on aura un de ses fichiers.</span></p>
-  <label>Taille du texte</label><div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div>
-  <label for="dp">% pour les nouvelles déposantes</label><input id="dp" type="number" value="${S.settings.pct}">
-  <label for="sg">Signature des e-mails</label><input id="sg" value="${esc(S.settings.sign)}">
-  ${S.exemple?'<p style="margin-top:20px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
+  modal(`<h2>Menu</h2>
+  <button class="row" id="sx"><span class="grow">⤓ Sauvegarder en Excel<br><span class="small mute">${S.lastSave?esc(S.lastSave):'jamais sauvegardé'}</span></span></button>
+  <div class="row" style="cursor:default;display:block"><div style="margin-bottom:8px">Taille du texte</div><div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="row" style="cursor:default"><label for="dp" class="grow" style="margin:0;font-weight:400">% pour les nouvelles déposantes</label><input id="dp" type="number" inputmode="numeric" value="${S.settings.pct}" style="width:80px;min-height:44px;text-align:right"></div>
+  <button class="row" id="em"><span class="grow">✉ E-mail mensuel et signature</span><span class="mute">›</span></button>
+  <div class="row" style="cursor:default"><span class="grow mute">Importer mes anciens Excel</span><span class="small mute">bientôt</span></div>
+  ${S.exemple?'<p style="margin-top:16px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
     p.querySelectorAll('#fsz button').forEach(b=>b.onclick=()=>{S.settings.fs=+b.dataset.v;save();render();p.querySelectorAll('#fsz button').forEach(x=>x.classList.toggle('on',x===b))});
     p.querySelector('#dp').onchange=e=>{S.settings.pct=+e.target.value||25;save()};
-    p.querySelector('#sg').onchange=e=>{S.settings.sign=e.target.value;save()};
-    p.querySelector('#sx').onclick=exportXL;
+    p.querySelector('#sx').onclick=()=>{close();exportXL()};
+    p.querySelector('#em').onclick=()=>{close();go({tab:view.tab,page:'email'})};
     const w=p.querySelector('#wipe');if(w)w.onclick=()=>{w.outerHTML='<span>Sûre ? </span><button class="lnk" id="wipe2" style="color:var(--red)">Oui, tout effacer</button>';p.querySelector('#wipe2').onclick=()=>{const st=S.settings;S={deps:[],items:[],achats:[],paiements:[],settings:st,hide:false,lastSave:null,exemple:false};save();close();go({tab:'deps'})}};
   },true);
 }
+
+/* ---------- E-mail mensuel (textes modifiables) ---------- */
+const EMAIL_DEF={objet:'Eva Circular Luxury – Vos ventes de [mois]',bonjour:'Bonjour [prénom],',intro:'Voici le récapitulatif de vos ventes du mois de [mois] chez Eva Circular Luxury.',fin:'Merci pour votre confiance,',sign:'Eva'};
+function emailT(){S.settings.email=S.settings.email||{...EMAIL_DEF,sign:S.settings.sign||'Eva'};return S.settings.email}
+function emailPage(){
+  const t=emailT();
+  const f=(k,l,area)=>`<label for="e_${k}">${l}</label>${area?`<textarea id="e_${k}" data-k="${k}" style="min-height:90px">${esc(t[k])}</textarea>`:`<input id="e_${k}" data-k="${k}" value="${esc(t[k])}">`}`;
+  return `<h1>E-mail mensuel</h1>
+  <p class="small mute" style="margin-top:-8px">[prénom] et [mois] sont remplacés automatiquement pour chaque déposante.</p>
+  ${f('objet','Objet')}${f('bonjour','Salutation')}${f('intro','Phrase d\'introduction',1)}${f('fin','Phrase de fin')}${f('sign','Signature')}
+  <h2>Aperçu</h2>
+  <div class="blk" id="prev"></div>
+  <p style="text-align:center;margin-top:14px"><button class="lnk" id="reset">Remettre les textes d'origine</button></p>`;
+}
+function emailPreview(){const t=emailT(),rep=s=>esc(s).replace(/\[prénom\]/g,'Caroline').replace(/\[mois\]/g,'novembre');
+  return `<div class="small mute">Objet : ${rep(t.objet)}</div><div style="background:#000;margin:10px -18px;padding:10px;text-align:center"><img src="${document.querySelector('.logo').src}" alt="" style="width:56px;height:56px"></div>
+  <p>${rep(t.bonjour)}</p><p>${rep(t.intro)}</p><p style="font-weight:600;margin-bottom:4px">Vendu en novembre</p>
+  <div class="kv"><span>Jupe Balenciaga noire</span><span class="nw">590 ₪</span></div><div class="kv"><span>Foulard Hermès soie</span><span class="nw">150 ₪</span></div>
+  <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700"><span>À vous reverser</span><span class="nw">…</span></div>
+  <p>${rep(t.fin)}<br>${rep(t.sign)}</p>`}
+binders.email=r=>{
+  const t=emailT(),pv=r.querySelector('#prev');pv.innerHTML=emailPreview();
+  r.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{t[i.dataset.k]=i.value;if(i.dataset.k==='sign')S.settings.sign=i.value;save();pv.innerHTML=emailPreview()});
+  r.querySelector('#reset').onclick=()=>{S.settings.email={...EMAIL_DEF};save();render()};
+};
 
 /* ---------- Export Excel (format de son tableau) ---------- */
 async function exportXL(){
