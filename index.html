@@ -113,6 +113,7 @@ nav.tabs svg.i{width:26px;height:26px}
 .eye{background:none;border:0;cursor:pointer;color:var(--mute);padding:4px;display:inline-grid;vertical-align:middle}
 /* arrondi 5 px sur tous les blocs, cases, pastilles et boutons (13 déc.) */
 .btn,.blk,.stat,.card,input,select,textarea,.due,.lab,.okchip,.thumb,.missing,.pop,.toast,.oldchip,.stamp,.seg button{border-radius:5px}
+.btn{border-radius:10px}
 .card{overflow:hidden}
 .sold-flag,.tag{border-radius:4px}
 .seg{gap:6px}
@@ -611,7 +612,7 @@ function ajouter(){
     <div style="display:flex;gap:8px;align-items:center"><select id="ad" style="flex:1"><option value="">Choisir une déposante</option>${opts.map(o=>`<option value="${esc(o.id)}" ${d&&d.id===o.id?'selected':''}>${esc(o.prenom)} ${esc(o.nom)} · ${esc(o.code)}</option>`).join('')}</select><button class="btn" id="adNew" aria-label="Nouvelle déposante" title="Nouvelle déposante" style="min-height:52px;min-width:52px;padding:0 14px;font-size:1.6rem;line-height:1">+</button></div>
     ${d?`<p>Premier code : <b>${esc(d.code)}${nextNum(d.code)}</b> ✓</p>`:'<p class="mute small">Choisissez d\'abord la déposante, puis :</p>'}
     <div class="big2"><button class="btn" id="voice">Écrire</button>
-    <label class="btn ghost" style="margin:0;cursor:pointer">Importer ou prendre des photos<input id="photos" type="file" accept="image/*" multiple hidden ${d?'':'disabled'}></label></div>`;
+    <button class="btn ghost" id="photos">Photos</button></div>`;
   }
   if(addState.step==='text')return `<h1>Valise de ${esc(d.prenom)}</h1>
     <p class="mute">Dites ou écrivez chaque vêtement suivi de son prix. Pour dicter, touchez le micro du clavier.</p>
@@ -630,7 +631,7 @@ function ajouter(){
     <div class="prices"><label>Prix estimé<input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Estimé" ${l.prix==null&&(l.lib||l.photo)?'style="border-color:var(--red)"':''}></label><label>Prix de vente<input data-f="vente" type="number" inputmode="numeric" value="${l.vente??''}" placeholder="${l.prix??'Vente'}"></label></div>
     <div class="small mute" data-ex style="grid-column:1/-1;margin-top:-2px">${l.prix!=null?`Estimation d'échange (${d.pct} %) : ${fmt(l.prix*d.pct/100)}`:''}</div>
   </div>`).join('')}</div>
-  <p style="margin-top:12px;display:flex;gap:22px;flex-wrap:wrap"><button class="lnk" id="more">+ Ajouter une ligne</button><label class="lnk" style="display:inline;margin:0;font-weight:400;cursor:pointer">+ Ajouter des photos<input id="morePh" type="file" accept="image/*" multiple hidden></label></p>
+  <p style="margin-top:12px;display:flex;gap:22px;flex-wrap:wrap"><button class="lnk" id="more">+ Ajouter une ligne</button><button class="lnk" id="morePh">+ Ajouter des photos</button></p>
   <p>Codes : <b>${esc(d.code)}${first} → ${esc(d.code)}${first+L.length-1}</b> · <button class="lnk" id="chg">Changer les codes</button></p>
   <div class="btnrow"><button class="btn" id="saveV">Enregistrer ${L.length} vêtement${L.length>1?'s':''}</button></div>
   <p style="text-align:center"><button class="lnk" id="cancel">Annuler</button></p>`;
@@ -644,6 +645,19 @@ function askLose(fn,titre,texte){
   <div class="big2"><button class="btn" id="keep">Non, je continue</button><button class="btn ghost" id="lose">Oui, tout effacer</button></div>`,(p,close)=>{
     p.querySelector('#keep').onclick=close;
     p.querySelector('#lose').onclick=()=>{close();fn()};
+  });
+}
+/* menu Photos : prendre, importer des photos, importer un dossier (13 déc.) */
+function photoMenu(onFiles){
+  const b='class="btn" style="margin:0;cursor:pointer;width:100%;max-width:320px"',g='class="btn ghost" style="margin:0;cursor:pointer;width:100%;max-width:320px"';
+  modal(`<h2>Photos</h2><div class="big2">
+  <label ${b}>Prendre des photos<input type="file" accept="image/*" capture="environment" hidden data-pm></label>
+  <label ${g}>Importer des photos<input type="file" accept="image/*" multiple hidden data-pm></label>
+  <label ${g}>Importer un dossier<input type="file" multiple webkitdirectory hidden data-pm></label></div>`,(p,close)=>{
+    p.querySelectorAll('[data-pm]').forEach(i=>i.onchange=()=>{
+      const fs=[...i.files].filter(f=>(f.type||'').startsWith('image/')||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));
+      close();if(fs.length)onFiles(fs);else toast('Aucune photo trouvée');
+    });
   });
 }
 function parseValise(t){
@@ -660,10 +674,10 @@ binders.add=r=>{
   if(sel)sel.onchange=()=>{if(sel.value==='__new')return newDep(d=>{addState={depId:d.id,step:'start'};go({tab:'add'})});addState={depId:sel.value||null,step:'start'};render()};
   const an=r.querySelector('#adNew');if(an)an.onclick=()=>newDep(d=>{addState={depId:d.id,step:'start'};go({tab:'add'})});
   const v=r.querySelector('#voice');if(v)v.onclick=()=>{if(!addState.depId){toast('Choisissez d\'abord la déposante');r.querySelector('#ad').focus();return}addState={...addState,step:'review',text:'',lines:[{lib:'',prix:null,photo:null}],first:nextNum(dep(addState.depId).code)};render()};
-  const pl=r.querySelector('label.btn.ghost');if(pl&&!addState.depId)pl.onclick=e=>{e.preventDefault();toast('Choisissez d\'abord la déposante');r.querySelector('#ad').focus()};
-  const ph=r.querySelector('#photos');if(ph)ph.onchange=async()=>{const fs=[...ph.files];if(!fs.length)return;toast('Préparation des photos…');
-    const lines=[];for(const f of fs)lines.push({lib:'',prix:null,photo:await resize(f)});
-    addState={...addState,step:'review',lines,first:nextNum(dep(addState.depId).code)};render()};
+  const ph=r.querySelector('#photos');if(ph)ph.onclick=()=>{if(!addState.depId){toast('Choisissez d\'abord la déposante');r.querySelector('#ad').focus();return}
+    photoMenu(async fs=>{toast('Préparation des photos…');
+      const lines=[];for(const f of fs)lines.push({lib:'',prix:null,photo:await resize(f)});
+      addState={...addState,step:'review',lines,first:nextNum(dep(addState.depId).code)};render()})};
   const tx=r.querySelector('#tx');
   if(tx){tx.focus();tx.oninput=()=>addState.text=tx.value;
     r.querySelector('#next').onclick=()=>{const lines=parseValise(tx.value);if(!lines.length)return toast('Écrivez au moins un vêtement');addState={...addState,step:'review',lines,first:nextNum(dep(addState.depId).code)};render()}}
@@ -677,9 +691,9 @@ binders.add=r=>{
     row.querySelector('[data-f=photo]').onchange=async e=>{const f=e.target.files[0];if(f){l.photo=await resize(f);render()}};
   });
   r.querySelector('#more').onclick=()=>{addState.lines.push({lib:'',prix:null,photo:null});render()};
-  r.querySelector('#morePh').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Préparation des photos…');
+  r.querySelector('#morePh').onclick=()=>photoMenu(async fs=>{toast('Préparation des photos…');
     const L=addState.lines;if(L.length===1&&!L[0].lib.trim()&&L[0].prix==null&&!L[0].photo)L.pop();
-    for(const f of fs)L.push({lib:'',prix:null,photo:await resize(f)});render()};
+    for(const f of fs)L.push({lib:'',prix:null,photo:await resize(f)});render()});
   r.querySelector('#chg').onclick=()=>{const d=dep(addState.depId);modal(`<h2>Changer les codes</h2><label for="fc">Premier numéro</label><div style="display:flex;align-items:center;gap:8px"><b>${esc(d.code)}</b><input id="fc" type="number" inputmode="numeric" value="${addState.first}"></div><div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">Renuméroter</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=()=>{const n=+p.querySelector('#fc').value;if(n>0){addState.first=n;close();render()}}})};
   r.querySelector('#saveV').onclick=()=>{
     const d=dep(addState.depId),L=addState.lines;
