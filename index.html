@@ -214,6 +214,18 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
+/* bloc des ventes, page Articles (13 déc.) */
+.sblk{padding:12px 18px 15px;margin-bottom:16px}
+.sseg{display:flex;background:#fff;border-radius:20px;padding:3px;margin:0 0 10px}
+.sseg button{flex:1;border:0;background:none;padding:7px 0;border-radius:20px;font-weight:600;font-size:14px;color:var(--mute);cursor:pointer;font-family:inherit}
+.sseg button.on{background:var(--terra);color:#fff}
+.sblk .money{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cmp{display:inline-block;background:#E4F1E8;color:var(--ok);border-radius:20px;padding:2px 8px;font-size:12.5px;font-weight:700;letter-spacing:0}
+.cmp.down{background:#F6E1DE;color:var(--red)}
+.stri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stri div{background:#fff;border-radius:5px;padding:8px 4px;text-align:center}
+.stri b{display:block;font-size:18px;line-height:1.3;white-space:nowrap}.stri span{font-size:12px;color:var(--mute)}
+
 /* relecture en tableau compact (13 déc.) */
 .vsub{margin:-8px 0 14px}
 .vh,.line.vr{display:grid;grid-template-columns:52px 1fr 64px 64px;gap:8px;align-items:center}
@@ -742,15 +754,33 @@ function actionsPopup(all){
 }
 const FILT=[['all','Tout',''],['boutique','En boutique','en boutique'],['reserve','En réserve','en réserve'],['sold','Vendu','vendus'],['out','Retiré','retirés']];
 const pfMatch=(i,f)=>{const e=etat(i);return f==='all'||(f==='sold'?e==='vendu':f==='out'?(e==='rendu'||e==='retire'):e===f)};
+/* bloc des ventes en haut de la page Articles (maquette B, 13 déc.) */
+const MOISC2=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+function perRange(per,back){const n=new Date();n.setHours(0,0,0,0);let a,b,lab,cmp;
+  if(per==='semaine'){a=new Date(n);a.setDate(n.getDate()-n.getDay()-7*back);b=new Date(a);b.setDate(a.getDate()+7);lab='cette semaine';cmp='sem. dernière'}
+  else if(per==='annee'){a=new Date(n.getFullYear()-back,0,1);b=new Date(n.getFullYear()-back+1,0,1);lab='en '+a.getFullYear();cmp=String(n.getFullYear()-1)}
+  else{a=new Date(n.getFullYear(),n.getMonth()-back,1);b=new Date(n.getFullYear(),n.getMonth()-back+1,1);lab='en '+MOIS[a.getMonth()];const pm=new Date(n.getFullYear(),n.getMonth()-1,1);cmp=MOISC2[pm.getMonth()]}
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return{a:iso(a),b:iso(b),lab,cmp}}
+const inPer=(i,R)=>i.vendu&&i.vendu.date>=R.a&&i.vendu.date<R.b;
+function salesBlock(){const per=S.settings.artPer||'mois',R=perRange(per,0),P=perRange(per,1);
+  const cur=S.items.filter(i=>inPer(i,R)),prev=S.items.filter(i=>inPer(i,P));
+  const tot=cur.reduce((t,i)=>t+i.vendu.prix,0),ptot=prev.reduce((t,i)=>t+i.vendu.prix,0),kept=cur.reduce((t,i)=>t+i.vendu.prix-(i.vendu.part||0),0);
+  const pc=ptot?Math.round((tot-ptot)/ptot*100):null;
+  return `<div class="blk sblk"><div class="sseg" role="group" aria-label="Période">${[['semaine','Semaine'],['mois','Mois'],['annee','Année']].map(([k,l])=>`<button data-per="${k}" class="${k===per?'on':''}">${l}</button>`).join('')}</div>
+  <div style="font-weight:600">Vendu ${R.lab} ${eyeBtn()}</div>
+  <div class="money">${money(tot)}${pc!==null&&!S.hide?`<span class="cmp ${pc<0?'down':''}">${pc>=0?'+ ':'− '}${Math.abs(pc)} % vs ${P.cmp}</span>`:''}</div>
+  <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length>1?'s':''}</span></div><div><b>${S.items.filter(i=>etat(i)==='boutique').length}</b><span>en boutique</span></div><div><b>${money(kept)}</b><span>gardé</span></div></div></div>`}
 function piecesPage(){
-  const list=S.items.filter(i=>pfMatch(i,piecesF.show)).sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
+  const R=perRange(S.settings.artPer||'mois',0);
+  const list=S.items.filter(i=>pfMatch(i,piecesF.show)&&(piecesF.show!=='sold'||inPer(i,R))).sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
   const F=FILT.find(f=>f[0]===piecesF.show)||FILT[0],n=list.length;
   return `<h1>Articles</h1>
+  ${salesBlock()}
   <div class="atb"><label class="asearch">${ico.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"></label>
     <button class="pill" id="selBtn">Select</button>
     <div class="fwrap"><button class="pill grey" id="fBtn" aria-haspopup="menu" aria-expanded="false">${F[1]} ${ico.chev}</button>
       <div class="fmenu" id="fMenu" role="menu" hidden>${FILT.map(([k,l])=>`<button role="menuitem" data-f="${k}" class="${k===piecesF.show?'on':''}"><span>${l}</span><span class="small mute">${k===piecesF.show?'✓ ':''}${S.items.filter(i=>pfMatch(i,k)).length}</span></button>`).join('')}</div></div></div>
-  <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${F[2]?' '+F[2]:''}</span>`}
+  <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${F[2]?' '+F[2]:''}${piecesF.show==='sold'?' '+R.lab:''}</span>`}
     <div class="vtog"><button data-v="photos" class="${piecesF.mode==='photos'?'on':''}" aria-label="Mosaïque">${ico.grid}</button><button data-v="list" class="${piecesF.mode==='list'?'on':''}" aria-label="Liste">${ico.list}</button></div></div>
   ${n?'':'<p class="mute">Aucun article ici pour l\'instant.</p>'}
   ${piecesList(list,piecesF.mode,true)}${selBar()}`;
@@ -761,6 +791,7 @@ binders.pieces=r=>{
   fb.onclick=()=>{fm.hidden=!fm.hidden;fb.setAttribute('aria-expanded',String(!fm.hidden));if(!fm.hidden)setTimeout(()=>document.addEventListener('click',closeOut),0)};
   fm.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{piecesF.show=b.dataset.f;document.removeEventListener('click',closeOut);render()});
   r.querySelectorAll('.vtog [data-v]').forEach(b=>b.onclick=()=>{piecesF.mode=b.dataset.v;render()});
+  r.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{S.settings.artPer=b.dataset.per;save();render()});
   bindPieces(r,sellPopup);
 };
 
