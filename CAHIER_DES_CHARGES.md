@@ -37,11 +37,15 @@ Seules exceptions, imposées par les téléphones pour des raisons de sécurité
 
 ## 5. Mises à jour
 
+**Règle : quand on modifie quelque chose dans l'appli, on le modifie aussi dans Figma, dans la même mise à jour. Une modification n'est pas terminée tant que Figma n'est pas à jour.**
+
 Chaque modification va au même moment :
 
 1. dans l'appli publiée sur GitHub (celle du téléphone), avec la mise à jour du fichier `sw.js` pour que le téléphone la reçoive ;
 2. dans la copie de l'appli sur Claude ;
-3. dans Figma.
+3. dans Figma : chaque écran touché est refait d'après l'appli, et chaque nouvel écran ou menu ouvert est ajouté.
+
+Les anciennes versions d'écrans ne sont jamais supprimées sans l'accord d'Eva : elles sont rangées à part dans Figma.
 
 ## 6. Règles de calcul
 
