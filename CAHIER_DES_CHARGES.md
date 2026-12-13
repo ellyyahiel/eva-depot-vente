@@ -22,7 +22,12 @@ Concrètement :
 
 Seules exceptions, imposées par les téléphones pour des raisons de sécurité : l'appareil photo, le choix de photos ou de dossiers dans la galerie, et le clavier. L'appli ouvre ces écrans, mais c'est le téléphone qui les affiche.
 
-## 3. Figma suit l'appli
+## 3. Données d'exemple
+
+- Tant qu'Eva n'a rien enregistré, l'appli montre les mêmes exemples que Figma (Caroline Sportes, Aurélie Martin, Martine Cohen, Sarah Lévy et leurs articles), pour qu'on s'y retrouve.
+- Les étiquettes à imprimer s'affichent en liste, une par ligne (code, vêtement, prix de vente), comme un tableau. Plus d'étiquettes kraft.
+
+## 4. Figma suit l'appli
 
 - Le fichier Figma « Eva · Squelette de l'appli » montre exactement ce qui existe dans l'appli.
 - On ne change pas l'appli d'après Figma : on change Figma d'après l'appli.
@@ -30,7 +35,7 @@ Seules exceptions, imposées par les téléphones pour des raisons de sécurité
 - Les menus ouverts (Trier, filtres, calendrier…) ont aussi leur écran dans Figma.
 - Les propositions non retenues sont rangées à part, loin des écrans de l'appli.
 
-## 4. Mises à jour
+## 5. Mises à jour
 
 Chaque modification va au même moment :
 
@@ -38,7 +43,7 @@ Chaque modification va au même moment :
 2. dans la copie de l'appli sur Claude ;
 3. dans Figma.
 
-## 5. Règles de calcul
+## 6. Règles de calcul
 
 - Prix estimé : le prix convenu avec la déposante.
 - Estimation d'échange : 50 % du prix estimé (toutes les déposantes sont à 50 %).

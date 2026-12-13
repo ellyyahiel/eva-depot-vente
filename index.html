@@ -15,11 +15,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calme, élégant, très lisible pour une utilisatrice de 65 ans
-   IDEA: l'étiquette kraft attachée au vêtement, dans une boutique de seconde main de luxe
-   PICTURE: les listes et fiches elles-mêmes ; étiquettes kraft pour les pièces sans photo
+   PICTURE: les listes et fiches elles-mêmes
    COLOUR and TYPE: blanc, gris clair neutre, bandeau noir + logo safran, terracotta #873D24, texte brun #3B2416, liens bleus ; Inter
    LAYOUT: une colonne centrée (téléphone et ordinateur), barre d'onglets en bas */
-:root{color-scheme:light;--bg:#fff;--blk:#F3F2F0;--ink:#3B2416;--mute:#7E6F64;--terra:#873D24;--link:#1F5FA8;--saf:#E9A825;--ok:#2E7D4F;--due:#B9773A;--dueBg:#F6EADB;--line:#E3DFDA;--red:#B3261E;--kraft:#C9A57A}
+:root{color-scheme:light;--bg:#fff;--blk:#F3F2F0;--ink:#3B2416;--mute:#7E6F64;--terra:#873D24;--link:#1F5FA8;--saf:#E9A825;--ok:#2E7D4F;--due:#B9773A;--dueBg:#F6EADB;--line:#E3DFDA;--red:#B3261E}
 *{box-sizing:border-box;min-width:0}
 html{font-size:var(--fs,16px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
@@ -46,8 +45,8 @@ a,.lnk{color:var(--link);text-decoration:none;background:none;border:0;padding:0
 .btn{display:inline-block;width:auto;min-height:44px;border:0;border-radius:5px;background:var(--terra);color:#fff;font-weight:600;font-size:1rem;line-height:1.2;cursor:pointer;padding:10px 16px;text-align:center}
 .btnrow,div:has(>.btn){text-align:center}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-.stat{background:var(--blk);padding:12px}
-.stat b{display:flex;align-items:center;gap:2px;font-size:1.3rem;line-height:1.2;white-space:nowrap}
+.stat{background:var(--blk);padding:12px;text-align:center}
+.stat b{display:flex;align-items:center;justify-content:center;gap:2px;font-size:1.3rem;line-height:1.2;white-space:nowrap}
 .stat b .eye svg.i{width:18px;height:18px}
 .stat b .hidden-num{letter-spacing:0}
 .stat span.l{display:block;font-size:.85rem;color:var(--mute)}
@@ -78,8 +77,6 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .card{background:var(--blk);cursor:pointer;border:0;padding:0;text-align:left;position:relative}
 .card .ph{aspect-ratio:3/4;background:#E9E6E2 center/cover no-repeat;display:grid;place-items:center}
 .card .meta{padding:8px 10px}
-.tag{display:inline-flex;align-items:center;gap:6px;background:var(--kraft);color:#3B2416;font-weight:700;padding:4px 10px 4px 8px;font-size:.85rem;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
-.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
 .sold-flag{position:absolute;top:8px;right:8px;background:var(--ink);color:#fff;font-size:.75rem;font-weight:700;padding:3px 8px}
 .toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;z-index:60;font-weight:600;max-width:90vw}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);height:calc(63px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center}
@@ -105,25 +102,20 @@ nav.tabs svg.i{width:26px;height:26px}
 .big2{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
 .okchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);padding:8px 12px;font-weight:600;white-space:nowrap}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
-.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.lab{background:var(--kraft);padding:12px 10px;text-align:center;font-weight:700;position:relative}
-.lab::before{content:"";position:absolute;top:8px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff}
-.lab b{display:block;margin-top:10px;font-size:1.1rem}
 .seg{display:flex;gap:0}.seg button{flex:1;min-height:48px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:600}.seg button.on{border-color:var(--terra);color:var(--terra)}
 .eye{background:none;border:0;cursor:pointer;color:var(--mute);padding:4px;display:inline-grid;vertical-align:middle}
 /* arrondi 5 px sur tous les blocs, cases, pastilles et boutons (13 déc.) */
-.btn,.blk,.stat,.card,input,select,textarea,.due,.lab,.okchip,.thumb,.missing,.pop,.toast,.oldchip,.stamp,.seg button{border-radius:5px}
+.btn,.blk,.stat,.card,input,select,textarea,.due,.okchip,.thumb,.missing,.pop,.toast,.oldchip,.stamp,.seg button{border-radius:5px}
 .btn{border-radius:10px}
 .card{overflow:hidden}
-.sold-flag,.tag{border-radius:4px}
-.seg{gap:6px}
+.sold-flag,.seg{gap:6px}
 .topsheet .pop{border-radius:0 0 5px 5px}
 .sortrow select{border-radius:0}
 /* pièces : recherche + sélection (13 déc.) */
 .pqrow{display:flex;gap:8px;align-items:center;margin-top:14px}
 .pqrow input{flex:1}
 .pqrow .btn{min-height:52px;white-space:nowrap}
-button.stat{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+button.stat{border:0;text-align:center;cursor:pointer;font:inherit;color:inherit}
 .pickmark{display:none;position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.9);color:#fff;font-weight:700;font-size:.9rem;place-items:center;z-index:2}
 .selmode .pickmark{display:grid}
 .row .pickmark{position:static;flex:none}
@@ -169,6 +161,11 @@ button.stat{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .cal .cg button.td{box-shadow:inset 0 0 0 1.5px var(--terra)}
 .cal .cg button.on{background:var(--terra);color:#fff;font-weight:700}
 .cal .cg button:disabled{color:var(--line);cursor:default}
+.ltab{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lrow{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--line);font-size:15px}
+.lrow:first-child{border-top:0}
+.lrow.lhead{background:var(--blk);font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px}
+.lrow .r{text-align:right}
 .fwrap{position:relative;flex:none}
 .fmenu{position:absolute;right:0;top:50px;width:210px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(30,20,12,.16);padding:6px;z-index:30}
 .fmenu button{width:100%;height:44px;border:0;border-radius:8px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
@@ -255,7 +252,7 @@ function sample(){
     ['d4','Robe Isabel Marant',520],['d4','Bottines Repetto',300,prev+'-11']];
   const n={};const items=L.map(([dep,lib,prix,sold])=>{n[dep]=(n[dep]||0)+1;const c=d.find(x=>x.id===dep).code+n[dep];
     return{id:uid(),depId:dep,code:c,libelle:lib,prix,photo:null,ajoute:prev+'-01',vendu:sold?{date:sold,prix,pct:50,part:Math.round(prix*.5)}:null}});
-  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:50,sign:'Eva',v:3},hide:false,lastSave:null,exemple:true};
+  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:50,sign:'Eva',v:3},hide:false,lastSave:null,exemple:true,sampleV:2};
 }
 
 /* ---------- calculs ---------- */
@@ -466,9 +463,13 @@ function recapPopup(list,d){
   <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=close});
 }
 function labelsPopup(list){
-  modal(`<h2>Étiquettes (${list.length})</h2>
-  <div class="labels">${list.map(i=>`<div class="lab">${esc(i.code)}<b class="nw">${fmt(pv(i))}</b></div>`).join('')}</div>
-  <p class="small mute" style="margin-top:14px">Aperçu de la planche kraft. L'impression se branchera quand on aura le modèle de l'imprimante.</p>`);
+  modal(`<h2>Étiquettes à imprimer (${list.length})</h2>
+  <div class="ltab" role="table" aria-label="Étiquettes">
+    <div class="lrow lhead" role="row"><span role="columnheader">Code</span><span role="columnheader">Vêtement</span><span role="columnheader" class="r">Prix de vente</span></div>
+    ${list.map(i=>`<div class="lrow" role="row"><b role="cell">${esc(i.code)}</b><span role="cell">${esc(i.libelle)}</span><b role="cell" class="r nw">${fmt(pv(i))}</b></div>`).join('')}
+  </div>
+  <p class="small mute" style="margin-top:14px">L'impression se branchera quand on aura le modèle de l'imprimante.</p>
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=close});
 }
 
 /* ---------- Achats en boutique ---------- */
@@ -941,7 +942,7 @@ async function exportXL(){
 }
 
 /* ---------- démarrage ---------- */
-(async()=>{S=await load();if(!S){S=sample();save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}render()})();
+(async()=>{S=await load();if(!S){S=sample();save()}else if(S.exemple&&S.sampleV!==2){/* exemples d'une ancienne version : on recharge les exemples actuels (ceux de Figma) */const fs=S.settings&&S.settings.fs;S=sample();if(fs)S.settings.fs=fs;save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}render()})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
