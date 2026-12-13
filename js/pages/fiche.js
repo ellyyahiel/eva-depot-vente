@@ -28,7 +28,7 @@ function pageFiche(id) {
   <div class="filters">
     <select id="fs" aria-label="Afficher"><option value="all">Tous</option><option value="stock">En stock</option><option value="sold">Vendus</option></select>
     <button class="icobtn" id="pr" aria-label="Imprimer des étiquettes" style="color:var(--mute)">${ICONES.print}</button>
-    <button class="icobtn" id="xlOne" aria-label="Envoyer son Excel" style="color:var(--mute);margin-left:-22px">${ICONES.dl}</button>
+    <button class="icobtn" id="xlOne" aria-label="Envoyer sa fiche (Excel ou PDF)" style="color:var(--mute);margin-left:-22px">${ICONES.dl}</button>
     <span style="flex:1"></span>
     <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
   </div>
@@ -53,7 +53,7 @@ branchements.fiche = r => {
   r.querySelector('#achats').onclick = () => popupAchats(id);
   r.querySelector('#pr').onclick = () =>
     popupEtiquettes(articlesDe(id).filter(i => etatArticle(i) === 'boutique'));
-  r.querySelector('#xlOne').onclick = () => partagerExcelDeposante(deposante(id));
+  r.querySelector('#xlOne').onclick = () => popupEnvoyerFiche(deposante(id));
   r.querySelector('#addHere').onclick = () => {
     etatAjout = { depId: id, step: 'start' };
     allerA({ tab: 'add' });
@@ -124,6 +124,29 @@ function popupEtiquettes(list) {
   <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,
     (p, close) => {
       p.querySelector('#ok').onclick = close;
+    },
+  );
+}
+
+/* bouton « télécharger » de la fiche : choisir Excel ou PDF (14 déc.) */
+function popupEnvoyerFiche(d) {
+  preparerPdf().catch(
+    () => {},
+  ); /* on prépare le PDF tout de suite, pour qu'il parte sans attendre */
+  const b = 'class="btn" style="margin:0;width:100%;max-width:320px"',
+    g = 'class="btn ghost" style="margin:0;width:100%;max-width:320px"';
+  ouvrirPopup(
+    `<h2>Envoyer la fiche de ${echapperHtml(d.prenom)}</h2>
+  <div class="big2"><button ${b} id="envXl">Excel</button><button ${g} id="envPdf">PDF (non modifiable)</button></div>`,
+    (p, close) => {
+      p.querySelector('#envXl').onclick = () => {
+        close();
+        partagerExcelDeposante(d);
+      };
+      p.querySelector('#envPdf').onclick = () => {
+        close();
+        partagerPdfDeposante(d);
+      };
     },
   );
 }

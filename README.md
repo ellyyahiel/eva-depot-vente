@@ -16,6 +16,7 @@ js/                   le fonctionnement, un fichier par sujet
   calculs.js            les calculs d'argent (part = prix estimé ÷ 1,18 × 50 %)
   navigation.js         passer d'une page à l'autre, pop-ups, listes déroulantes
   excel.js              fabrication des fichiers Excel, identiques à ceux d'Eva
+  pdf.js                fiche d'une cliente en PDF (non modifiable)
   synchro.js            partage des données entre téléphone et ordinateur (Supabase)
   demarrage.js          lance l'appli (chargé en dernier)
   pages/                une page ou une pop-up par fichier
@@ -41,6 +42,6 @@ docs/                 cahier des charges, ancienne maquette, création de la bas
 - Un calcul : `js/calculs.js`.
 - La base partagée : `js/synchro.js` (adresse et clé publique en haut du fichier).
 - Un texte d'une page : le fichier de la page dans `js/pages/`.
-- Après chaque changement, augmenter le numéro dans `sw.js` (`eva-v67` → `eva-v68`) pour que les téléphones prennent la nouvelle version.
+- Après chaque changement, augmenter le numéro dans `sw.js` (`eva-v68` → `eva-v69`) pour que les téléphones prennent la nouvelle version.
 
 Les fichiers `js/` sont chargés dans l'ordre écrit en bas de `index.html` : ils partagent les mêmes noms (par exemple `donnees`, `afficher()`), donc l'ordre compte.

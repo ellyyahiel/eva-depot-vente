@@ -261,11 +261,10 @@ function feuilleExcelCliente(wb, name, rows, o) {
   set(rr, 16, { formula: `P${tr}-P${pr}-P${er}` }, { h: C, nf: '#,##0', b: bd(M, M, M, M) });
   for (let i = 1; i <= rr; i++) ws.getRow(i).height = 27;
 }
-async function classeurCliente(snap, d) {
+/* les chiffres de la fiche d'une cliente pour une année (utilisés par l'Excel et le PDF) */
+function donneesCliente(snap, d) {
   const y = new Date(snap.date).getFullYear(),
     yy = String(y - 1).slice(2);
-  const wb = new ExcelJS.Workbook();
-  wb.creator = 'Eva Circular Luxury';
   const rows = snap.items
     .filter(x => x.depId === d.id)
     .map(i => {
@@ -281,10 +280,16 @@ async function classeurCliente(snap, d) {
       .forEach(x => (a[+x.date.slice(5, 7) - 1] += Math.round(x.montant || 0)));
     return a;
   };
-  feuilleExcelCliente(wb, 'stock au 31.12.' + yy, rows, {
-    solde: 'Solde 31.12.' + yy,
-    pay: byMonth(snap.paiements),
-    ach: byMonth(snap.achats),
+  return { y, yy, rows, pay: byMonth(snap.paiements), ach: byMonth(snap.achats) };
+}
+async function classeurCliente(snap, d) {
+  const c = donneesCliente(snap, d);
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Eva Circular Luxury';
+  feuilleExcelCliente(wb, 'stock au 31.12.' + c.yy, c.rows, {
+    solde: 'Solde 31.12.' + c.yy,
+    pay: c.pay,
+    ach: c.ach,
   });
   calculerFormules(wb);
   return wb.xlsx.writeBuffer();
