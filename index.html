@@ -533,7 +533,7 @@ function achatPopup(id){
   <div id="ar"></div><div id="as"></div>`,(p,close)=>{
     const q=p.querySelector('#aq');q.focus();
     q.oninput=()=>{pick=null;p.querySelector('#as').innerHTML='';p.querySelector('#ar').innerHTML=search(q.value,true).map(i=>resultRow(i)).join('');
-      p.querySelectorAll('#ar [data-it]').forEach(b=>b.onclick=()=>{pick=S.items.find(x=>x.id===b.dataset.it);q.value=pick.code;p.querySelector('#ar').innerHTML=resultRow(pick,true);showCalc()})};
+      p.querySelectorAll('#ar [data-it]').forEach(b=>b.onclick=()=>{pick=S.items.find(x=>x.id===b.dataset.it);q.blur();q.value=pick.code;setTimeout(()=>{q.value=pick.code},60);setTimeout(()=>{q.value=pick.code},300);p.querySelector('#ar').innerHTML=resultRow(pick,true);showCalc()})};
     function showCalc(){
       const o=owed(id),pr=pv(pick),rest=o-pr;
       p.querySelector('#as').innerHTML=`<div class="blk achblk">
