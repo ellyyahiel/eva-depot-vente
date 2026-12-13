@@ -19,7 +19,7 @@ function pageAjouter() {
   if (etatAjout.step === 'text')
     return `<h1>Valise de ${echapperHtml(d.prenom)}</h1>
     <p class="mute">Dites ou écrivez chaque vêtement suivi de son prix. Pour dicter, touchez le micro du clavier.</p>
-    <textarea id="tx" placeholder="jupe Balenciaga noire 590 shekels, foulard Hermès 150 shekels…">${echapperHtml(etatAjout.text || '')}</textarea>
+    <textarea id="tx" placeholder="jupe Balenciaga noire 590 shekels foulard Hermès 150 shekels…">${echapperHtml(etatAjout.text || '')}</textarea>
     <div style="margin-top:14px"><button class="btn" id="next">Relire</button></div>
     <p style="text-align:center"><button class="lnk" id="cancel">Annuler</button></p>`;
   /* relecture : tableau compact (maquette B, 13 déc.) */
@@ -208,6 +208,12 @@ branchements.add = r => {
   if (tx) {
     tx.focus();
     tx.oninput = () => (etatAjout.text = tx.value);
+    /* les virgules mises par la dictée disparaissent dès qu'on quitte la zone
+       (pas pendant la dictée : la modifier en direct couperait le micro de l'iPhone) */
+    tx.onblur = () => {
+      const v = tx.value.replace(/[ \t]*,[ \t]*/g, ' ').replace(/[ \t]{2,}/g, ' ');
+      if (v !== tx.value) tx.value = etatAjout.text = v;
+    };
     r.querySelector('#next').onclick = () => {
       const lines = lireDictee(tx.value);
       if (!lines.length) return messageBref('Écrivez au moins un vêtement');
