@@ -55,6 +55,7 @@ function resteDuParMois(id) {
   }
   return ks.filter(k => m[k] > 0).map(k => [k, Math.round(m[k])]);
 }
+/* pas affichée pour l'instant (14 déc. : Eva paie toujours à temps) ; gardée pour un futur rappel */
 function phraseResteDu(id) {
   const L = resteDuParMois(id),
     cur = moisActuel();

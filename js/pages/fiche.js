@@ -20,7 +20,6 @@ function pageFiche(id) {
   <div class="blk moneyblk">
     <div style="font-weight:600">À reverser à ${echapperHtml(d.prenom)} en <span class="nw" style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${NOMS_MOIS[new Date().getMonth()]} ${boutonOeil()}</span></div>
     <div class="money">${montantAffiche(resteDu(id))}</div>
-    ${phraseResteDu(id) ? `<div class="small" style="color:var(--due);font-weight:600;margin-top:2px">${phraseResteDu(id)}</div>` : ''}
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${montantAffiche(sold.reduce((s, i) => s + i.vendu.prix, 0))}</div>
     <div style="margin-top:3px"><button class="lnk" id="achats">${sp || extra ? montantAffiche(sp + extra) + ' dépensés en boutique' : 'Aucun achat en boutique'}</button></div>
   </div>

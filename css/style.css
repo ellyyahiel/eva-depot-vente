@@ -1945,3 +1945,15 @@ html.popup-ouvert body {
   max-height: calc(100dvh - 180px);
   padding-bottom: 28px;
 }
+
+/* ---------- Barre du haut toujours visible (14 déc.) ----------
+   « sticky » ne tenait pas sur certains iPhone : la barre est maintenant fixée en haut,
+   et la page commence juste en dessous. */
+.top {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+body {
+  padding-top: calc(64px + env(safe-area-inset-top));
+}
