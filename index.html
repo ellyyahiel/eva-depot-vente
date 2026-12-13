@@ -420,6 +420,17 @@ const spent=id=>S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.used,0);
 const paidTo=id=>S.paiements.filter(p=>p.depId===id).reduce((s,p)=>s+p.montant,0);
 /* ce qui reste dû des mois d'avant (le règlement se fait au mois) */
 const ymNow=()=>today().slice(0,7);
+/* ce qui reste dû, mois par mois (les paiements règlent d'abord les mois les plus anciens) */
+function owedByMonth(id){const m={};itemsOf(id).filter(i=>i.vendu).forEach(i=>{const k=i.vendu.date.slice(0,7);m[k]=(m[k]||0)+i.vendu.part});
+  S.achats.filter(a=>a.buyerId===id).forEach(a=>{const k=a.date.slice(0,7);m[k]=(m[k]||0)-a.used});
+  let pay=paidTo(id);const ks=Object.keys(m).sort();
+  for(const k of ks){if(m[k]<0){let n=-m[k];m[k]=0;for(const j of ks){if(!m[j]||j===k)continue;const t=Math.min(n,m[j]);m[j]-=t;n-=t}}}
+  for(const k of ks){const t=Math.min(pay,Math.max(0,m[k]));m[k]-=t;pay-=t}
+  return ks.filter(k=>m[k]>0).map(k=>[k,Math.round(m[k])])}
+function owedLine(id){const L=owedByMonth(id),cur=ymNow();if(!L.length||(L.length===1&&L[0][0]===cur))return '';
+  const nm=k=>{const [y,mm]=k.split('-').map(Number);return MOIS[mm-1]+(y!==new Date().getFullYear()?' '+y:'')};
+  const c=L.find(x=>x[0]===cur),old=L.filter(x=>x[0]!==cur).reverse();
+  return (c?money(c[1])+' de '+nm(cur)+' + ':'')+old.map(([k,v])=>money(v)+' de '+nm(k)).join(' + ')+' pas encore payés'}
 const owedBefore=id=>{const m=ymNow(),cur=itemsOf(id).filter(i=>i.vendu&&i.vendu.date.slice(0,7)===m).reduce((s,i)=>s+i.vendu.part,0)-S.achats.filter(a=>a.buyerId===id&&a.date.slice(0,7)===m).reduce((s,a)=>s+a.used,0);return Math.max(0,owed(id)-Math.max(0,cur))};
 const owed=id=>Math.max(0,parts(id)-spent(id)-paidTo(id));
 const ETAT={boutique:'En boutique',reserve:'En réserve',rendu:'Rendue',retire:'Plus à vendre'};
@@ -577,7 +588,7 @@ function fiche(id){
   <div class="blk moneyblk">
     <div style="font-weight:600">À reverser à ${esc(d.prenom)} en <span class="nw" style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${MOIS[new Date().getMonth()]} ${eyeBtn()}</span></div>
     <div class="money">${money(owed(id))}</div>
-    ${owedBefore(id)?`<div class="small" style="color:var(--due);font-weight:600;margin-top:2px">dont ${money(owedBefore(id))} des mois d'avant</div>`:''}
+    ${owedLine(id)?`<div class="small" style="color:var(--due);font-weight:600;margin-top:2px">${owedLine(id)}</div>`:''}
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${money(sold.reduce((s,i)=>s+i.vendu.prix,0))}</div>
     <div style="margin-top:3px"><button class="lnk" id="achats">${sp||extra?money(sp+extra)+' dépensés en boutique':'Aucun achat en boutique'}</button></div>
   </div>
