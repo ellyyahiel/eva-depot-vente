@@ -214,6 +214,26 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
+/* relecture en tableau compact (13 déc.) */
+.vsub{margin:-8px 0 14px}
+.vh,.line.vr{display:grid;grid-template-columns:52px 1fr 64px 64px;gap:8px;align-items:center}
+.vh{font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;line-height:1.25;padding:0 0 6px;border-bottom:1px solid var(--line);align-items:end}
+.vh span:nth-child(n+3){text-align:center}
+.line.vr{padding:9px 0;border-bottom:1px solid var(--line)}
+.vph{position:relative;width:52px;height:52px}
+.vr .thumb{width:52px;height:52px;margin:0}
+.vdel{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);display:grid;place-items:center;padding:0;cursor:pointer;color:var(--mute)}
+.vdel::after{content:"";position:absolute;inset:-11px}
+.vdel svg.i{width:13px;height:13px;stroke-width:2.2}
+.vds{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vds .code{font-size:12px;font-weight:700;color:var(--mute)}
+.vr input{min-height:0;height:38px;padding:0 10px;font-size:16px;border:1.5px solid var(--line);border-radius:20px;width:100%;background:#fff}
+.vr input[data-f=prix],.vr input[data-f=vente]{text-align:center;padding:0 4px}
+.vr input.miss{border-color:var(--red)}
+.vr input::placeholder{color:#A99B91}
+.vtot{display:grid;grid-template-columns:1fr 64px 64px;gap:8px;align-items:center;background:var(--blk);border-radius:5px;padding:10px 0 10px 14px;margin-top:12px;font-size:15px}
+.vtot b{text-align:center;font-size:14px;white-space:nowrap}
+
 /* Réglages en blocs gris + Excel sauvegardés (13 déc.) */
 .rgt{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px 4px}
 .pop h2+.rgt{margin-top:4px}
@@ -863,23 +883,24 @@ function ajouter(){
     <textarea id="tx" placeholder="jupe Balenciaga noire 590 shekels, foulard Hermès 150 shekels…">${esc(addState.text||'')}</textarea>
     <div style="margin-top:14px"><button class="btn" id="next">Relire</button></div>
     <p style="text-align:center"><button class="lnk" id="cancel">Annuler</button></p>`;
-  /* relecture */
+  /* relecture : tableau compact (maquette B, 13 déc.) */
   const L=addState.lines,first=addState.first;
-  return `<h1>Relecture · ${esc(d.prenom)}</h1>
-  <p class="mute small">Touchez une ligne pour la corriger.</p>
-  <div id="ll">${L.map((l,k)=>`<div class="line" data-k="${k}">
-    <span class="code">${esc(d.code)}${first+k}</span>
-    <input data-f="lib" value="${esc(l.lib)}" aria-label="Description">
-    <label class="thumb" style="margin:0;${l.photo?`background-image:url('${l.photo}')`:''}" aria-label="Photo">${l.photo?'':ico.cam}<input type="file" accept="image/*" hidden data-f="photo"></label>
-    <button class="icobtn del" data-del aria-label="Supprimer cette ligne">${ico.x}</button>
-    <div class="prices"><label>Prix estimé<input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Estimé" ${l.prix==null&&(l.lib||l.photo)?'style="border-color:var(--red)"':''}></label><label>Prix de vente<input data-f="vente" type="number" inputmode="numeric" value="${l.vente??''}" placeholder="${l.prix??'Vente'}"></label></div>
-    <div class="small mute" data-ex style="grid-column:1/-1;margin-top:-2px">${l.prix!=null?`Estimation d'échange (${d.pct} %) : ${fmt(partOf(l.prix,d.pct))}`:''}</div>
+  const tE=L.reduce((t,l)=>t+(l.prix||0),0),tV=L.reduce((t,l)=>t+((l.vente??l.prix)||0),0);
+  return `<h1>Valise de ${esc(d.prenom)}</h1>
+  <p class="mute small vsub">${L.length} vêtement${L.length>1?'s':''} · ${esc(d.code)}${first} → ${esc(d.code)}${first+L.length-1} · <button class="lnk" id="chg">Changer les codes</button></p>
+  <div class="vh"><span>Photo</span><span>Vêtement</span><span>Prix<br>estimé</span><span>Prix de<br>vente</span></div>
+  <div id="ll">${L.map((l,k)=>`<div class="line vr" data-k="${k}">
+    <div class="vph"><label class="thumb" style="${l.photo?`background-image:url('${l.photo}')`:''}" aria-label="Photo">${l.photo?'':ico.cam}<input type="file" accept="image/*" hidden data-f="photo"></label><button class="vdel" data-del aria-label="Supprimer cette ligne">${ico.x}</button></div>
+    <div class="vds"><span class="code">${esc(d.code)}${first+k}</span><input data-f="lib" value="${esc(l.lib)}" placeholder="Décrire…" aria-label="Description"></div>
+    <input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="–" aria-label="Prix estimé" class="${l.prix==null&&(l.lib||l.photo)?'miss':''}">
+    <input data-f="vente" type="number" inputmode="numeric" value="${l.vente??''}" placeholder="${l.prix??'–'}" aria-label="Prix de vente">
   </div>`).join('')}</div>
-  <p style="margin-top:12px;display:flex;gap:22px;flex-wrap:wrap"><button class="lnk" id="more">+ Ajouter une ligne</button></p>
-  <p>Codes : <b>${esc(d.code)}${first} → ${esc(d.code)}${first+L.length-1}</b> · <button class="lnk" id="chg">Changer les codes</button></p>
+  <div class="vtot"><span>Total</span><b id="tE">${tE?fmt(tE):'–'}</b><b id="tV">${tV?fmt(tV):'–'}</b></div>
+  <p style="margin:14px 0 18px"><button class="lnk" id="more">+ Ajouter une ligne</button></p>
   <div class="btnrow"><button class="btn" id="saveV">Enregistrer ${L.length} vêtement${L.length>1?'s':''}</button></div>
   <p style="text-align:center"><button class="lnk" id="cancel">Annuler</button></p>`;
 }
+function vTot(r){const L=addState.lines,e=L.reduce((t,l)=>t+(l.prix||0),0),v=L.reduce((t,l)=>t+((l.vente??l.prix)||0),0);const a=r.querySelector('#tE'),b=r.querySelector('#tV');if(a)a.textContent=e?fmt(e):'–';if(b)b.textContent=v?fmt(v):'–'}
 /* demande confirmation avant de perdre une valise en cours (13 déc.) */
 function valiseRemplie(){return !!((addState.text||'').trim()||(addState.step==='review'&&(addState.lines||[]).some(l=>(l.lib||'').trim()||l.prix!=null||l.photo)))}
 function askLose(fn,titre,texte){
@@ -929,8 +950,8 @@ binders.add=r=>{
   if(addState.step!=='review')return;
   r.querySelectorAll('.line').forEach(row=>{const l=addState.lines[+row.dataset.k];
     row.querySelector('[data-f=lib]').oninput=e=>l.lib=e.target.value;
-    row.querySelector('[data-f=vente]').oninput=e=>{l.vente=e.target.value===''?null:+e.target.value};
-    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';row.querySelector('[data-f=vente]').placeholder=l.prix??'Vente';{const dd=dep(addState.depId);row.querySelector('[data-ex]').textContent=l.prix!=null?`Estimation d'échange (${dd.pct} %) : ${fmt(partOf(l.prix,dd.pct))}`:''}const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
+    row.querySelector('[data-f=vente]').oninput=e=>{l.vente=e.target.value===''?null:+e.target.value;vTot(r)};
+    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.classList.remove('miss');row.querySelector('[data-f=vente]').placeholder=l.prix??'–';vTot(r)};
     row.querySelector('[data-del]').onclick=()=>{addState.lines.splice(+row.dataset.k,1);if(!addState.lines.length)addState.step=addState.text?'text':'start';render()};
     row.querySelector('[data-f=photo]').onchange=async e=>{const f=e.target.files[0];if(f){l.photo=await resize(f);render()}};
   });
