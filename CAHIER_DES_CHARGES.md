@@ -32,6 +32,7 @@ Seules exceptions, imposées par les téléphones pour des raisons de sécurité
 - Le fichier Figma « Eva · Squelette de l'appli » est le modèle de l'appli.
 - On dessine et on modifie d'abord dans Figma ; quand on le demande, Claude met l'appli à jour d'après Figma.
 - Si quelque chose change directement dans l'appli, Figma est mis à jour aussi, pour que les deux restent identiques.
+- **Méthode de mise à jour obligatoire** : à chaque mise à jour de l'appli d'après Figma, Claude compare chaque écran de l'appli à son écran Figma, côte à côte, en images, texte par texte et espacement par espacement, et corrige jusqu'à ce qu'ils soient identiques. Eva et sa fille n'ont pas à vérifier les détails elles-mêmes.
 - Chaque écran est construit en frames imbriquées (pas de rectangles), avec mise en page automatique quand c'est possible, pour pouvoir déplacer et ajouter des cases.
 - Les menus ouverts (Trier, filtres, calendrier…) ont aussi leur écran dans Figma.
 - Les propositions non retenues sont rangées à part, loin des écrans de l'appli.

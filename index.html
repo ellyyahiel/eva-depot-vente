@@ -181,7 +181,7 @@ button.stat{border:0;text-align:center;cursor:pointer;font:inherit;color:inherit
 .card .ph{width:100%}
 /* d'après la maquette Figma (13 déc., Figma = modèle) */
 input,select,textarea{border-radius:20px}
-.line input{border-radius:5px}
+.asearch input{text-overflow:ellipsis}
 .moneyblk{padding:10px 18px}
 .estblk{background:#fff;border:1px solid var(--line);box-shadow:0 1px 1px rgba(0,0,0,.25)}
 #sp{background:var(--blk);border:1px solid var(--line);border-radius:5px;box-shadow:0 1px 1px rgba(0,0,0,.25)}
@@ -189,8 +189,17 @@ input,select,textarea{border-radius:20px}
 #dchip{border-radius:30px;border-width:1px;padding:4px 13px}
 .ltab{box-shadow:0 1px 1px rgba(0,0,0,.25)}
 .asearch{border-radius:20px}
-.depfoot{padding-bottom:19px}
-.depfoot .in{padding-top:10px}
+.sortrow{margin:16px 0 16px}
+.depfoot{border-top:0;padding-bottom:0}
+.depfoot .in{padding:10px 18px 13px}
+.seg button{border-radius:20px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pop:has(#np){border-radius:20px}
+[hidden]{display:none!important}
+.ficheSub{margin:0 0 16px}
+.pqrow{margin-top:16px}
+.filters{margin:16px 0 16px;min-height:48px}
 .pill:not(.grey){height:auto;min-height:0;padding:5px 12px;position:relative}
 .pill:not(.grey)::after{content:"";position:absolute;inset:-7px -2px}
 .pqrow .pill{min-height:0}
@@ -231,7 +240,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MCOURT=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const dCourt=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return (+d)+' '+MCOURT[+m-1]};
-const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/\s/g,' ')+' ₪';
+const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/\s/g,' ')+' ₪';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const normCode=s=>{const m=String(s).toUpperCase().replace(/\s+/g,'').match(/^(\d*[A-Z]+)0*(\d+)$/);return m?m[1]+m[2]:String(s).toUpperCase().replace(/\s+/g,'')};
 const ico={
@@ -367,10 +376,11 @@ function deposantes(){
   const byName=(a,b)=>a.prenom.localeCompare(b.prenom,'fr');
   const list=[...S.deps].sort(sort==='az'?byName:sort==='bag'?(a,b)=>lastBag(b.id).localeCompare(lastBag(a.id))||byName(a,b):(a,b)=>(owed(b.id)>0)-(owed(a.id)>0)||owed(b.id)-owed(a.id)||byName(a,b));
   const stock=S.items.filter(enStock).length,tot=S.deps.reduce((s,d)=>s+owed(d.id),0);
-  return `<div class="stats">
+  return `<h1>Déposantes</h1>
+  <div class="stats">
     <div class="stat"><b>${S.deps.length}</b><span class="l">déposante${S.deps.length>1?'s':''}</span></div>
     <button class="stat" id="goPieces"><b>${stock.toLocaleString('fr-FR').replace(/\s/g,' ')}</b><span class="l">pièce${stock>1?'s':''} ›</span></button>
-    <div class="stat"><b>${money(tot)}${eyeBtn()}</b><span class="l">à reverser</span></div>
+    <div class="stat"><b>${money(tot)}</b><span class="l">à reverser</span></div>
   </div>
   <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
   <div class="sortrow"><label for="srt" style="margin:0;font-weight:400">Trier :</label><select id="srt"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div>
@@ -426,12 +436,12 @@ function fiche(id){
   const shown=it.filter(i=>ficheF.show==='all'||(ficheF.show==='stock'?enStock(i):i.vendu));
   const sp=spent(id),extra=S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.extra,0);
   return `<h1>${esc(d.prenom)} ${esc(d.nom)}</h1>
-  <p class="mute small" style="margin-top:-10px">${esc(d.code)} · ${esc(d.pays)} · ${{fr:'Français',en:'English',he:'עברית'}[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
+  <p class="mute small ficheSub">${esc(d.code)} · ${esc(d.pays)} · ${{fr:'Français',en:'English',he:'עברית'}[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
   <div class="blk moneyblk">
     <div style="font-weight:600">À reverser à ${esc(d.prenom)} ${eyeBtn()}</div>
     <div class="money">${money(owed(id))}</div>
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${money(sold.reduce((s,i)=>s+i.vendu.prix,0))}</div>
-    <div style="margin-top:8px"><button class="lnk" id="achats">${sp||extra?money(sp+extra)+' dépensés en boutique':'Aucun achat en boutique'}</button></div>
+    <div style="margin-top:3px"><button class="lnk" id="achats">${sp||extra?money(sp+extra)+' dépensés en boutique':'Aucun achat en boutique'}</button></div>
   </div>
   ${piecesTools()}
   <div class="filters">
@@ -545,7 +555,7 @@ function search(q,stockOnly){
   return pool.filter(i=>{const t=norm(i.libelle+' '+dep(i.depId).prenom);return w.every(x=>t.includes(x))}).slice(0,12);
 }
 const resultRow=(i,sel)=>`<button class="row" data-it="${esc(i.id)}" ${sel?'style="background:var(--blk)"':''}>
-  <span class="thumb" style="${i.photo?`background-image:url('${i.photo}')`:''}">${i.photo?'':''}</span>
+  <span class="thumb" style="width:56px;height:56px;flex:none;${i.photo?`background-image:url('${i.photo}')`:''}"></span>
   <span class="grow"><b>${esc(i.libelle)}</b><br><span class="small mute">${esc(i.code)} · ${esc(dep(i.depId).prenom)}${i.vendu?' · déjà vendu':i.etat&&i.etat!=='boutique'?' · '+ETAT[i.etat].toLowerCase():''}</span></span>
   <span class="amt">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></button>`;
 
@@ -710,10 +720,10 @@ function sellPopup(itemId,edit){
   <p><b>${esc(i.code)}</b> · ${esc(d.prenom)} ${esc(d.nom)}</p>
   <div class="blk estblk" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px"><div><div class="small mute">Prix estimé avec ${esc(d.prenom)}</div><b class="nw" id="estv" style="font-size:1.2rem">${fmt(est)}</b></div><button class="lnk small" id="estEdit">Modifier</button></div>
   <label for="sp">Prix de vente (₪)</label><input id="sp" type="number" inputmode="numeric" value="${prix}">
-  <label>Part de ${esc(d.prenom)} <span class="small mute" style="font-weight:400">· sur le prix estimé</span></label>
-  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:6px"><input id="spc" type="number" inputmode="numeric" value="${pct}"><span>%</span></div><div style="display:flex;align-items:center;gap:6px"><input id="spa" type="number" inputmode="numeric" value="${part}"><span>₪</span></div></div>
+  <div id="partBox" ${V?'':'hidden'}><label>Part de ${esc(d.prenom)} <span class="small mute" style="font-weight:400">· sur le prix estimé</span></label>
+  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:6px"><input id="spc" type="number" inputmode="numeric" value="${pct}"><span>%</span></div><div style="display:flex;align-items:center;gap:6px"><input id="spa" type="number" inputmode="numeric" value="${part}"><span>₪</span></div></div></div>
   <div class="blk recapblk" style="margin-top:14px;padding:12px 14px">
-    <div class="kv"><span>Prix de vente</span><b class="nw" id="rv"></b></div>
+    <div class="kv" id="rvRow" ${V?'':'hidden'}><span>Prix de vente</span><b class="nw" id="rv"></b></div>
     <div class="kv"><span>Part de ${esc(d.prenom)}</span><b class="nw" id="rp"></b></div>
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
@@ -725,7 +735,7 @@ function sellPopup(itemId,edit){
     sp.oninput=()=>{prix=+sp.value||0;upd()};
     spc.oninput=()=>{pct=+spc.value||0;part=Math.round(est*pct/100);spa.value=part;upd()};
     spa.oninput=()=>{part=+spa.value||0;pct=est?Math.round(part/est*1000)/10:0;spc.value=pct;upd()};
-    p.querySelector('#estEdit').onclick=()=>editEstimate(i,d,v=>{est=v;p.querySelector('#estv').textContent=fmt(est);part=Math.round(est*pct/100);spa.value=part;upd()});
+    p.querySelector('#estEdit').onclick=()=>editEstimate(i,d,v=>{est=v;p.querySelector('#partBox').hidden=false;p.querySelector('#rvRow').hidden=false;p.querySelector('#estv').textContent=fmt(est);part=Math.round(est*pct/100);spa.value=part;upd()});
     p.querySelector('#sdBtn').onclick=()=>calToggle(p.querySelector('#sdCal'),p.querySelector('#sdBtn'),date,v=>{date=v;p.querySelector('#dchip').textContent=date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)});
     p.querySelector('#sv').onclick=()=>{
       i.vendu={date,prix,pct,part,estime:est};save();
@@ -894,7 +904,7 @@ function settings(){
   modal(`<h2>Réglages</h2>
   <button class="row" id="sx"><span class="grow">⤓ Sauvegarder en Excel<br><span class="small mute">${S.lastSave?esc(S.lastSave):'jamais sauvegardé'}</span></span></button>
   <div class="row" style="cursor:default;display:block"><div style="margin-bottom:8px">Taille du texte</div><div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div></div>
-  <div class="row" style="cursor:default"><label for="dp" class="grow" style="margin:0;font-weight:400">% pour les nouvelles déposantes</label><input id="dp" type="number" inputmode="numeric" value="${S.settings.pct}" style="width:80px;min-height:44px;text-align:right"></div>
+  <div class="row" style="cursor:default"><label for="dp" class="grow" style="margin:0;font-weight:400">% pour les nouvelles déposantes</label><input id="dp" type="number" inputmode="numeric" value="${S.settings.pct}" style="width:80px;min-height:44px;text-align:left"></div>
   <button class="row" id="em"><span class="grow">✉ E-mail mensuel et signature</span><span class="mute">›</span></button>
   <div class="row" style="cursor:default"><span class="grow mute">Importer mes anciens Excel</span><span class="small mute">bientôt</span></div>
   ${S.exemple?'<p style="margin-top:16px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
