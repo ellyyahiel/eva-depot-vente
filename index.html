@@ -387,9 +387,22 @@ function labelsPopup(list){
 function achatsPopup(id){
   const d=dep(id),list=S.achats.filter(a=>a.buyerId===id).sort((a,b)=>b.date.localeCompare(a.date));
   modal(`<h2>Achats de ${esc(d.prenom)} en boutique</h2>
-  ${list.length?list.map(a=>{const i=S.items.find(x=>x.id===a.itemId)||{};return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="kv" style="padding:0"><b>${esc(i.libelle)}</b><span class="amt">${money(a.prix)}</span></div><div class="small" style="color:#A59A91">${esc(i.code)} · ${dCourt(a.date)}${a.extra?' · a payé '+fmt(a.extra)+' en plus':''}</div></div>`}).join('')
+  ${list.length?list.map(a=>{const i=S.items.find(x=>x.id===a.itemId)||{};return `<div style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center"><div style="flex:1"><div class="kv" style="padding:0"><b>${esc(i.libelle)}</b><span class="amt">${money(a.prix)}</span></div><div class="small" style="color:#A59A91">${esc(i.code)} · ${dCourt(a.date)}${a.extra?' · a payé '+fmt(a.extra)+' en plus':''}</div></div><button class="icobtn" data-delach="${esc(a.id)}" aria-label="Supprimer cet achat" style="width:40px;height:40px;color:var(--mute);flex:none">${ico.x}</button></div>`}).join('')
    +`<div class="kv" style="font-weight:700;margin-top:6px"><span>Total dépensé</span><span>${money(list.reduce((s,a)=>s+a.prix,0))}</span></div>`:'<p class="mute">Aucun achat pour l\'instant.</p>'}
-  <div class="btnrow" style="margin-top:16px"><button class="btn" id="add">+ Ajouter un achat</button></div>`,(p,close)=>{p.querySelector('#add').onclick=()=>{close();achatPopup(id)}});
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="add">+ Ajouter un achat</button></div>`,(p,close)=>{p.querySelector('#add').onclick=()=>{close();achatPopup(id)};
+    p.querySelectorAll('[data-delach]').forEach(b=>b.onclick=()=>{
+      const a=S.achats.find(x=>x.id===b.dataset.delach),i=S.items.find(x=>x.id===a.itemId)||{};
+      close();
+      modal(`<h2>Voulez-vous vraiment supprimer cet achat ?</h2>
+      <p><b>${esc(i.libelle||'')}</b> · ${esc(i.code||'')} · ${fmt(a.prix)}</p>
+      <p>Le solde de ${esc(d.prenom)} repassera à <b class="nw">${fmt(Math.max(0,parts(id)-(spent(id)-a.used)-paidTo(id)))}</b>.</p>
+      <p class="mute small">L'article revient en boutique.</p>
+      <div class="big2"><button class="btn" id="keep">Non, garder l'achat</button><button class="btn ghost" id="del">Oui, supprimer l'achat</button></div>`,(p2,close2)=>{
+        p2.querySelector('#keep').onclick=()=>{close2();achatsPopup(id)};
+        p2.querySelector('#del').onclick=()=>{S.achats=S.achats.filter(x=>x.id!==a.id);if(i.id)i.vendu=null;save();close2();render();toast('Achat supprimé');achatsPopup(id)};
+      });
+    });
+  });
 }
 function achatPopup(id){
   const d=dep(id);let pick=null;
