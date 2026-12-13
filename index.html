@@ -97,7 +97,7 @@ nav.tabs svg.i{width:26px;height:26px}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
 .stamp{display:inline-block;border:3px solid var(--terra);color:var(--terra);font-weight:700;font-size:1.6rem;padding:4px 18px;transform:rotate(-8deg);animation:stamp .35s ease-out}
 @keyframes stamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
-.line{display:grid;grid-template-columns:auto 1fr 96px 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line{display:grid;grid-template-columns:auto 1fr 96px 44px 36px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .line input{min-height:46px}
 .line .code{font-weight:700;white-space:nowrap}
 .missing{grid-column:1/-1;border:2px solid var(--red);color:var(--red);padding:8px 10px;font-weight:600;font-size:.9rem}
@@ -118,7 +118,19 @@ nav.tabs svg.i{width:26px;height:26px}
 .seg{gap:6px}
 .topsheet .pop{border-radius:0 0 5px 5px}
 .sortrow select{border-radius:0}
-@media(max-width:420px){.line{grid-template-columns:auto 1fr 84px 44px}.money{font-size:1.9rem}}
+/* pièces : recherche + sélection (13 déc.) */
+.pqrow{display:flex;gap:8px;align-items:center;margin-top:14px}
+.pqrow input{flex:1}
+.pqrow .btn{min-height:52px;white-space:nowrap}
+button.stat{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pickmark{display:none;position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.9);color:#fff;font-weight:700;font-size:.9rem;place-items:center;z-index:2}
+.selmode .pickmark{display:grid}
+.row .pickmark{position:static;flex:none}
+.selmode .picked .pickmark{background:var(--terra);border-color:var(--terra)}
+.selmode .card.picked{outline:3px solid var(--terra);outline-offset:-3px}
+.selmode .row.picked{background:var(--dueBg)}
+.line .del{width:36px;height:44px;color:var(--mute)}
+@media(max-width:420px){.line{grid-template-columns:auto 1fr 76px 44px 32px;gap:6px}.line .del{width:32px}.money{font-size:1.9rem}}
 @media(min-width:900px){main{padding-top:32px}}
 </style>
 
@@ -195,6 +207,9 @@ const parts=id=>itemsOf(id).filter(i=>i.vendu).reduce((s,i)=>s+i.vendu.part,0);
 const spent=id=>S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.used,0);
 const paidTo=id=>S.paiements.filter(p=>p.depId===id).reduce((s,p)=>s+p.montant,0);
 const owed=id=>Math.max(0,parts(id)-spent(id)-paidTo(id));
+const ETAT={boutique:'En boutique',reserve:'En réserve',rendu:'Rendue',retire:'Plus à vendre'};
+const etat=i=>i.vendu?'vendu':(i.etat||'boutique');
+const enStock=i=>!i.vendu&&(!i.etat||i.etat==='boutique'||i.etat==='reserve');
 const money=v=>S.hide?'<span class="hidden-num">•••• ₪</span>':fmt(v);
 function nextNum(code){let mx=0;for(const i of S.items){const m=i.code.match(/^(\d*[A-Z]+?)(\d+)$/);if(m&&m[1]===code)mx=Math.max(mx,+m[2])}return mx+1}
 function proposeCode(prenom,nom){
@@ -209,9 +224,9 @@ function proposeCode(prenom,nom){
 /* ---------- navigation ---------- */
 let view={tab:'deps'};
 let hist=[];
-function go(v,noHist){if(!noHist&&JSON.stringify(v)!==JSON.stringify(view)){hist.push(view);if(hist.length>30)hist.shift()}view=v;render();window.scrollTo(0,0)}
+function go(v,noHist){if(!noHist&&JSON.stringify(v)!==JSON.stringify(view)){hist.push(view);if(hist.length>30)hist.shift()}if(v.fiche!==view.fiche||v.page!==view.page)sel={on:false,ids:new Set(),q:''};view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go({tab:b.dataset.tab}));
-$('#backBtn').onclick=()=>{if(view.tab==='add'&&!view.fiche&&addState.step!=='start'){addState.step=addState.step==='review'&&addState.text?'text':'start';return render()}if(hist.length)return go(hist.pop(),true);if(view.fiche)go({tab:view.tab},true)};
+$('#backBtn').onclick=()=>{if(view.tab==='add'&&!view.fiche&&addState.step!=='start'){const back=()=>{addState.step=addState.step==='review'&&addState.text?'text':'start';render()};if(addState.step==='review')return askLose(back,'Revenir en arrière ?','Les corrections, les prix ajoutés et les photos de la relecture seront perdus.');return back()}if(hist.length)return go(hist.pop(),true);if(view.fiche)go({tab:view.tab},true)};
 $('#menuBtn').onclick=settings;
 
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
@@ -232,8 +247,8 @@ function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
   {const can=!!(view.fiche||view.page||hist.length||(view.tab==='add'&&!view.fiche&&addState.step!=='start'));$('#backBtn').setAttribute('aria-disabled',can?'false':'true');}
   const app=$('#app');
-  app.innerHTML=view.page==='email'?emailPage():view.fiche?fiche(view.fiche):({deps:deposantes,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
-  bindEye(app);(binders[view.page==='email'?'email':view.fiche?'fiche':view.tab]||(()=>{}))(app);
+  app.innerHTML=view.page==='email'?emailPage():view.page==='pieces'?piecesPage():view.fiche?fiche(view.fiche):({deps:deposantes,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
+  bindEye(app);(binders[view.page||(view.fiche?'fiche':view.tab)]||(()=>{}))(app);
 }
 const binders={};
 
@@ -244,16 +259,16 @@ function deposantes(){
   const lastBag=id=>itemsOf(id).reduce((m,i)=>i.ajoute>m?i.ajoute:m,'');
   const byName=(a,b)=>a.prenom.localeCompare(b.prenom,'fr');
   const list=[...S.deps].sort(sort==='az'?byName:sort==='bag'?(a,b)=>lastBag(b.id).localeCompare(lastBag(a.id))||byName(a,b):(a,b)=>(owed(b.id)>0)-(owed(a.id)>0)||owed(b.id)-owed(a.id)||byName(a,b));
-  const stock=S.items.filter(i=>!i.vendu).length,tot=S.deps.reduce((s,d)=>s+owed(d.id),0);
+  const stock=S.items.filter(enStock).length,tot=S.deps.reduce((s,d)=>s+owed(d.id),0);
   return `<div class="stats">
     <div class="stat"><b>${S.deps.length}</b><span class="l">déposante${S.deps.length>1?'s':''}</span></div>
-    <div class="stat"><b>${stock.toLocaleString('fr-FR').replace(/\s/g,' ')}</b><span class="l">pièce${stock>1?'s':''}</span></div>
+    <button class="stat" id="goPieces"><b>${stock.toLocaleString('fr-FR').replace(/\s/g,' ')}</b><span class="l">pièce${stock>1?'s':''} ›</span></button>
     <div class="stat"><b>${money(tot)}${eyeBtn()}</b><span class="l">à reverser</span></div>
   </div>
   <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
   <div class="sortrow"><label for="srt" style="margin:0;font-weight:400">Trier :</label><select id="srt"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select><span style="color:var(--link)" aria-hidden="true">▾</span></div>
   <div id="dl">${list.map(d=>{const it=itemsOf(d.id),o=owed(d.id),nOld=it.filter(i=>!i.vendu&&i.ajoute&&i.ajoute<oldIso).length;return `<button class="row" data-dep="${esc(d.id)}" data-n="${esc(norm(d.prenom+' '+d.nom+' '+d.code))}">
-    <span class="grow"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small mute">${esc(d.code)} · ${it.filter(i=>!i.vendu).length} en boutique</span>${nOld?`<br><span class="oldchip">${nOld} pièce${nOld>1?'s':''} depuis + de 3 mois</span>`:''}</span>
+    <span class="grow"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small mute">${esc(d.code)} · ${it.filter(i=>etat(i)==='boutique').length} en boutique</span>${nOld?`<br><span class="oldchip">${nOld} pièce${nOld>1?'s':''} depuis + de 3 mois</span>`:''}</span>
     ${o?`<span class="amt">${money(o)}<span class="duelbl">à payer</span></span>`:''}</button>`}).join('')}</div>
   <div style="height:120px" aria-hidden="true"></div>
   <div class="depfoot"><div class="in"><button class="btn" id="newDep">+ Nouvelle déposante</button>
@@ -264,6 +279,7 @@ binders.deps=r=>{
   r.querySelector('#q').oninput=e=>{const q=norm(e.target.value);r.querySelectorAll('[data-dep]').forEach(b=>b.style.display=b.dataset.n.includes(q)?'':'none')};
   const srt=r.querySelector('#srt');srt.value=S.settings.sort||'pay';srt.onchange=()=>{S.settings.sort=srt.value;save();render()};
   r.querySelector('#newDep').onclick=()=>newDep();
+  r.querySelector('#goPieces').onclick=()=>go({tab:'deps',page:'pieces'});
   r.querySelector('#xl').onclick=exportXL;
 };
 function newDep(after){
@@ -300,7 +316,7 @@ let ficheF={show:'all',mode:'photos'};
 function fiche(id){
   const d=dep(id);if(!d)return'<p>Introuvable.</p>';
   const it=itemsOf(id),sold=it.filter(i=>i.vendu);
-  const shown=it.filter(i=>ficheF.show==='all'||(ficheF.show==='stock'?!i.vendu:i.vendu));
+  const shown=it.filter(i=>ficheF.show==='all'||(ficheF.show==='stock'?enStock(i):i.vendu));
   const sp=spent(id),extra=S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.extra,0);
   return `<h1>${esc(d.prenom)} ${esc(d.nom)}</h1>
   <p class="mute small" style="margin-top:-10px">${esc(d.code)} · ${esc(d.pays)} · ${{fr:'Français',en:'English',he:'עברית'}[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
@@ -310,6 +326,7 @@ function fiche(id){
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${money(sold.reduce((s,i)=>s+i.vendu.prix,0))}</div>
     <div style="margin-top:8px"><button class="lnk" id="achats">${sp||extra?money(sp+extra)+' dépensés en boutique':'Aucun achat en boutique'}</button></div>
   </div>
+  ${piecesTools()}
   <div class="filters">
     <select id="fs" aria-label="Afficher"><option value="all">Tous</option><option value="stock">En stock</option><option value="sold">Vendus</option></select>
     <button class="icobtn" id="pr" aria-label="Imprimer des étiquettes" style="color:var(--mute)">${ico.print}</button>
@@ -317,21 +334,17 @@ function fiche(id){
     <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
   </div>
   ${shown.length?'':'<p class="mute">Aucun vêtement ici pour l\'instant.</p>'}
-  ${ficheF.mode==='photos'?`<div class="grid">${shown.map(i=>`<button class="card" data-it="${esc(i.id)}">
-     <div class="ph" ${i.photo?`style="background-image:url('${i.photo}')"`:''}>${i.photo?'':`<span class="tag">${esc(i.code)}</span>`}</div>
-     ${i.vendu?'<span class="sold-flag">Vendu</span>':''}
-     <div class="meta"><div style="font-weight:600;line-height:1.25">${esc(i.libelle)}</div><div class="small mute">${esc(i.code)} · <span class="nw">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></div></div></button>`).join('')}</div>`
-  :shown.map(i=>`<button class="row" data-it="${esc(i.id)}"><span class="code" style="font-weight:700;width:4.2em">${esc(i.code)}</span><span class="grow">${esc(i.libelle)}${i.vendu?` <span class="small mute">· vendu le ${dCourt(i.vendu.date)}</span>`:''}</span><span class="amt">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></button>`).join('')}
-  <div style="margin-top:22px"><button class="btn ghost" id="addHere">+ Ajouter une valise pour ${esc(d.prenom)}</button></div>`;
+  ${piecesList(shown,ficheF.mode,false)}
+  <div style="margin-top:22px"><button class="btn ghost" id="addHere">+ Ajouter une valise pour ${esc(d.prenom)}</button></div>${selBar()}`;
 }
 binders.fiche=r=>{
   const id=view.fiche,d=dep(id);
   r.querySelector('#fs').value=ficheF.show;r.querySelector('#fm').value=ficheF.mode;
   r.querySelector('#fs').onchange=e=>{ficheF.show=e.target.value;render()};
   r.querySelector('#fm').onchange=e=>{ficheF.mode=e.target.value;render()};
-  r.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>sellPopup(b.dataset.it));
+  bindPieces(r,sellPopup);
   r.querySelector('#achats').onclick=()=>achatsPopup(id);
-  r.querySelector('#pr').onclick=()=>labelsPopup(itemsOf(id).filter(i=>!i.vendu));
+  r.querySelector('#pr').onclick=()=>labelsPopup(itemsOf(id).filter(i=>etat(i)==='boutique'));
   r.querySelector('#addHere').onclick=()=>{addState={depId:id,step:'start'};go({tab:'add'})};
   r.querySelector('#edit').onclick=()=>editDep(d);
 };
@@ -389,7 +402,7 @@ function achatPopup(id){
 /* ---------- Recherche ---------- */
 function search(q,stockOnly){
   q=q.trim();if(!q)return[];
-  const pool=S.items.filter(i=>!stockOnly||!i.vendu);
+  const pool=S.items.filter(i=>!stockOnly||enStock(i));
   const c=normCode(q);
   const byCode=pool.filter(i=>i.code===c||(/^[A-Z]+\d*$/.test(c)&&i.code.startsWith(c)));
   if(byCode.length)return byCode.slice(0,8);
@@ -398,8 +411,130 @@ function search(q,stockOnly){
 }
 const resultRow=(i,sel)=>`<button class="row" data-it="${esc(i.id)}" ${sel?'style="background:var(--blk)"':''}>
   <span class="thumb" style="${i.photo?`background-image:url('${i.photo}')`:''}">${i.photo?'':''}</span>
-  <span class="grow"><b>${esc(i.libelle)}</b><br><span class="small mute">${esc(i.code)} · ${esc(dep(i.depId).prenom)}${i.vendu?' · déjà vendu':''}</span></span>
+  <span class="grow"><b>${esc(i.libelle)}</b><br><span class="small mute">${esc(i.code)} · ${esc(dep(i.depId).prenom)}${i.vendu?' · déjà vendu':i.etat&&i.etat!=='boutique'?' · '+ETAT[i.etat].toLowerCase():''}</span></span>
   <span class="amt">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></button>`;
+
+/* ---------- Pièces : recherche + mode Sélectionner ----------
+   La recherche reste utilisable pendant la sélection : on tape « car 22 »,
+   on coche, on efface, et les pièces déjà cochées restent cochées. */
+let sel={on:false,ids:new Set(),q:''};
+let curPieces=[];
+let piecesF={show:'boutique',mode:'list'};
+function pieceFilter(list,q){
+  q=q.trim();if(!q)return null;
+  const c=normCode(q);
+  if(/^\d*[A-Z]+\d+$/.test(c)){
+    const ex=list.filter(i=>i.code===c);if(ex.length)return new Set(ex.map(i=>i.id));
+    const pre=list.filter(i=>i.code.startsWith(c));if(pre.length)return new Set(pre.map(i=>i.id));
+  }
+  const w=norm(q).split(/\s+/).filter(Boolean);
+  return new Set(list.filter(i=>{const d=dep(i.depId)||{};const t=norm(i.code+' '+i.libelle+' '+(d.prenom||'')+' '+(d.nom||''));return w.every(x=>t.includes(x))}).map(i=>i.id));
+}
+const piecesTools=()=>`<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"><button class="btn ${sel.on?'':'ghost'}" id="selBtn">${sel.on?'Terminé':'Sélectionner'}</button></div>`;
+function piecesList(list,mode,showDep){
+  curPieces=list;
+  const mk='<span class="pickmark" aria-hidden="true">✓</span>';
+  const body=mode==='photos'?`<div class="grid">${list.map(i=>`<button class="card" data-it="${esc(i.id)}">${mk}
+     <div class="ph" ${i.photo?`style="background-image:url('${i.photo}')"`:''}></div>
+     ${i.vendu?'<span class="sold-flag">Vendu</span>':i.etat&&i.etat!=='boutique'?`<span class="sold-flag" style="background:var(--mute)">${ETAT[i.etat]}</span>`:''}
+     <div class="meta"><div style="font-weight:600;line-height:1.25">${esc(i.libelle)}</div><div class="small mute">${esc(i.code)}${showDep?' · '+esc(dep(i.depId).prenom):''} · <span class="nw">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></div></div></button>`).join('')}</div>`
+  :list.map(i=>`<button class="row" data-it="${esc(i.id)}">${mk}<span class="code" style="font-weight:700;width:4.2em">${esc(i.code)}</span><span class="grow">${esc(i.libelle)}${showDep?` <span class="small mute">· ${esc(dep(i.depId).prenom)}</span>`:''}${i.vendu?` <span class="small mute">· vendu le ${dCourt(i.vendu.date)}</span>`:i.etat&&i.etat!=='boutique'?` <span class="small mute">· ${ETAT[i.etat].toLowerCase()}</span>`:''}</span><span class="amt">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></button>`).join('');
+  return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
+}
+const selBar=()=>`<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">pièce sélectionnée</span></div><button class="btn" id="selGo">Continuer ›</button></div></div>`;
+function bindPieces(r,open){
+  const box=r.querySelector('#pcs'),pq=r.querySelector('#pq');if(!box||!pq)return;
+  const list=curPieces,byId=new Map(list.map(i=>[i.id,i]));
+  const picked=()=>[...sel.ids].map(id=>byId.get(id)).filter(Boolean);
+  const apply=()=>{sel.q=pq.value;const f=pieceFilter(list,pq.value);let n=0;
+    box.querySelectorAll('[data-it]').forEach(b=>{const ok=!f||f.has(b.dataset.it);b.style.display=ok?'':'none';if(ok)n++});
+    r.querySelector('#pnone').hidden=n>0||!list.length};
+  const upd=()=>{box.classList.toggle('selmode',sel.on);
+    box.querySelectorAll('[data-it]').forEach(b=>b.classList.toggle('picked',sel.ids.has(b.dataset.it)));
+    const k=picked().length;
+    r.querySelector('#selbar').style.display=sel.on?'':'none';r.querySelector('#selsp').style.display=sel.on?'':'none';
+    r.querySelector('#seln').textContent=k;r.querySelector('#sellbl').textContent=k>1?'pièces sélectionnées':'pièce sélectionnée';
+    const g=r.querySelector('#selGo');g.disabled=!k;g.style.opacity=k?'':'.4'};
+  pq.oninput=apply;
+  pq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pq.blur()}};
+  r.querySelector('#selBtn').onclick=()=>{sel.on=!sel.on;if(!sel.on)sel.ids.clear();render();if(sel.on){const p=$('#pq');p&&p.focus()}};
+  box.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.it;if(!sel.on)return open(id);
+    sel.ids.has(id)?sel.ids.delete(id):sel.ids.add(id);upd();
+  });
+  r.querySelector('#selGo').onclick=()=>actionsPopup(picked());
+  apply();upd();
+}
+function actionsPopup(all){
+  const l=all.filter(i=>!i.vendu),nSold=all.length-l.length;
+  if(!l.length)return toast('Ces pièces sont déjà vendues');
+  const pl=(k,a,b)=>k>1?b:a,n=l.length,codes=x=>x.map(i=>esc(i.code)).join(', ');
+  modal(`<h2>${n} ${pl(n,'pièce sélectionnée','pièces sélectionnées')}</h2>
+  ${nSold?`<p class="small mute" style="margin-top:-6px">${nSold} ${pl(nSold,'pièce déjà vendue est laissée','pièces déjà vendues sont laissées')} de côté.</p>`:''}
+  <div id="acts">
+    <button class="row" data-a="sold"><span class="grow"><b>${pl(n,'Vendue','Vendues')} au prix affiché</b><br><span class="small mute">${fmt(l.reduce((s,i)=>s+i.prix,0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
+    <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
+    <button class="row" data-a="reserve"><span class="grow"><b>Mettre dans la réserve chez Eva</b></span><span class="mute">›</span></button>
+    <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
+    <p style="text-align:center;margin-top:14px"><button class="lnk" id="lab">Imprimer les étiquettes</button></p>
+  </div>
+  <div id="step"></div>`,(p,close)=>{
+    const acts=p.querySelector('#acts'),step=p.querySelector('#step');
+    const show=html=>{acts.style.display='none';step.innerHTML='<p style="margin:0 0 10px"><button class="lnk" id="bk">‹ Retour</button></p>'+html;step.querySelector('#bk').onclick=()=>{step.innerHTML='';acts.style.display=''}};
+    const done=msg=>{save();sel={on:false,ids:new Set(),q:''};close();render();toast(msg)};
+    p.querySelector('#lab').onclick=()=>{close();labelsPopup(l)};
+    p.querySelector('[data-a=sold]').onclick=()=>{
+      show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i,k)=>`<div class="kv" style="align-items:center"><span><b>${esc(i.code)}</b> · ${esc(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${i.prix}" aria-label="Prix de ${esc(i.code)}" style="width:96px;min-height:44px;text-align:right"><span>₪</span></span></div>`).join('')}
+      <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700"><span>Total</span><span class="nw" id="tot"></span></div>
+      <p class="small mute">${pl(n,'Vendue','Vendues')} aujourd'hui.</p>
+      <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${pl(n,'Marquer vendue','Marquer les '+n+' vendues')}</button></div>`);
+      const ins=[...step.querySelectorAll('input[data-k]')];
+      const tot=()=>{step.querySelector('#tot').textContent=fmt(ins.reduce((s,x)=>s+(+x.value||0),0))};
+      ins.forEach(x=>x.oninput=tot);tot();
+      step.querySelector('#ok').onclick=()=>{
+        l.forEach((i,k)=>{const pr=+ins[k].value||0,o=dep(i.depId);i.vendu={date:today(),prix:pr,pct:o.pct,part:Math.round(pr*o.pct/100)}});
+        done(n+' '+pl(n,'pièce vendue','pièces vendues'));
+      };
+    };
+    p.querySelector('[data-a=out]').onclick=()=>{
+      show(`<p style="margin:0 0 12px">${pl(n,'Cette pièce est','Ces '+n+' pièces sont')} :</p><div class="big2"><button class="btn" data-o="rendu">${pl(n,'Rendue','Rendues')} à la déposante</button><button class="btn ghost" data-o="retire">Plus à vendre</button></div>`);
+      step.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{l.forEach(i=>i.etat=b.dataset.o);done(n+' '+pl(n,'pièce retirée','pièces retirées')+' de la vente')});
+    };
+    const move=to=>{
+      const deja=to==='reserve'?'en réserve':'en boutique';
+      const already=l.filter(i=>etat(i)===to),todo=l.filter(i=>etat(i)!==to);
+      const msg=k=>k+' '+(to==='reserve'?pl(k,'pièce mise','pièces mises')+' en réserve':pl(k,'pièce remise','pièces remises')+' en boutique');
+      const apply=()=>{todo.forEach(i=>i.etat=to==='boutique'?null:to);done(msg(todo.length))};
+      if(!already.length)return apply();
+      if(!todo.length){show(`<p>${pl(n,'Cette pièce est','Ces pièces sont')} déjà ${deja} : <b>${codes(already)}</b>.</p><div class="btnrow"><button class="btn" id="ok">D'accord</button></div>`);step.querySelector('#ok').onclick=close;return}
+      show(`<p><b>${already.length} ${pl(already.length,'pièce était','pièces étaient')} déjà ${deja}</b> : ${codes(already)}.</p>
+      <p>${pl(todo.length,"L'autre pièce",'Les '+todo.length+' autres')} : ${codes(todo)}.</p>
+      <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${to==='reserve'?'Mettre':'Remettre'} ${pl(todo.length,"l'autre",'les '+todo.length+' autres')} ${deja}</button></div>`);
+      step.querySelector('#ok').onclick=apply;
+    };
+    p.querySelector('[data-a=reserve]').onclick=()=>move('reserve');
+    p.querySelector('[data-a=boutique]').onclick=()=>move('boutique');
+  });
+}
+function piecesPage(){
+  const pf=i=>{const e=etat(i),f=piecesF.show;return f==='all'||(f==='sold'?e==='vendu':f==='out'?(e==='rendu'||e==='retire'):e===f)};
+  const list=S.items.filter(pf).sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
+  return `<h1>Pièces</h1>
+  ${piecesTools()}
+  <div class="filters">
+    <select id="pfs" aria-label="Afficher"><option value="boutique">En boutique</option><option value="reserve">En réserve</option><option value="sold">Vendues</option><option value="out">Retirées</option><option value="all">Toutes</option></select>
+    <span style="flex:1"></span>
+    <select id="pfm" aria-label="Présentation"><option value="list">Liste</option><option value="photos">Photos</option></select>
+  </div>
+  ${list.length?'':'<p class="mute">Aucune pièce ici pour l\'instant.</p>'}
+  ${piecesList(list,piecesF.mode,true)}${selBar()}`;
+}
+binders.pieces=r=>{
+  r.querySelector('#pfs').value=piecesF.show;r.querySelector('#pfm').value=piecesF.mode;
+  r.querySelector('#pfs').onchange=e=>{piecesF.show=e.target.value;render()};
+  r.querySelector('#pfm').onchange=e=>{piecesF.mode=e.target.value;render()};
+  bindPieces(r,sellPopup);
+};
 
 /* ---------- Vendu ---------- */
 function vendu(){
@@ -419,7 +554,7 @@ function sellPopup(itemId){
     const a=S.achats.find(x=>x.itemId===i.id);
     return modal(`<h2>${esc(i.libelle)}</h2>
     ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover">`:''}
-    <p><span class="tag">${esc(i.code)}</span> · ${esc(d.prenom)}</p>
+    <p><b>${esc(i.code)}</b> · ${esc(d.prenom)}</p>
     <p style="text-align:center;margin:18px 0"><span class="stamp">Vendu</span></p>
     <div class="kv"><span>Vendu le</span><b>${dCourt(i.vendu.date)}</b></div>
     <div class="kv"><span>Prix</span><b>${fmt(i.vendu.prix)}</b></div>
@@ -430,7 +565,7 @@ function sellPopup(itemId){
   let prix=i.prix,pct=d.pct,part=Math.round(prix*pct/100),date=today();
   modal(`<h2>${esc(i.libelle)}</h2>
   ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">`:''}
-  <p><span class="tag">${esc(i.code)}</span> · ${esc(d.prenom)} ${esc(d.nom)}</p>
+  <p><b>${esc(i.code)}</b> · ${esc(d.prenom)} ${esc(d.nom)}</p>
   <label for="sp">Prix de vente (₪)</label><input id="sp" type="number" inputmode="numeric" value="${prix}">
   <label>Part de ${esc(d.prenom)}</label>
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:6px"><input id="spc" type="number" inputmode="numeric" value="${pct}"><span>%</span></div><div style="display:flex;align-items:center;gap:6px"><input id="spa" type="number" inputmode="numeric" value="${part}"><span>₪</span></div></div>
@@ -458,10 +593,10 @@ function ajouter(){
     const opts=[...S.deps].sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr'));
     return `<h1>Ajouter une valise</h1>
     <label for="ad" style="margin-top:0">À qui est la valise ?</label>
-    <select id="ad"><option value="">Choisir une déposante</option>${opts.map(o=>`<option value="${esc(o.id)}" ${d&&d.id===o.id?'selected':''}>${esc(o.prenom)} ${esc(o.nom)} · ${esc(o.code)}</option>`).join('')}<option value="__new">+ Nouvelle déposante</option></select>
+    <div style="display:flex;gap:8px;align-items:center"><select id="ad" style="flex:1"><option value="">Choisir une déposante</option>${opts.map(o=>`<option value="${esc(o.id)}" ${d&&d.id===o.id?'selected':''}>${esc(o.prenom)} ${esc(o.nom)} · ${esc(o.code)}</option>`).join('')}</select><button class="btn" id="adNew" aria-label="Nouvelle déposante" title="Nouvelle déposante" style="min-height:52px;min-width:52px;padding:0 14px;font-size:1.6rem;line-height:1">+</button></div>
     ${d?`<p>Premier code : <b>${esc(d.code)}${nextNum(d.code)}</b> ✓</p>`:'<p class="mute small">Choisissez d\'abord la déposante, puis :</p>'}
-    <div class="big2"><button class="btn" id="voice">J'enregistre à l'oral ou j'écris à la main</button>
-    <label class="btn ghost" style="margin:0;cursor:pointer">Prendre en photo un ou plusieurs vêtements<input id="photos" type="file" accept="image/*" multiple hidden ${d?'':'disabled'}></label></div>`;
+    <div class="big2"><button class="btn" id="voice">Enregistrer ou écrire</button>
+    <label class="btn ghost" style="margin:0;cursor:pointer">Prendre en photo<input id="photos" type="file" accept="image/*" multiple hidden ${d?'':'disabled'}></label></div>`;
   }
   if(addState.step==='text')return `<h1>Valise de ${esc(d.prenom)}</h1>
     <p class="mute">Dites ou écrivez chaque vêtement suivi de son prix. Pour dicter, touchez le micro du clavier.</p>
@@ -477,12 +612,23 @@ function ajouter(){
     <input data-f="lib" value="${esc(l.lib)}" aria-label="Description">
     <input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Prix" aria-label="Prix" ${l.prix==null?'style="border-color:var(--red)"':''}>
     <label class="thumb" style="margin:0;${l.photo?`background-image:url('${l.photo}')`:''}" aria-label="Photo">${l.photo?'':ico.cam}<input type="file" accept="image/*" capture="environment" hidden data-f="photo"></label>
-    ${l.prix==null?'<div class="missing">Je n\'ai pas entendu le prix, voulez-vous me le répéter s\'il vous plaît ?</div>':''}
+    <button class="icobtn del" data-del aria-label="Supprimer cette ligne">${ico.x}</button>
   </div>`).join('')}</div>
   <p style="margin-top:12px"><button class="lnk" id="more">+ Ajouter une ligne</button></p>
   <p>Codes : <b>${esc(d.code)}${first} → ${esc(d.code)}${first+L.length-1}</b> · <button class="lnk" id="chg">Changer les codes</button></p>
   <div class="btnrow"><button class="btn" id="saveV">Enregistrer ${L.length} vêtement${L.length>1?'s':''}</button></div>
   <p style="text-align:center"><button class="lnk" id="cancel">Annuler</button></p>`;
+}
+/* demande confirmation avant de perdre une valise en cours (13 déc.) */
+function valiseRemplie(){return !!((addState.text||'').trim()||(addState.step==='review'&&(addState.lines||[]).some(l=>(l.lib||'').trim()||l.prix!=null||l.photo)))}
+function askLose(fn,titre,texte){
+  if(!valiseRemplie())return fn();
+  modal(`<h2>${titre||'Voulez-vous vraiment annuler ?'}</h2>
+  <p>${texte||'Tout ce que vous avez écrit pour cette valise (descriptions, prix, photos) sera effacé.'}</p>
+  <div class="big2"><button class="btn" id="keep">Non, je continue</button><button class="btn ghost" id="lose">Oui, tout effacer</button></div>`,(p,close)=>{
+    p.querySelector('#keep').onclick=close;
+    p.querySelector('#lose').onclick=()=>{close();fn()};
+  });
 }
 function parseValise(t){
   t=t.replace(/(\d+)\s*(₪|shekels?|nis|euros?|€)?\.?(?=\s+(?!(?:shekels?|nis|euros?)\b)[A-Za-zÀ-ÿ])/gi,'$1 $2|').replace(/\s+puis\s+/gi,'|');
@@ -496,6 +642,7 @@ function resize(file){return new Promise(ok=>{const r=new FileReader();r.onload=
 binders.add=r=>{
   const sel=r.querySelector('#ad');
   if(sel)sel.onchange=()=>{if(sel.value==='__new')return newDep(d=>{addState={depId:d.id,step:'start'};go({tab:'add'})});addState={depId:sel.value||null,step:'start'};render()};
+  const an=r.querySelector('#adNew');if(an)an.onclick=()=>newDep(d=>{addState={depId:d.id,step:'start'};go({tab:'add'})});
   const v=r.querySelector('#voice');if(v)v.onclick=()=>{if(!addState.depId){toast('Choisissez d\'abord la déposante');r.querySelector('#ad').focus();return}addState.step='text';render()};
   const pl=r.querySelector('label.btn.ghost');if(pl&&!addState.depId)pl.onclick=e=>{e.preventDefault();toast('Choisissez d\'abord la déposante');r.querySelector('#ad').focus()};
   const ph=r.querySelector('#photos');if(ph)ph.onchange=async()=>{const fs=[...ph.files];if(!fs.length)return;toast('Préparation des photos…');
@@ -504,11 +651,12 @@ binders.add=r=>{
   const tx=r.querySelector('#tx');
   if(tx){tx.focus();tx.oninput=()=>addState.text=tx.value;
     r.querySelector('#next').onclick=()=>{const lines=parseValise(tx.value);if(!lines.length)return toast('Écrivez au moins un vêtement');addState={...addState,step:'review',lines,first:nextNum(dep(addState.depId).code)};render()}}
-  r.querySelectorAll('#cancel').forEach(b=>b.onclick=()=>{addState={depId:addState.depId,step:'start'};render()});
+  r.querySelectorAll('#cancel').forEach(b=>b.onclick=()=>askLose(()=>{addState={depId:addState.depId,step:'start'};render()}));
   if(addState.step!=='review')return;
   r.querySelectorAll('.line').forEach(row=>{const l=addState.lines[+row.dataset.k];
     row.querySelector('[data-f=lib]').oninput=e=>l.lib=e.target.value;
     row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
+    row.querySelector('[data-del]').onclick=()=>{addState.lines.splice(+row.dataset.k,1);if(!addState.lines.length)addState.step=addState.text?'text':'start';render()};
     row.querySelector('[data-f=photo]').onchange=async e=>{const f=e.target.files[0];if(f){l.photo=await resize(f);render()}};
   });
   r.querySelector('#more').onclick=()=>{addState.lines.push({lib:'',prix:null,photo:null});render()};
