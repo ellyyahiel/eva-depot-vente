@@ -183,6 +183,8 @@ button.stat{border:0;text-align:center;cursor:pointer;font:inherit;color:inherit
 input,select,textarea{border-radius:20px}
 .asearch input{text-overflow:ellipsis}
 .stamp{transform:none;animation:none}
+.sortrow .ddb.link{width:44px;height:44px;min-height:44px;padding:8px;justify-content:center;color:var(--ink);border-radius:22px}
+.sortrow svg.sorti{width:28px;height:28px;stroke:var(--ink)}
 #selbar .in>div:first-child{flex:1;text-align:left}
 .selbtns{display:flex;gap:8px;flex:none}
 .btn.ghost{border-width:1px}
@@ -341,7 +343,7 @@ function ddEnhance(sel){
   const lab=sel.getAttribute('aria-label')||(sel.id&&document.querySelector('label[for="'+sel.id+'"]')||{}).textContent||'';if(lab)b.setAttribute('aria-label',lab.trim());
   const m=document.createElement('div');m.className='ddm';m.setAttribute('role','menu');m.hidden=true;
   const cur=()=>{const o=sel.options[sel.selectedIndex];return o?o.text:''};
-  const paint=()=>{b.innerHTML='<span>'+esc(cur())+'</span>'+ico.chev};
+  const paint=()=>{b.innerHTML=inSort?'<svg class="i sorti" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13"/><path d="M8 10h12M9.75 14h8.5M11.5 18h5"/></svg>':'<span>'+esc(cur())+'</span>'+ico.chev};
   const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('click',out,true)};
   const out=e=>{if(!w.contains(e.target))close()};
   b.onclick=()=>{if(!m.hidden)return close();
@@ -391,7 +393,7 @@ function deposantes(){
     <div class="stat"><b>${money(tot)}</b><span class="l">à reverser</span></div>
   </div>
   <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
-  <div class="sortrow"><label for="srt" style="margin:0;font-weight:400">Trier :</label><select id="srt"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div>
+  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div>
   <div id="dl">${list.map(d=>{const it=itemsOf(d.id),o=owed(d.id),nOld=it.filter(i=>!i.vendu&&i.ajoute&&i.ajoute<oldIso).length;return `<button class="row" data-dep="${esc(d.id)}" data-n="${esc(norm(d.prenom+' '+d.nom+' '+d.code))}">
     <span class="grow"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small mute">${esc(d.code)} · ${it.filter(i=>etat(i)==='boutique').length} en boutique</span>${nOld?`<br><span class="oldchip">${nOld} pièce${nOld>1?'s':''} depuis + de 3 mois</span>`:''}</span>
     ${o?`<span class="amt">${money(o)}<span class="duelbl">à payer</span></span>`:''}</button>`}).join('')}</div>
