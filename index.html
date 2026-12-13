@@ -92,7 +92,7 @@ nav.tabs svg.i{width:26px;height:26px}
 .ov.topsheet{top:calc(64px + env(safe-area-inset-top));place-items:start start;padding:0;z-index:15}
 .topsheet .pop{width:min(760px,100%);max-height:calc(100vh - 180px);animation:drop .25s ease-out}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
-.stamp{display:inline-block;border:3px solid var(--terra);color:var(--terra);font-weight:700;font-size:1.6rem;padding:4px 18px;transform:rotate(-8deg);animation:stamp .35s ease-out}
+.stamp{display:inline-block;border:3px solid var(--terra);color:var(--terra);font-weight:700;font-size:1.6rem;padding:13px 22px;line-height:37px;transform:rotate(-8deg);animation:stamp .35s ease-out}
 @keyframes stamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
 .line{display:grid;grid-template-columns:auto 1fr 44px 36px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .line input{min-height:46px}
@@ -214,6 +214,11 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
+/* article vendu : photo avec le tampon dessus (13 déc.) */
+.vphoto{position:relative;height:200px;border-radius:5px;background:var(--blk) center/cover;display:grid;place-items:center;margin:14px 0 16px;color:var(--mute)}
+.vphoto>svg.i{width:36px;height:36px;opacity:.6}
+.vphoto .stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.88)}
+
 /* bloc des ventes, page Articles (13 déc.) */
 .sttl{display:flex;align-items:center;gap:4px;min-height:32px}
 .ddb.ttl{background:none;padding:0;min-height:32px;font-size:16px;font-weight:600;justify-content:flex-start;width:auto;color:var(--ink)}
@@ -374,6 +379,9 @@ const TVA=1.18;const partOf=(est,pct)=>Math.round((+est||0)/TVA*(pct??50)/100);
 const parts=id=>itemsOf(id).filter(i=>i.vendu).reduce((s,i)=>s+i.vendu.part,0);
 const spent=id=>S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.used,0);
 const paidTo=id=>S.paiements.filter(p=>p.depId===id).reduce((s,p)=>s+p.montant,0);
+/* ce qui reste dû des mois d'avant (le règlement se fait au mois) */
+const ymNow=()=>today().slice(0,7);
+const owedBefore=id=>{const m=ymNow(),cur=itemsOf(id).filter(i=>i.vendu&&i.vendu.date.slice(0,7)===m).reduce((s,i)=>s+i.vendu.part,0)-S.achats.filter(a=>a.buyerId===id&&a.date.slice(0,7)===m).reduce((s,a)=>s+a.used,0);return Math.max(0,owed(id)-Math.max(0,cur))};
 const owed=id=>Math.max(0,parts(id)-spent(id)-paidTo(id));
 const ETAT={boutique:'En boutique',reserve:'En réserve',rendu:'Rendue',retire:'Plus à vendre'};
 const etat=i=>i.vendu?'vendu':(i.etat||'boutique');
@@ -528,8 +536,9 @@ function fiche(id){
   return `<h1>${esc(d.prenom)} ${esc(d.nom)}</h1>
   <p class="mute small ficheSub">${esc(d.code)} · ${esc(d.pays)} · ${{fr:'Français',en:'English',he:'עברית'}[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
   <div class="blk moneyblk">
-    <div style="font-weight:600">À reverser à ${esc(d.prenom)} ${eyeBtn()}</div>
+    <div style="font-weight:600">À reverser à ${esc(d.prenom)} en ${MOIS[new Date().getMonth()]} ${eyeBtn()}</div>
     <div class="money">${money(owed(id))}</div>
+    ${owedBefore(id)?`<div class="small" style="color:var(--due);font-weight:600;margin-top:2px">dont ${money(owedBefore(id))} des mois d'avant</div>`:''}
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${money(sold.reduce((s,i)=>s+i.vendu.prix,0))}</div>
     <div style="margin-top:3px"><button class="lnk" id="achats">${sp||extra?money(sp+extra)+' dépensés en boutique':'Aucun achat en boutique'}</button></div>
   </div>
@@ -537,7 +546,7 @@ function fiche(id){
   <div class="filters">
     <select id="fs" aria-label="Afficher"><option value="all">Tous</option><option value="stock">En stock</option><option value="sold">Vendus</option></select>
     <button class="icobtn" id="pr" aria-label="Imprimer des étiquettes" style="color:var(--mute)">${ico.print}</button>
-    <button class="icobtn" id="xlOne" aria-label="Envoyer son Excel" style="color:var(--mute)">${ico.dl}</button>
+    <button class="icobtn" id="xlOne" aria-label="Envoyer son Excel" style="color:var(--mute);margin-left:-22px">${ico.dl}</button>
     <span style="flex:1"></span>
     <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
   </div>
@@ -714,13 +723,14 @@ function actionsPopup(all){
     <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
     <button class="row" data-a="reserve"><span class="grow"><b>Mettre dans la réserve chez Eva</b></span><span class="mute">›</span></button>
     <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
-    <p style="text-align:center;margin-top:14px"><button class="lnk" id="lab">Imprimer les étiquettes</button></p>
+    <p style="text-align:center;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:14px"><button class="lnk" id="lab">Imprimer les étiquettes</button><button class="lnk" id="selXL">Créer un tableau Excel</button></p>
   </div>
   <div id="step"></div>`,(p,close)=>{
     const acts=p.querySelector('#acts'),step=p.querySelector('#step');
     const show=html=>{acts.style.display='none';step.innerHTML='<p style="margin:0 0 10px"><button class="lnk" id="bk">‹ Retour</button></p>'+html;step.querySelector('#bk').onclick=()=>{step.innerHTML='';acts.style.display=''}};
     const done=msg=>{save();sel={on:false,ids:new Set(),q:''};close();render();toast(msg)};
     p.querySelector('#lab').onclick=()=>{close();labelsPopup(l)};
+    p.querySelector('#selXL').onclick=()=>{close();selectionXL(l)};
     p.querySelector('[data-a=sold]').onclick=()=>{
       show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i,k)=>`<div class="kv" style="align-items:center"><span><b>${esc(i.code)}</b> · ${esc(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${pv(i)}" aria-label="Prix de ${esc(i.code)}" style="width:96px;min-height:44px;text-align:right"><span>₪</span></span></div>`).join('')}
       <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700"><span>Total</span><span class="nw" id="tot"></span></div>
@@ -814,9 +824,8 @@ function sellPopup(itemId,edit){
   if(i.vendu&&!edit){
     const a=S.achats.find(x=>x.itemId===i.id);
     return modal(`<h2>${esc(i.libelle)}</h2>
-    ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover">`:''}
     <p><b>${esc(i.code)}</b> · ${esc(d.prenom)}</p>
-    <p style="text-align:center;margin:18px 0"><span class="stamp">Vendu</span></p>
+    <div class="vphoto" style="${i.photo?`background-image:url('${i.photo}')`:''}"><span class="stamp">Vendu</span></div>
     <div class="kv"><span>Vendu le</span><b>${dCourt(i.vendu.date)}</b></div>
     <div class="kv"><span>Prix estimé</span><b>${fmt(i.vendu.estime??i.prix)}</b></div>
     <div class="kv"><span>Prix de vente</span><b>${fmt(i.vendu.prix)}</b></div>
@@ -1238,15 +1247,31 @@ async function depWorkbook(snap,d){
   return wb.xlsx.writeBuffer();
 }
 /* Excel d'une seule déposante, depuis sa fiche : partage direct (Mail, WhatsApp…) sur le téléphone, sinon téléchargement */
+async function shareFile(blob,name){
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){toast('Téléchargement annulé');return false}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  return true;
+}
+/* tableau Excel d'une sélection, même contenu que les étiquettes : Code · Vêtement · Prix de vente (13 déc.) */
+async function selectionXL(list){
+  if(!window.ExcelJS)return toast('Excel pas encore prêt, réessayez dans un instant');
+  const wb=new ExcelJS.Workbook();wb.creator='Eva';const ws=wb.addWorksheet('Sélection');
+  const F={name:'Arial',size:14,color:{argb:'FF171616'}},T={style:'thin'},M={style:'medium'};
+  ws.columns=[{width:14},{width:38},{width:16}];
+  const hd=ws.addRow(['CODE','VÊTEMENT','PRIX DE VENTE']);hd.eachCell(c=>{c.font=F;c.alignment={horizontal:'center',vertical:'middle'};c.border={top:M,bottom:M,left:M,right:M}});
+  for(const i of list){const r=ws.addRow([i.code,(i.libelle||'').toUpperCase(),pv(i)]);r.eachCell({includeEmpty:true},(c,k)=>{c.font=F;c.alignment={vertical:'middle',...(k===3?{horizontal:'center'}:{})};c.border={top:T,bottom:T,left:T,right:T};if(k===3)c.numFmt='#,##0'})}
+  const n=list.length+1,t=ws.addRow(['TOTAL','',{formula:`SUM(C2:C${n})`}]);t.eachCell({includeEmpty:true},(c,k)=>{c.font=F;c.alignment={vertical:'middle',horizontal:'center'};c.border={top:M,bottom:M,left:M,right:M};if(k===3)c.numFmt='#,##0'});
+  ws.eachRow(r=>r.height=27);
+  const blob=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const d=new Date();if(await shareFile(blob,'Sélection '+pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+'.xlsx'))toast('Tableau Excel de '+list.length+' article'+(list.length>1?'s':'')+' prêt');
+}
 async function shareDepXL(d){
   if(!window.ExcelJS){toast('Excel pas encore prêt, réessayez dans un instant');return}
   const snap=snapshot(),y=new Date().getFullYear(),name=depFileName(d,y);
   const blob=new Blob([await clientWorkbook(snap,d)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
-  let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
-  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){return toast('Téléchargement annulé')}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-  toast('Excel de '+d.prenom+' téléchargé');
+  await shareFile(blob,name);
 }
 async function downloadXL(snap){
   if(!window.ExcelJS||!window.JSZip){toast('Excel pas encore prêt, réessayez dans un instant');return false}
