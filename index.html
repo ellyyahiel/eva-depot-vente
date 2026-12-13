@@ -936,12 +936,10 @@ function settings(){
   modal(`<h2>Réglages</h2>
   <button class="row" id="sx"><span class="grow">⤓ Sauvegarder en Excel<br><span class="small mute">${S.lastSave?esc(S.lastSave):'jamais sauvegardé'}</span></span></button>
   <div class="row" style="cursor:default;display:block"><div style="margin-bottom:8px">Taille du texte</div><div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div></div>
-  <div class="row" style="cursor:default"><label for="dp" class="grow" style="margin:0;font-weight:400">% pour les nouvelles déposantes</label><input id="dp" type="number" inputmode="numeric" value="${S.settings.pct}" style="width:80px;min-height:44px;text-align:left"></div>
   <button class="row" id="em"><span class="grow">✉ E-mail mensuel et signature</span><span class="mute">›</span></button>
   <div class="row" style="cursor:default"><span class="grow mute">Importer mes anciens Excel</span><span class="small mute">bientôt</span></div>
   ${S.exemple?'<p style="margin-top:16px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
     p.querySelectorAll('#fsz button').forEach(b=>b.onclick=()=>{S.settings.fs=+b.dataset.v;save();render();p.querySelectorAll('#fsz button').forEach(x=>x.classList.toggle('on',x===b))});
-    p.querySelector('#dp').onchange=e=>{S.settings.pct=+e.target.value||50;save()};
     p.querySelector('#sx').onclick=()=>{close();exportXL()};
     p.querySelector('#em').onclick=()=>{close();go({tab:view.tab,page:'email'})};
     const w=p.querySelector('#wipe');if(w)w.onclick=()=>{w.outerHTML='<span>Sûre ? </span><button class="lnk" id="wipe2" style="color:var(--red)">Oui, tout effacer</button>';p.querySelector('#wipe2').onclick=()=>{const st=S.settings;S={deps:[],items:[],achats:[],paiements:[],settings:st,hide:false,lastSave:null,exemple:false};save();close();go({tab:'deps'})}};
