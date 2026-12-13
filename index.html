@@ -328,13 +328,15 @@ function sample(){
     ['d3','Sac Chloé beige',2000],['d3','Blazer Maje',380,cur+'-02'],['d3','Ceinture Gucci',450],
     ['d4','Robe Isabel Marant',520],['d4','Bottines Repetto',300,prev+'-11']];
   const n={};const items=L.map(([dep,lib,prix,sold])=>{n[dep]=(n[dep]||0)+1;const c=d.find(x=>x.id===dep).code+n[dep];
-    return{id:uid(),depId:dep,code:c,libelle:lib,prix,photo:null,ajoute:prev+'-01',vendu:sold?{date:sold,prix,pct:50,part:Math.round(prix*.5)}:null}});
-  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:50,sign:'Eva',v:3},hide:false,lastSave:null,exemple:true,sampleV:2};
+    return{id:uid(),depId:dep,code:c,libelle:lib,prix,photo:null,ajoute:prev+'-01',vendu:sold?{date:sold,prix,pct:50,part:partOf(prix,50)}:null}});
+  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:50,sign:'Eva',v:4},hide:false,lastSave:null,exemple:true,sampleV:2};
 }
 
 /* ---------- calculs ---------- */
 const dep=id=>S.deps.find(d=>d.id===id);
 const itemsOf=id=>S.items.filter(i=>i.depId===id);
+/* part de la déposante = prix estimé sans la TVA (÷ 1,18) × son % (50 %), comme dans ses Excel (13 déc.) */
+const TVA=1.18;const partOf=(est,pct)=>Math.round((+est||0)/TVA*(pct??50)/100);
 const parts=id=>itemsOf(id).filter(i=>i.vendu).reduce((s,i)=>s+i.vendu.part,0);
 const spent=id=>S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.used,0);
 const paidTo=id=>S.paiements.filter(p=>p.depId===id).reduce((s,p)=>s+p.montant,0);
@@ -461,7 +463,7 @@ function newDep(after){
   <label for="nt">Téléphone</label><input id="nt" type="tel">
   <label for="ne">E-mail</label><input id="ne" type="email">
   <label>Langue des e-mails</label><div class="seg" id="nl"><button data-l="fr" class="on">Français</button><button data-l="en">English</button><button data-l="he">עברית</button></div>
-  <label for="npc">Part reversée (% du prix de vente)</label><input id="npc" type="number" inputmode="numeric" value="${S.settings.pct}">
+  <label for="npc">Part reversée (% du prix sans TVA)</label><input id="npc" type="number" inputmode="numeric" value="${S.settings.pct}">
   <label for="nc">Code proposé</label><input id="nc" style="text-transform:uppercase;font-weight:700">
   <p class="small mute" id="ncm"></p>
   <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div>`,(p,close)=>{
@@ -536,7 +538,7 @@ function recapPopup(list,d){
   modal(`<h2>${n} vêtement${n>1?'s':''} enregistré${n>1?'s':''} pour ${esc(d.prenom)}</h2>
   ${list.map(i=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
     ${i.photo?`<img src="${i.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:5px;flex:none">`:''}
-    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)} · estimé ${fmt(i.prix)} · échange ${fmt(i.echange??i.prix*d.pct/100)}</div></div>
+    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)} · estimé ${fmt(i.prix)} · échange ${fmt(i.echange??partOf(i.prix,d.pct))}</div></div>
     <b class="nw">${fmt(pv(i))}</b></div>`).join('')}
   <div class="kv" style="font-weight:700;margin-top:8px"><span>Total des prix de vente</span><span class="nw">${fmt(list.reduce((s,i)=>s+pv(i),0))}</span></div>
   <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=close});
@@ -590,7 +592,7 @@ function achatPopup(id){
       </div><div style="text-align:center;margin-top:16px"><button class="btn narrow" id="val">Valider l'achat</button></div>`;
       p.querySelector('#val').onclick=()=>{
         const used=Math.min(o,pr);const owner=dep(pick.depId);
-        pick.vendu={date:today(),prix:pr,pct:owner.pct,part:Math.round(pick.prix*owner.pct/100),estime:pick.prix};
+        pick.vendu={date:today(),prix:pr,pct:owner.pct,part:partOf(pick.prix,owner.pct),estime:pick.prix};
         S.achats.push({id:uid(),buyerId:id,itemId:pick.id,prix:pr,used,extra:pr-used,date:today()});
         save();close();render();toast('Achat enregistré');
       };
@@ -692,7 +694,7 @@ function actionsPopup(all){
       const tot=()=>{step.querySelector('#tot').textContent=fmt(ins.reduce((s,x)=>s+(+x.value||0),0))};
       ins.forEach(x=>x.oninput=tot);tot();
       step.querySelector('#ok').onclick=()=>{
-        l.forEach((i,k)=>{const pr=+ins[k].value||0,o=dep(i.depId);i.vendu={date:today(),prix:pr,pct:o.pct,part:Math.round(i.prix*o.pct/100),estime:i.prix}});
+        l.forEach((i,k)=>{const pr=+ins[k].value||0,o=dep(i.depId);i.vendu={date:today(),prix:pr,pct:o.pct,part:partOf(i.prix,o.pct),estime:i.prix}});
         done(n+' '+pl(n,'pièce vendue','pièces vendues'));
       };
     };
@@ -780,7 +782,7 @@ function sellPopup(itemId,edit){
       const m=p.querySelector('#mod');if(m)m.onclick=()=>{close();sellPopup(i.id,true)}});
   }
   const V=edit&&i.vendu;
-  let prix=V?V.prix:pv(i),est=V?(V.estime??i.prix):i.prix,pct=V?V.pct:d.pct,part=V?V.part:Math.round(est*pct/100),date=V?V.date:today();
+  let prix=V?V.prix:pv(i),est=V?(V.estime??i.prix):i.prix,pct=V?V.pct:d.pct,part=V?V.part:partOf(est,pct),date=V?V.date:today();
   modal(`<h2>${esc(i.libelle)}</h2>
   ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">`:''}
   <p><b>${esc(i.code)}</b> · ${esc(d.prenom)} ${esc(d.nom)}</p>
@@ -799,9 +801,9 @@ function sellPopup(itemId,edit){
     const sp=p.querySelector('#sp'),spc=p.querySelector('#spc'),spa=p.querySelector('#spa');
     const upd=()=>{p.querySelector('#rv').textContent=fmt(prix);p.querySelector('#rp').textContent='− '+fmt(part);p.querySelector('#rt').textContent=fmt(prix-part)};
     sp.oninput=()=>{prix=+sp.value||0;upd()};
-    spc.oninput=()=>{pct=+spc.value||0;part=Math.round(est*pct/100);spa.value=part;upd()};
-    spa.oninput=()=>{part=+spa.value||0;pct=est?Math.round(part/est*1000)/10:0;spc.value=pct;upd()};
-    p.querySelector('#estEdit').onclick=()=>editEstimate(i,d,v=>{est=v;p.querySelector('#partBox').hidden=false;p.querySelector('#rvRow').hidden=false;p.querySelector('#estv').textContent=fmt(est);part=Math.round(est*pct/100);spa.value=part;upd()});
+    spc.oninput=()=>{pct=+spc.value||0;part=partOf(est,pct);spa.value=part;upd()};
+    spa.oninput=()=>{part=+spa.value||0;pct=est?Math.round(part/(est/TVA)*1000)/10:0;spc.value=pct;upd()};
+    p.querySelector('#estEdit').onclick=()=>editEstimate(i,d,v=>{est=v;p.querySelector('#partBox').hidden=false;p.querySelector('#rvRow').hidden=false;p.querySelector('#estv').textContent=fmt(est);part=partOf(est,pct);spa.value=part;upd()});
     p.querySelector('#sdBtn').onclick=()=>calToggle(p.querySelector('#sdCal'),p.querySelector('#sdBtn'),date,v=>{date=v;p.querySelector('#dchip').textContent=date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)});
     p.querySelector('#sv').onclick=()=>{
       i.vendu={date,prix,pct,part,estime:est};
@@ -835,7 +837,7 @@ function editEstimate(i,d,done){
           <p class="small mute">Sa part sera recalculée sur ce nouveau prix.</p>
           <div class="big2"><button class="btn" id="no">Non, annuler</button><button class="btn ghost" id="yes">Oui, je confirme ${fmt(v)}</button></div>`,(p3,close3)=>{
             p3.querySelector('#no').onclick=close3;
-            p3.querySelector('#yes').onclick=()=>{i.prix=v;i.echange=Math.round(v*d.pct/100);save();close3();done(v);toast('Prix estimé modifié')};
+            p3.querySelector('#yes').onclick=()=>{i.prix=v;i.echange=partOf(v,d.pct);save();close3();done(v);toast('Prix estimé modifié')};
           });
         };
       });
@@ -871,7 +873,7 @@ function ajouter(){
     <label class="thumb" style="margin:0;${l.photo?`background-image:url('${l.photo}')`:''}" aria-label="Photo">${l.photo?'':ico.cam}<input type="file" accept="image/*" hidden data-f="photo"></label>
     <button class="icobtn del" data-del aria-label="Supprimer cette ligne">${ico.x}</button>
     <div class="prices"><label>Prix estimé<input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Estimé" ${l.prix==null&&(l.lib||l.photo)?'style="border-color:var(--red)"':''}></label><label>Prix de vente<input data-f="vente" type="number" inputmode="numeric" value="${l.vente??''}" placeholder="${l.prix??'Vente'}"></label></div>
-    <div class="small mute" data-ex style="grid-column:1/-1;margin-top:-2px">${l.prix!=null?`Estimation d'échange (${d.pct} %) : ${fmt(l.prix*d.pct/100)}`:''}</div>
+    <div class="small mute" data-ex style="grid-column:1/-1;margin-top:-2px">${l.prix!=null?`Estimation d'échange (${d.pct} %) : ${fmt(partOf(l.prix,d.pct))}`:''}</div>
   </div>`).join('')}</div>
   <p style="margin-top:12px;display:flex;gap:22px;flex-wrap:wrap"><button class="lnk" id="more">+ Ajouter une ligne</button></p>
   <p>Codes : <b>${esc(d.code)}${first} → ${esc(d.code)}${first+L.length-1}</b> · <button class="lnk" id="chg">Changer les codes</button></p>
@@ -928,7 +930,7 @@ binders.add=r=>{
   r.querySelectorAll('.line').forEach(row=>{const l=addState.lines[+row.dataset.k];
     row.querySelector('[data-f=lib]').oninput=e=>l.lib=e.target.value;
     row.querySelector('[data-f=vente]').oninput=e=>{l.vente=e.target.value===''?null:+e.target.value};
-    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';row.querySelector('[data-f=vente]').placeholder=l.prix??'Vente';{const dd=dep(addState.depId);row.querySelector('[data-ex]').textContent=l.prix!=null?`Estimation d'échange (${dd.pct} %) : ${fmt(l.prix*dd.pct/100)}`:''}const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
+    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';row.querySelector('[data-f=vente]').placeholder=l.prix??'Vente';{const dd=dep(addState.depId);row.querySelector('[data-ex]').textContent=l.prix!=null?`Estimation d'échange (${dd.pct} %) : ${fmt(partOf(l.prix,dd.pct))}`:''}const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
     row.querySelector('[data-del]').onclick=()=>{addState.lines.splice(+row.dataset.k,1);if(!addState.lines.length)addState.step=addState.text?'text':'start';render()};
     row.querySelector('[data-f=photo]').onchange=async e=>{const f=e.target.files[0];if(f){l.photo=await resize(f);render()}};
   });
@@ -942,7 +944,7 @@ binders.add=r=>{
     if(L.some(l=>l.prix==null||!l.lib.trim()))return toast('Il manque une description ou un prix');
     const codes=L.map((l,k)=>d.code+(addState.first+k));const clash=codes.filter(c=>S.items.some(i=>i.code===c));
     if(clash.length)return toast('Code déjà utilisé : '+clash[0]+'. Changez les codes.');
-    L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,vente:l.vente??l.prix,echange:Math.round(l.prix*d.pct/100),photo:l.photo,ajoute:today(),vendu:null}));
+    L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,vente:l.vente??l.prix,echange:partOf(l.prix,d.pct),photo:l.photo,ajoute:today(),vendu:null}));
     save();addState={depId:null,step:'start'};toast(L.length+' vêtements enregistrés');
     go({tab:'deps',fiche:d.id});recapPopup(S.items.filter(i=>codes.includes(i.code)),d);
   };
@@ -1031,7 +1033,7 @@ function copiePage(){
   const d=deps.find(x=>x.id===view.dep)||[...deps].sort((a,b)=>copyRows(c,b).length-copyRows(c,a).length)[0];if(!d)return '<h1>Copie vide</h1>';
   const mo=view.mois===undefined?new Date().getMonth():view.mois,all=mo==='all',yr=new Date(c.date).getFullYear(),dt=new Date(c.date);
   const ms=all?[...Array(12).keys()]:[mo];
-  const rows=copyRows(c,d).map(i=>{const m=Array(12).fill(null);if(i.vendu&&+i.vendu.date.slice(0,4)===yr)m[+i.vendu.date.slice(5,7)-1]=i.vendu.prix;return{i,m,ech:i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*(d.pct||50)/100))}});
+  const rows=copyRows(c,d).map(i=>{const m=Array(12).fill(null);if(i.vendu&&+i.vendu.date.slice(0,4)===yr)m[+i.vendu.date.slice(5,7)-1]=i.vendu.part;return{i,m,ech:i.vendu?i.vendu.part:(i.echange??partOf(i.prix,d.pct||50))}});
   const n=v=>v==null?'':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ');
   const sum=f=>rows.reduce((t,r)=>t+(f(r)||0),0);
   return `<h1>Sauvegarde du ${shortDay(c.date)}</h1><p class="mute pgsub">${dt.getHours()} h ${pad(dt.getMinutes())} · aperçu seulement</p>
@@ -1155,7 +1157,7 @@ async function exportXL(){
 }
 
 /* ---------- démarrage ---------- */
-(async()=>{await loadCopies();S=await load();if(!S){S=sample();save()}else if(S.exemple&&S.sampleV!==2){/* exemples d'une ancienne version : on recharge les exemples actuels (ceux de Figma) */const fs=S.settings&&S.settings.fs;S=sample();if(fs)S.settings.fs=fs;save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}render()})();
+(async()=>{await loadCopies();S=await load();if(!S){S=sample();save()}else if(S.exemple&&S.sampleV!==2){/* exemples d'une ancienne version : on recharge les exemples actuels (ceux de Figma) */const fs=S.settings&&S.settings.fs;S=sample();if(fs)S.settings.fs=fs;save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}if(S.settings.v<4){/* part = prix estimé sans TVA × % (13 déc.) */S.items.forEach(i=>{const o=S.deps.find(d=>d.id===i.depId)||{pct:50};if(i.vendu)i.vendu.part=partOf(i.vendu.estime??i.prix,i.vendu.pct??o.pct);else i.echange=partOf(i.prix,o.pct)});(S.achats||[]).forEach(a=>{});S.settings.v=4;save()}render()})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
