@@ -214,6 +214,16 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
+/* liste en groupes + tampon (13 déc.) */
+.ghd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 2px}
+.grp:first-child .ghd{margin-top:4px}
+.grp .grid{margin-top:8px}
+.pthumb{width:56px;height:56px;flex:none;cursor:inherit;position:relative;display:grid;place-items:center;margin:0}
+.mstamp{border:2px solid var(--terra);color:var(--terra);background:rgba(255,255,255,.88);font-size:10px;font-weight:800;padding:1px 4px;border-radius:3px;transform:rotate(-12deg);text-transform:uppercase;letter-spacing:.02em;line-height:1.3}
+.row .pn{display:block;line-height:1.3}
+.row .pc{display:block;margin-top:2px}
+.sdt{color:var(--terra);font-weight:600}
+
 /* article vendu : photo avec le tampon dessus (13 déc.) */
 .vphoto{position:relative;height:200px;border-radius:5px;background:var(--blk) center/cover;display:grid;place-items:center;margin:14px 0 16px;color:var(--mute)}
 .vphoto>svg.i{width:36px;height:36px;opacity:.6}
@@ -551,7 +561,7 @@ function fiche(id){
     <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
   </div>
   ${shown.length?'':'<p class="mute">Aucun vêtement ici pour l\'instant.</p>'}
-  ${piecesList(shown,ficheF.mode,false)}
+  ${piecesList(shown,ficheF.mode,false,(ficheF.show||'all')==='all')}
   <div style="margin-top:22px"><button class="btn ghost" id="addHere">+ Ajouter une valise pour ${esc(d.prenom)}</button></div>${selBar()}`;
 }
 binders.fiche=r=>{
@@ -677,14 +687,22 @@ function pieceFilter(list,q){
   return new Set(list.filter(i=>{const d=dep(i.depId)||{};const t=norm(i.code+' '+i.libelle+' '+(d.prenom||'')+' '+(d.nom||''));return w.every(x=>t.includes(x))}).map(i=>i.id));
 }
 const piecesTools=()=>`<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"><button class="pill" id="selBtn">Select</button></div>`;
-function piecesList(list,mode,showDep){
-  curPieces=list;
-  const mk='<span class="pickmark" aria-hidden="true">✓</span>';
-  const body=mode==='photos'?`<div class="grid">${list.map(i=>`<button class="card" data-it="${esc(i.id)}">${mk}
+/* liste des articles : code à la ligne, sans prénom ; avec « Tout », rangée par groupes (En boutique, …, Vendus) avec un tampon sur les vendus (maquette C, 13 déc.) */
+const GRP=[['boutique','En boutique'],['reserve','En réserve'],['rendu','Rendus à la déposante'],['retire','Plus à vendre'],['vendu','Vendus']];
+function pieceCard(i,mode){const mk='<span class="pickmark" aria-hidden="true">✓</span>';
+  if(mode==='photos')return `<button class="card" data-it="${esc(i.id)}">${mk}
      <div class="ph" ${i.photo?`style="background-image:url('${i.photo}')"`:''}></div>
      ${i.vendu?'<span class="sold-flag">Vendu</span>':i.etat&&i.etat!=='boutique'?`<span class="sold-flag" style="background:var(--mute)">${ETAT[i.etat]}</span>`:''}
-     <div class="meta"><div style="font-weight:600;line-height:1.25">${esc(i.libelle)}</div><div class="small mute">${esc(i.code)}${showDep?' · '+esc(dep(i.depId).prenom):''} · <span class="nw">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></div></div></button>`).join('')}</div>`
-  :list.map(i=>`<button class="row" data-it="${esc(i.id)}">${mk}<span class="thumb" style="width:56px;height:56px;flex:none;cursor:inherit;${i.photo?`background-image:url('${i.photo}')`:''}"></span><span class="grow"><b>${esc(i.libelle)}</b> <span class="small mute nw">· ${esc(i.code)}</span>${[showDep?esc(dep(i.depId).prenom):'',i.vendu?'vendu le '+dCourt(i.vendu.date):i.etat&&i.etat!=='boutique'?ETAT[i.etat].toLowerCase():''].filter(Boolean).length?`<br><span class="small mute">${[showDep?esc(dep(i.depId).prenom):'',i.vendu?'vendu le '+dCourt(i.vendu.date):i.etat&&i.etat!=='boutique'?ETAT[i.etat].toLowerCase():''].filter(Boolean).join(' · ')}</span>`:''}</span><span class="amt">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></button>`).join('');
+     <div class="meta"><div style="font-weight:600;line-height:1.25">${esc(i.libelle)}</div><div class="small mute">${esc(i.code)} · <span class="nw">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></div></div></button>`;
+  const sub=i.vendu?` · <span class="sdt">le ${dCourt(i.vendu.date)}</span>`:i.etat&&i.etat!=='boutique'?' · '+ETAT[i.etat].toLowerCase():'';
+  return `<button class="row" data-it="${esc(i.id)}">${mk}<span class="thumb pthumb" style="${i.photo?`background-image:url('${i.photo}')`:''}">${i.vendu?'<span class="mstamp">Vendu</span>':''}</span><span class="grow"><b class="pn">${esc(i.libelle)}</b><span class="small mute pc">${esc(i.code)}${sub}</span></span><span class="amt">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></button>`}
+function piecesList(list,mode,showDep,group){
+  curPieces=list;
+  const wrap=items=>mode==='photos'?`<div class="grid">${items.map(i=>pieceCard(i,mode)).join('')}</div>`:items.map(i=>pieceCard(i,mode)).join('');
+  let body;
+  if(group){const g=GRP.map(([k,l])=>[l,list.filter(i=>etat(i)===k)]).filter(x=>x[1].length);
+    body=g.map(([l,items])=>`<div class="grp"><div class="ghd"><span>${l}</span><span>${items.length}</span></div>${wrap(items)}</div>`).join('')}
+  else body=wrap(list);
   return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
 const selBar=()=>`<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">article sélectionné</span></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div></div>`;
@@ -694,6 +712,7 @@ function bindPieces(r,open){
   const picked=()=>[...sel.ids].map(id=>byId.get(id)).filter(Boolean);
   const apply=()=>{sel.q=pq.value;const f=pieceFilter(list,pq.value);let n=0;
     box.querySelectorAll('[data-it]').forEach(b=>{const ok=!f||f.has(b.dataset.it);b.style.display=ok?'':'none';if(ok)n++});
+    box.querySelectorAll('.grp').forEach(g=>{g.style.display=[...g.querySelectorAll('[data-it]')].some(b=>b.style.display!=='none')?'':'none'});
     r.querySelector('#pnone').hidden=n>0||!list.length};
   const upd=()=>{box.classList.toggle('selmode',sel.on);
     box.querySelectorAll('[data-it]').forEach(b=>b.classList.toggle('picked',sel.ids.has(b.dataset.it)));
@@ -792,10 +811,10 @@ function piecesPage(){
     <button class="pill" id="selBtn">Select</button>
     <div class="fwrap"><button class="pill grey" id="fBtn" aria-haspopup="menu" aria-expanded="false">${F[1]} ${ico.chev}</button>
       <div class="fmenu" id="fMenu" role="menu" hidden>${FILT.map(([k,l])=>`<button role="menuitem" data-f="${k}" class="${k===piecesF.show?'on':''}"><span>${l}</span><span class="small mute">${k===piecesF.show?'✓ ':''}${S.items.filter(i=>pfMatch(i,k)).length}</span></button>`).join('')}</div></div></div>
-  <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${F[2]?' '+F[2]:''}${piecesF.show==='sold'?' '+R.lab:''}</span>`}
+  <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${F[2]?' '+F[2]:''}${piecesF.show==='sold'?' '+R.lab:''}${piecesF.show==='all'?(k=>k?' · '+k+' vendu'+(k>1?'s':''):'')(list.filter(i=>i.vendu).length):''}</span>`}
     <div class="vtog"><button data-v="photos" class="${piecesF.mode==='photos'?'on':''}" aria-label="Mosaïque">${ico.grid}</button><button data-v="list" class="${piecesF.mode==='list'?'on':''}" aria-label="Liste">${ico.list}</button></div></div>
   ${n?'':'<p class="mute">Aucun article ici pour l\'instant.</p>'}
-  ${piecesList(list,piecesF.mode,true)}${selBar()}`;
+  ${piecesList(list,piecesF.mode,true,piecesF.show==='all')}${selBar()}`;
 }
 binders.pieces=r=>{
   const fb=r.querySelector('#fBtn'),fm=r.querySelector('#fMenu');
