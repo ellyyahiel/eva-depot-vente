@@ -161,12 +161,14 @@ function feuilleExcel(wb, name, rows, o) {
 /* Version pour la cliente (13 déc.) : même présentation, sans la colonne Code, sans la colonne Purchase, sans les onglets modèles.
    Colonnes : A libellé · B prix estimé · C sa part (B/1,18×0,5) · D à O mois (sa part, dans le mois de la vente) · P total. */
 function feuilleExcelCliente(wb, name, rows, o) {
-  const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', xSplit: 1, ySplit: 3 }] });
+  /* H = 2 lignes en haut pour le nom de la personne (une seule fois), puis le tableau (14 déc.) */
+  const H = 2;
+  const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', xSplit: 1, ySplit: H + 3 }] });
   const F = { name: 'Arial', size: 14, color: { argb: 'FF171616' } },
     C = 'center',
     M = { style: 'medium' },
     T = { style: 'thin' };
-  ws.columns = [30.33, 15, 12.91, ...Array(12).fill(8.33), 11.5].map(w => ({ width: w }));
+  ws.columns = [40, 15, 12.91, ...Array(12).fill(8.33), 11.5].map(w => ({ width: w }));
   const L = c => String.fromCharCode(64 + c);
   const set = (r, c, v, st) => {
     const x = ws.getCell(r, c);
@@ -188,30 +190,30 @@ function feuilleExcelCliente(wb, name, rows, o) {
     ...(t ? { top: t } : {}),
     ...(b ? { bottom: b } : {}),
   });
-  set(1, 1, 'LIBELLE', { h: C, b: bd(M, 0, M, M) });
-  set(1, 2, 'Estimated Selling Price', { h: C, w: 1, nf: '#,##0', b: bd(M, M, M, M) });
-  set(1, 3, 'Estimated Exchange', { h: C, w: 1, nf: '#,##0', b: bd(0, M, M, M) });
-  set(1, 4, 'CONSIGNMENT / PAYMENT / PRICE', { h: C, nf: '#,##0', b: bd(M, M, M, T) });
-  for (let c = 5; c <= 15; c++) ws.getCell(1, c).border = bd(0, c === 15 ? M : 0, M, T);
+  set(H + 1, 1, 'LIBELLE', { h: C, b: bd(M, 0, M, M) });
+  set(H + 1, 2, 'Estimated Selling Price', { h: C, w: 1, nf: '#,##0', b: bd(M, M, M, M) });
+  set(H + 1, 3, 'Estimated Exchange', { h: C, w: 1, nf: '#,##0', b: bd(0, M, M, M) });
+  set(H + 1, 4, 'CONSIGNMENT / PAYMENT / PRICE', { h: C, nf: '#,##0', b: bd(M, M, M, T) });
+  for (let c = 5; c <= 15; c++) ws.getCell(H + 1, c).border = bd(0, c === 15 ? M : 0, M, T);
   [
     [1, bd(M, 0, 0, M)],
     [2, bd(M, M, 0, M)],
     [3, bd(0, M, 0, M)],
-  ].forEach(([c, b]) => (ws.getCell(2, c).border = b));
+  ].forEach(([c, b]) => (ws.getCell(H + 2, c).border = b));
   MOIS_EXCEL.forEach((m, k) =>
-    set(2, 4 + k, m, { h: C, nf: '#,##0', b: bd(k ? T : M, k === 11 ? M : T, T, M) }),
+    set(H + 2, 4 + k, m, { h: C, nf: '#,##0', b: bd(k ? T : M, k === 11 ? M : T, T, M) }),
   );
-  for (let c = 1; c <= 15; c++) set(3, c, null, { b: bd(c === 1 ? T : 0, c === 15 ? T : 0, M, T) });
-  ws.mergeCells('A1:A2');
-  ws.mergeCells('B1:B2');
-  ws.mergeCells('C1:C2');
-  ws.mergeCells('D1:O1');
+  for (let c = 1; c <= 15; c++)
+    set(H + 3, c, null, { b: bd(c === 1 ? T : 0, c === 15 ? T : 0, M, T) });
+  ws.mergeCells(`A${H + 1}:A${H + 2}`);
+  ws.mergeCells(`B${H + 1}:B${H + 2}`);
+  ws.mergeCells(`C${H + 1}:C${H + 2}`);
+  ws.mergeCells(`D${H + 1}:O${H + 1}`);
   /* colonne TOTAL (après « dec ») avec un titre, pour qu'elle fasse partie du tableau (14 déc.) */
-  set(1, 16, 'TOTAL', { h: C, b: bd(M, M, M, M) });
-  ws.getCell(2, 16).border = bd(M, M, 0, M);
-  ws.mergeCells('P1:P2');
-  set(3, 16, null, { b: bd(M, M, M, T) });
-  let r = 4;
+  set(H + 1, 16, 'TOTAL', { h: C, b: bd(M, M, M, T) });
+  set(H + 2, 16, 'jan-dec', { h: C, b: bd(M, M, T, M) });
+  set(H + 3, 16, null, { b: bd(M, M, M, T) });
+  let r = H + 4;
   for (const it of rows) {
     const y = !!it.sold,
       b = bd(T, T, y ? T : 0, T);
@@ -242,7 +244,7 @@ function feuilleExcelCliente(wb, name, rows, o) {
     set(
       tr,
       c,
-      { formula: `SUM(${L(c)}4:${L(c)}${last})` },
+      { formula: `SUM(${L(c)}${H + 4}:${L(c)}${last})` },
       { h: C, nf: '#,##0', b: bd(0, c >= 3 ? M : 0, M, c === 3 ? M : 0) },
     );
   set(tr, 16, { formula: `SUM(D${tr}:O${tr})` }, { h: C, nf: '#,##0', b: bd(M, M, M, M) });
@@ -254,12 +256,21 @@ function feuilleExcelCliente(wb, name, rows, o) {
   for (let k = 0; k < 12; k++)
     set(er, 4 + k, o.ach[k] || null, { h: C, nf: '#,##0', b: bd(M, M, M, M) });
   set(er, 16, { formula: `SUM(D${er}:O${er})` }, { h: C, nf: '#,##0', b: bd(M, M, M, M) });
-  set(rr, 13, 'TOTAL RESTANT DU', { nf: '#,##0', b: bd(M, M, M, M) });
+  set(rr, 12, 'TOTAL RESTANT DU', { h: C, nf: '#,##0', b: bd(M, M, M, M) });
+  ws.getCell(rr, 13).border = bd(0, 0, M, M);
   ws.getCell(rr, 14).border = bd(0, 0, M, M);
   ws.getCell(rr, 15).border = bd(0, M, M, M);
-  ws.mergeCells(`M${rr}:O${rr}`);
+  ws.mergeCells(`L${rr}:O${rr}`);
   set(rr, 16, { formula: `P${tr}-P${pr}-P${er}` }, { h: C, nf: '#,##0', b: bd(M, M, M, M) });
-  for (let i = 1; i <= rr; i++) ws.getRow(i).height = 27;
+  for (let i = H + 1; i <= rr; i++) ws.getRow(i).height = 27;
+  /* le nom de la personne, une seule fois, en haut à gauche */
+  const t = ws.getCell(1, 1);
+  t.value = o.titre || '';
+  t.font = { ...F, size: 16, bold: true };
+  t.alignment = { vertical: 'middle', horizontal: 'left' };
+  ws.mergeCells('A1:G1');
+  ws.getRow(1).height = 30;
+  ws.getRow(2).height = 10;
 }
 /* les chiffres de la fiche d'une cliente pour une année (utilisés par l'Excel et le PDF) */
 function donneesCliente(snap, d) {
@@ -287,6 +298,7 @@ async function classeurCliente(snap, d) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Eva Circular Luxury';
   feuilleExcelCliente(wb, 'stock au 31.12.' + c.yy, c.rows, {
+    titre: ((d.prenom || '') + ' ' + (d.nom || '')).trim().toUpperCase() + ' · ' + c.y,
     solde: 'Solde 31.12.' + c.yy,
     pay: c.pay,
     ach: c.ach,

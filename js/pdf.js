@@ -113,9 +113,9 @@ function pdfCliente(snap, d) {
         { content: 'Estimated Selling Price', rowSpan: 2 },
         { content: 'Estimated Exchange', rowSpan: 2 },
         { content: 'CONSIGNMENT / PAYMENT / PRICE', colSpan: 12 },
-        { content: 'TOTAL', rowSpan: 2 },
+        'TOTAL',
       ],
-      MOIS_EXCEL,
+      [...MOIS_EXCEL, 'jan-dec'],
     ],
     body: [...corps, ...lignesFin],
     styles: {
