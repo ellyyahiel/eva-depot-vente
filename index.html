@@ -215,10 +215,12 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
 /* bloc des ventes, page Articles (13 déc.) */
+.sttl{display:flex;align-items:center;gap:4px;min-height:32px}
+.ddb.ttl{background:none;padding:0;min-height:32px;font-size:16px;font-weight:600;justify-content:flex-start;width:auto;color:var(--ink)}
+.ddb.ttl svg.i{color:var(--ink)}
+.sblk{padding:10px 18px 15px}
+
 .sblk{padding:12px 18px 15px;margin-bottom:16px}
-.sseg{display:flex;background:#fff;border-radius:20px;padding:3px;margin:0 0 10px}
-.sseg button{flex:1;border:0;background:none;padding:7px 0;border-radius:20px;font-weight:600;font-size:14px;color:var(--mute);cursor:pointer;font-family:inherit}
-.sseg button.on{background:var(--terra);color:#fff}
 .sblk .money{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .cmp{display:inline-block;background:#E4F1E8;color:var(--ok);border-radius:20px;padding:2px 8px;font-size:12.5px;font-weight:700;letter-spacing:0}
 .cmp.down{background:#F6E1DE;color:var(--red)}
@@ -412,15 +414,15 @@ function bindEye(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=
 /* Listes déroulantes dessinées par l'appli (jamais par le téléphone) — voir CAHIER_DES_CHARGES.md */
 function ddEnhance(sel){
   if(sel.dataset.dd)return;sel.dataset.dd='1';
-  const inSort=!!sel.closest('.sortrow'),grey=sel.id==='fs'||sel.id==='fm'||sel.classList.contains('grey');
-  const w=document.createElement('div');w.className='dd'+(inSort?' right':'')+(!inSort&&!grey?' full':'');
+  const inSort=!!sel.closest('.sortrow'),ttl=sel.classList.contains('ttl'),grey=sel.id==='fs'||sel.id==='fm'||sel.classList.contains('grey');
+  const w=document.createElement('div');w.className='dd'+(inSort?' right':'')+(!inSort&&!grey&&!ttl?' full':'');
   if(sel.style.flex)w.style.flex=sel.style.flex;
-  const b=document.createElement('button');b.type='button';b.className='ddb'+(inSort?' link':grey?'':' big');
+  const b=document.createElement('button');b.type='button';b.className='ddb'+(inSort?' link':ttl?' ttl':grey?'':' big');
   b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');
   const lab=sel.getAttribute('aria-label')||(sel.id&&document.querySelector('label[for="'+sel.id+'"]')||{}).textContent||'';if(lab)b.setAttribute('aria-label',lab.trim());
   const m=document.createElement('div');m.className='ddm';m.setAttribute('role','menu');m.hidden=true;
   const cur=()=>{const o=sel.options[sel.selectedIndex];return o?o.text:''};
-  const paint=()=>{b.innerHTML=inSort?'<svg class="sorti" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#EFEDEA"/><path d="M8.8 10.8h10.4M10.5 14h7M12.2 17.2h3.6" fill="none" stroke="#3B2416" stroke-width=".9" stroke-linecap="round"/></svg>':'<span>'+esc(cur())+'</span>'+ico.chev};
+  const paint=()=>{b.innerHTML=inSort?'<svg class="sorti" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#EFEDEA"/><path d="M8.8 10.8h10.4M10.5 14h7M12.2 17.2h3.6" fill="none" stroke="#3B2416" stroke-width=".9" stroke-linecap="round"/></svg>':ttl?'<span>'+esc(sel.dataset.prefix+' '+cur().replace(/ (\d{4})$/,(m,y)=>+y===new Date().getFullYear()?'':' '+y).toLowerCase())+'</span>'+ico.chev:'<span>'+esc(cur())+'</span>'+ico.chev};
   const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('click',out,true)};
   const out=e=>{if(!w.contains(e.target))close()};
   b.onclick=()=>{if(!m.hidden)return close();
@@ -756,22 +758,22 @@ const FILT=[['all','Tout',''],['boutique','En boutique','en boutique'],['reserve
 const pfMatch=(i,f)=>{const e=etat(i);return f==='all'||(f==='sold'?e==='vendu':f==='out'?(e==='rendu'||e==='retire'):e===f)};
 /* bloc des ventes en haut de la page Articles (maquette B, 13 déc.) */
 const MOISC2=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-function perRange(per,back){const n=new Date();n.setHours(0,0,0,0);let a,b,lab,cmp;
-  if(per==='semaine'){a=new Date(n);a.setDate(n.getDate()-n.getDay()-7*back);b=new Date(a);b.setDate(a.getDate()+7);lab='cette semaine';cmp='sem. dernière'}
-  else if(per==='annee'){a=new Date(n.getFullYear()-back,0,1);b=new Date(n.getFullYear()-back+1,0,1);lab='en '+a.getFullYear();cmp=String(n.getFullYear()-1)}
-  else{a=new Date(n.getFullYear(),n.getMonth()-back,1);b=new Date(n.getFullYear(),n.getMonth()-back+1,1);lab='en '+MOIS[a.getMonth()];const pm=new Date(n.getFullYear(),n.getMonth()-1,1);cmp=MOISC2[pm.getMonth()]}
-  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());return{a:iso(a),b:iso(b),lab,cmp}}
 const inPer=(i,R)=>i.vendu&&i.vendu.date>=R.a&&i.vendu.date<R.b;
-function salesBlock(){const per=S.settings.artPer||'mois',R=perRange(per,0),P=perRange(per,1);
-  const cur=S.items.filter(i=>inPer(i,R)),prev=S.items.filter(i=>inPer(i,P));
+function monthRange(ym){const [y,m]=ym.split('-').map(Number),a=new Date(y,m-1,1),b=new Date(y,m,1),p=new Date(y,m-2,1);
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';return{a:iso(a),b:iso(b),pa:iso(p),pb:iso(a),lab:'en '+MOIS[m-1]+(y!==new Date().getFullYear()?' '+y:''),cmp:MOISC2[p.getMonth()]}}
+function curYM(){const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)}
+function artMonth(){return S.settings.artMonth||curYM()}
+function monthOptions(){const n=new Date(),first=S.items.filter(i=>i.vendu).map(i=>i.vendu.date.slice(0,7)).sort()[0];const out=[];
+  for(let k=0;k<24;k++){const d=new Date(n.getFullYear(),n.getMonth()-k,1),ym=d.getFullYear()+'-'+pad(d.getMonth()+1);out.push(ym);if(k>=11&&(!first||ym<=first))break}return out}
+function salesBlock(){const ym=artMonth(),R=monthRange(ym);
+  const cur=S.items.filter(i=>inPer(i,R)),prev=S.items.filter(i=>inPer(i,{a:R.pa,b:R.pb}));
   const tot=cur.reduce((t,i)=>t+i.vendu.prix,0),ptot=prev.reduce((t,i)=>t+i.vendu.prix,0),kept=cur.reduce((t,i)=>t+i.vendu.prix-(i.vendu.part||0),0);
-  const pc=ptot?Math.round((tot-ptot)/ptot*100):null;
-  return `<div class="blk sblk"><div class="sseg" role="group" aria-label="Période">${[['semaine','Semaine'],['mois','Mois'],['annee','Année']].map(([k,l])=>`<button data-per="${k}" class="${k===per?'on':''}">${l}</button>`).join('')}</div>
-  <div style="font-weight:600">Vendu ${R.lab} ${eyeBtn()}</div>
-  <div class="money">${money(tot)}${pc!==null&&!S.hide?`<span class="cmp ${pc<0?'down':''}">${pc>=0?'+ ':'− '}${Math.abs(pc)} % vs ${P.cmp}</span>`:''}</div>
+  const pc=ptot?Math.round((tot-ptot)/ptot*100):null,yNow=new Date().getFullYear();
+  return `<div class="blk sblk"><div class="sttl"><select id="sm" class="ttl" data-prefix="Vendu en" aria-label="Choisir le mois">${monthOptions().map(v=>{const [y,m]=v.split('-').map(Number);return `<option value="${v}"${v===ym?' selected':''}>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</option>`}).join('')}</select>${eyeBtn()}</div>
+  <div class="money">${money(tot)}${pc!==null&&!S.hide?`<span class="cmp ${pc<0?'down':''}">${pc>=0?'+ ':'− '}${Math.abs(pc)} % vs ${R.cmp}</span>`:''}</div>
   <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length>1?'s':''}</span></div><div><b>${S.items.filter(i=>etat(i)==='boutique').length}</b><span>en boutique</span></div><div><b>${money(kept)}</b><span>gardé</span></div></div></div>`}
 function piecesPage(){
-  const R=perRange(S.settings.artPer||'mois',0);
+  const R=monthRange(artMonth());
   const list=S.items.filter(i=>pfMatch(i,piecesF.show)&&(piecesF.show!=='sold'||inPer(i,R))).sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
   const F=FILT.find(f=>f[0]===piecesF.show)||FILT[0],n=list.length;
   return `<h1>Articles</h1>
@@ -791,7 +793,7 @@ binders.pieces=r=>{
   fb.onclick=()=>{fm.hidden=!fm.hidden;fb.setAttribute('aria-expanded',String(!fm.hidden));if(!fm.hidden)setTimeout(()=>document.addEventListener('click',closeOut),0)};
   fm.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{piecesF.show=b.dataset.f;document.removeEventListener('click',closeOut);render()});
   r.querySelectorAll('.vtog [data-v]').forEach(b=>b.onclick=()=>{piecesF.mode=b.dataset.v;render()});
-  r.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{S.settings.artPer=b.dataset.per;save();render()});
+  const sm=r.querySelector('#sm');if(sm)sm.addEventListener('change',()=>{S.settings.artMonth=sm.value;save();render()});
   bindPieces(r,sellPopup);
 };
 
