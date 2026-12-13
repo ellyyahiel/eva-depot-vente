@@ -365,7 +365,7 @@ function recapPopup(list,d){
   modal(`<h2>${n} vêtement${n>1?'s':''} enregistré${n>1?'s':''} pour ${esc(d.prenom)}</h2>
   ${list.map(i=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
     ${i.photo?`<img src="${i.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:5px;flex:none">`:''}
-    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)}</div></div>
+    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)} · échange ${fmt(i.echange??i.prix*d.pct/100)}</div></div>
     <b class="nw">${fmt(i.prix)}</b></div>`).join('')}
   <div class="kv" style="font-weight:700;margin-top:8px"><span>Total</span><span class="nw">${fmt(list.reduce((s,i)=>s+i.prix,0))}</span></div>
   <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=close});
@@ -624,6 +624,7 @@ function ajouter(){
     <input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Prix" aria-label="Prix" ${l.prix==null&&(l.lib||l.photo)?'style="border-color:var(--red)"':''}>
     <label class="thumb" style="margin:0;${l.photo?`background-image:url('${l.photo}')`:''}" aria-label="Photo">${l.photo?'':ico.cam}<input type="file" accept="image/*" hidden data-f="photo"></label>
     <button class="icobtn del" data-del aria-label="Supprimer cette ligne">${ico.x}</button>
+    <div class="small mute" data-ex style="grid-column:1/-1;margin-top:-2px">${l.prix!=null?`Estimation d'échange (${d.pct} %) : ${fmt(l.prix*d.pct/100)}`:''}</div>
   </div>`).join('')}</div>
   <p style="margin-top:12px;display:flex;gap:22px;flex-wrap:wrap"><button class="lnk" id="more">+ Ajouter une ligne</button><label class="lnk" style="display:inline;margin:0;font-weight:400;cursor:pointer">+ Ajouter des photos<input id="morePh" type="file" accept="image/*" multiple hidden></label></p>
   <p>Codes : <b>${esc(d.code)}${first} → ${esc(d.code)}${first+L.length-1}</b> · <button class="lnk" id="chg">Changer les codes</button></p>
@@ -666,7 +667,7 @@ binders.add=r=>{
   if(addState.step!=='review')return;
   r.querySelectorAll('.line').forEach(row=>{const l=addState.lines[+row.dataset.k];
     row.querySelector('[data-f=lib]').oninput=e=>l.lib=e.target.value;
-    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
+    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';{const dd=dep(addState.depId);row.querySelector('[data-ex]').textContent=l.prix!=null?`Estimation d'échange (${dd.pct} %) : ${fmt(l.prix*dd.pct/100)}`:''}const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
     row.querySelector('[data-del]').onclick=()=>{addState.lines.splice(+row.dataset.k,1);if(!addState.lines.length)addState.step=addState.text?'text':'start';render()};
     row.querySelector('[data-f=photo]').onchange=async e=>{const f=e.target.files[0];if(f){l.photo=await resize(f);render()}};
   });
@@ -680,7 +681,7 @@ binders.add=r=>{
     if(L.some(l=>l.prix==null||!l.lib.trim()))return toast('Il manque une description ou un prix');
     const codes=L.map((l,k)=>d.code+(addState.first+k));const clash=codes.filter(c=>S.items.some(i=>i.code===c));
     if(clash.length)return toast('Code déjà utilisé : '+clash[0]+'. Changez les codes.');
-    L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,photo:l.photo,ajoute:today(),vendu:null}));
+    L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,echange:Math.round(l.prix*d.pct/100),photo:l.photo,ajoute:today(),vendu:null}));
     save();addState={depId:null,step:'start'};toast(L.length+' vêtements enregistrés');
     go({tab:'deps',fiche:d.id});recapPopup(S.items.filter(i=>codes.includes(i.code)),d);
   };
@@ -758,7 +759,7 @@ async function exportXL(){
     for(const i of itemsOf(d.id)){
       const p=i.vendu?i.vendu.prix:i.prix;const months=Array(12).fill(null);
       if(i.vendu&&+i.vendu.date.slice(0,4)===y)months[+i.vendu.date.slice(5,7)-1]=i.vendu.prix;
-      const row=ws.addRow([i.code,i.libelle.toUpperCase(),p,Math.round(p*d.pct/100),Math.round(p*.42),...months]);
+      const row=ws.addRow([i.code,i.libelle.toUpperCase(),p,null,i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*d.pct/100)),...months]);
       if(i.vendu)row.eachCell({includeEmpty:true},c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF00'}});
     }
     ws.columns.forEach((c,k)=>c.width=k===1?38:k<5?14:11);
