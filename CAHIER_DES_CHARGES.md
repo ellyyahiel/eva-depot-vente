@@ -34,6 +34,9 @@ Seules exceptions, imposées par les téléphones pour des raisons de sécurité
 - Chaque écran est construit en frames imbriquées (pas de rectangles), avec mise en page automatique quand c'est possible, pour pouvoir déplacer et ajouter des cases.
 - Les menus ouverts (Trier, filtres, calendrier…) ont aussi leur écran dans Figma.
 - Les propositions non retenues sont rangées à part, loin des écrans de l'appli.
+- Tout bouton, case ou menu qui revient sur plusieurs écrans est un composant de la page Composants, relié à chaque écran : un changement sur le composant change tous les écrans.
+- **Quand un bouton change quand on clique dessus, ses deux états (ou plus) sont dans les composants, côte à côte dans le même composant, pour pouvoir les modifier tous les deux.** Exemples : Select / Terminé, menu fermé / ouvert, case cochée / pas cochée, œil visible / masqué, liste / mosaïque, option choisie / pas choisie.
+- Les écrans sont reliés entre eux en mode prototype : chaque bouton mène à l'écran qui correspond.
 
 ## 5. Mises à jour
 
