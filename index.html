@@ -214,6 +214,36 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
+/* Réglages en blocs gris + Excel sauvegardés (13 déc.) */
+.rgt{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px 4px}
+.pop h2+.rgt{margin-top:4px}
+.rgb{background:var(--blk);border-radius:5px;padding:0 14px}
+.rgr{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.rgb>.rgr:last-child{border-bottom:0}
+div.rgr{cursor:default}
+.rgr .grow{display:flex;flex-direction:column;flex:1;line-height:1.3}
+.rgs{font-size:.85rem;color:var(--mute)}
+.rgr svg.i{flex:none}
+.rgr svg.chr{width:20px;height:20px;color:var(--mute)}
+.rgb .seg{gap:8px;padding:0 0 14px}
+.rgwipe{display:flex;align-items:center;gap:14px;color:var(--red);margin:20px 4px 0;min-height:44px}
+.pgsub{margin:-8px 0 16px}
+.xlsel{display:flex;gap:8px;margin:0 0 16px}.xlsel .dd{flex:1}
+.xlwrap{border:1px solid var(--line);border-radius:5px;overflow-x:auto;overscroll-behavior-x:contain;box-shadow:0 4px 4px rgba(0,0,0,.05);background:#fff}
+.xlt{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;line-height:1.3}
+.xlt th{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:8px 6px;background:var(--blk);vertical-align:bottom}
+.xlt td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:middle;background:#fff}
+.xlt th:first-child,.xlt td:first-child{padding-left:10px}.xlt th:last-child,.xlt td:last-child{padding-right:10px}
+.xlt .n{text-align:right;white-space:nowrap}
+.xlt td.c{font-weight:600;white-space:nowrap}
+.xlt tr.sold td{background:#FFF4A3}
+.xlt tr.tot td{font-weight:700}
+.xlt.year{width:max-content}.xlt.year td.l{min-width:150px;max-width:180px}.xlt.year .m{min-width:52px}
+.xlt.year .c{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--line)}
+.xlhint{text-align:right;margin:8px 0 0}
+.xlnote{display:flex;align-items:center;gap:8px;margin:12px 0 16px}.xlnote svg.i{width:18px;height:18px;flex:none}
+.btn svg.i{width:20px;height:20px;vertical-align:-4px;margin-right:6px;stroke-width:2}
+
 .ficheSub{margin:0 0 16px}
 .pqrow{margin-top:16px}
 .filters{margin:16px 0 16px;min-height:48px}
@@ -270,7 +300,13 @@ const ico={
   chev:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   grid:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
   list:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="4" height="4" rx="1"/><rect x="4" y="15" width="4" height="4" rx="1"/><path d="M11 7h9M11 17h9"/></svg>',
-  cal:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'
+  cal:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  dl:'<svg class="i" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M4 17v3h16v-3"/></svg>',
+  xlf:'<svg class="i" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8 11h8M8 14.5h8M8 18h8M11.5 11v7"/></svg>',
+  aa:'<svg class="i" viewBox="0 0 24 24"><path d="M3 18l4-11 4 11M4.5 14h5M14 18l3-7 3 7M15 16h4"/></svg>',
+  mail:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13"/><path d="M3 7l9 6 9-6"/></svg>',
+  undo:'<svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>',
+  chr:'<svg class="i chr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
 };
 
 /* ---------- données (gardées dans l'appareil pour cette version d'essai) ---------- */
@@ -342,7 +378,7 @@ function bindEye(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=
 /* Listes déroulantes dessinées par l'appli (jamais par le téléphone) — voir CAHIER_DES_CHARGES.md */
 function ddEnhance(sel){
   if(sel.dataset.dd)return;sel.dataset.dd='1';
-  const inSort=!!sel.closest('.sortrow'),grey=sel.id==='fs'||sel.id==='fm';
+  const inSort=!!sel.closest('.sortrow'),grey=sel.id==='fs'||sel.id==='fm'||sel.classList.contains('grey');
   const w=document.createElement('div');w.className='dd'+(inSort?' right':'')+(!inSort&&!grey?' full':'');
   if(sel.style.flex)w.style.flex=sel.style.flex;
   const b=document.createElement('button');b.type='button';b.className='ddb'+(inSort?' link':grey?'':' big');
@@ -380,7 +416,7 @@ function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
   {const can=!!(view.fiche||view.page||hist.length||(view.tab==='add'&&!view.fiche&&addState.step!=='start'));$('#backBtn').setAttribute('aria-disabled',can?'false':'true');}
   const app=$('#app');
-  app.innerHTML=view.page==='email'?emailPage():view.page==='pieces'?piecesPage():view.fiche?fiche(view.fiche):({deps:deposantes,pieces:piecesPage,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
+  app.innerHTML=view.page==='email'?emailPage():view.page==='copies'?copiesPage():view.page==='copie'?copiePage():view.page==='pieces'?piecesPage():view.fiche?fiche(view.fiche):({deps:deposantes,pieces:piecesPage,add:ajouter,sell:vendu,pay:reverser}[view.tab])();
   bindEye(app);(binders[view.page||(view.fiche?'fiche':view.tab)]||(()=>{}))(app);
 }
 const binders={};
@@ -933,18 +969,85 @@ binders.pay=r=>{
 
 /* ---------- Réglages ---------- */
 function settings(){
+  const nC=copiesList().length;
   modal(`<h2>Réglages</h2>
-  <button class="row" id="sx"><span class="grow">⤓ Sauvegarder en Excel<br><span class="small mute">${S.lastSave?esc(S.lastSave):'jamais sauvegardé'}</span></span></button>
-  <div class="row" style="cursor:default;display:block"><div style="margin-bottom:8px">Taille du texte</div><div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div></div>
-  <button class="row" id="em"><span class="grow">✉ E-mail mensuel et signature</span><span class="mute">›</span></button>
-  <div class="row" style="cursor:default"><span class="grow mute">Importer mes anciens Excel</span><span class="small mute">bientôt</span></div>
-  ${S.exemple?'<p style="margin-top:16px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
+  <div class="rgt">Mes données</div>
+  <div class="rgb">
+    <button class="rgr" id="sx">${ico.dl}<span class="grow"><span>Sauvegarder en Excel</span><span class="rgs">dernière copie : ${S.lastSave?esc(S.lastSave):'jamais'}</span></span></button>
+    <button class="rgr" id="vx">${ico.xlf}<span class="grow"><span>Voir les Excel sauvegardés</span><span class="rgs">${nC?nC+(nC>1?' copies':' copie'):'aucune copie'}</span></span>${ico.chr}</button>
+  </div>
+  <div class="rgt">Affichage</div>
+  <div class="rgb"><div class="rgr">${ico.aa}<span class="grow">Taille du texte</span></div>
+    <div class="seg" id="fsz">${[[16,'Normal'],[18,'Grand'],[21,'Très grand']].map(([v,l])=>`<button data-v="${v}" class="${S.settings.fs===v?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="rgt">Boutique</div>
+  <div class="rgb">
+    <button class="rgr" id="em">${ico.mail}<span class="grow">E-mail mensuel et signature</span>${ico.chr}</button>
+    <div class="rgr">${ico.print}<span class="grow"><span>Imprimante et étiquettes</span><span class="rgs">bientôt</span></span></div>
+  </div>
+  ${S.exemple?`<button class="lnk rgwipe" id="wipe">${ico.undo}<span>Effacer les données d'exemple</span></button>`:''}`,(p,close)=>{
     p.querySelectorAll('#fsz button').forEach(b=>b.onclick=()=>{S.settings.fs=+b.dataset.v;save();render();p.querySelectorAll('#fsz button').forEach(x=>x.classList.toggle('on',x===b))});
     p.querySelector('#sx').onclick=()=>{close();exportXL()};
+    p.querySelector('#vx').onclick=()=>{close();go({tab:view.tab,page:'copies'})};
     p.querySelector('#em').onclick=()=>{close();go({tab:view.tab,page:'email'})};
-    const w=p.querySelector('#wipe');if(w)w.onclick=()=>{w.outerHTML='<span>Sûre ? </span><button class="lnk" id="wipe2" style="color:var(--red)">Oui, tout effacer</button>';p.querySelector('#wipe2').onclick=()=>{const st=S.settings;S={deps:[],items:[],achats:[],paiements:[],settings:st,hide:false,lastSave:null,exemple:false};save();close();go({tab:'deps'})}};
+    const w=p.querySelector('#wipe');if(w)w.onclick=()=>{w.outerHTML='<span>Sûre ? </span><button class="lnk" id="wipe2" style="color:var(--red)">Oui, tout effacer</button>';p.querySelector('#wipe2').onclick=()=>{const st=S.settings;S={deps:[],items:[],achats:[],paiements:[],settings:st,hide:false,lastSave:null,exemple:false};COPIES=COPIES.filter(c=>!c.exemple);saveCopies();save();close();go({tab:'deps'})}};
   },true);
 }
+
+/* ---------- Excel sauvegardés : une copie gardée à chaque sauvegarde ---------- */
+let COPIES=[];
+async function loadCopies(){try{const db=await idb();COPIES=await new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get('eva-copies');q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){COPIES=[]}}
+async function saveCopies(){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').put(COPIES,'eva-copies')}catch(e){}}
+const MOISC=['Jan.','Fév.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+function snapshot(when){return{id:uid(),date:(when||new Date()).toISOString(),exemple:!!S.exemple,
+  deps:S.deps.map(d=>({id:d.id,prenom:d.prenom,nom:d.nom,pct:d.pct})),
+  items:S.items.map(i=>({depId:i.depId,code:i.code,libelle:i.libelle,prix:i.prix,echange:i.echange,vendu:i.vendu?{prix:i.vendu.prix,part:i.vendu.part,date:i.vendu.date}:null}))}}
+/* exemples : 4 copies fictives tant que ma mère n'a rien sauvegardé (comme dans Figma) */
+function copiesList(){
+  if(COPIES.length||!S.exemple)return [...COPIES].sort((a,b)=>b.date.localeCompare(a.date));
+  const at=(dd,h,m)=>{const d=new Date();d.setDate(d.getDate()-dd);d.setHours(h,m,0,0);return d};
+  return [[0,18,40],[1,19,5],[2,17,30],[3,18,12]].map(([dd,h,m],k)=>({...snapshot(at(dd,h,m)),id:'ex'+k}));
+}
+function copyKeep(){/* chaque jour des 30 derniers jours, puis la dernière copie de chaque mois */
+  const lim=Date.now()-30*864e5,keep=[],months={};
+  [...COPIES].sort((a,b)=>b.date.localeCompare(a.date)).forEach(c=>{if(new Date(c.date)>=lim)return keep.push(c);const k=c.date.slice(0,7);if(!months[k]){months[k]=1;keep.push(c)}});
+  COPIES=keep;
+}
+function dayLabel(iso){const d=new Date(iso),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
+  const same=(a,b)=>a.toDateString()===b.toDateString(),t=d.getHours()+' h '+pad(d.getMinutes());
+  if(same(d,n))return "Aujourd'hui, "+t;if(same(d,y))return 'Hier, '+t;
+  return shortDay(iso)+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')+', '+t}
+function shortDay(iso){const d=new Date(iso),m=MOIS[d.getMonth()].toLowerCase();return d.getDate()+' '+(m.length>5?(m.startsWith('juil')?'juil':m.slice(0,m.startsWith('sept')?4:3))+'.':m)}
+function copiesPage(){const L=copiesList();
+  return `<h1>Excel sauvegardés</h1><p class="mute pgsub">Toutes les copies, de la plus récente à la plus ancienne.</p>
+  ${L.length?`<div class="rgb">${L.map(c=>`<button class="rgr" data-c="${c.id}">${ico.xlf}<span class="grow"><span>${esc(dayLabel(c.date))}</span><span class="rgs">${c.deps.length} déposante${c.deps.length>1?'s':''} · ${c.items.length} article${c.items.length>1?'s':''}</span></span>${ico.chr}</button>`).join('')}</div>
+  <p class="small mute" style="margin-top:12px">Une copie est gardée à chaque sauvegarde : une par jour pendant 30 jours, puis une par mois.</p>`
+  :`<p class="mute">Aucune copie pour l'instant. Touchez « Sauvegarder en Excel » dans les Réglages.</p>`}`}
+binders.copies=r=>r.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go({tab:view.tab,page:'copie',id:b.dataset.c}));
+function copyRows(c,d){return c.items.filter(i=>i.depId===d.id)}
+function copiePage(){
+  const c=copiesList().find(x=>x.id===view.id);if(!c)return '<h1>Copie introuvable</h1>';
+  const deps=[...c.deps].sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr'));
+  const d=deps.find(x=>x.id===view.dep)||[...deps].sort((a,b)=>copyRows(c,b).length-copyRows(c,a).length)[0];if(!d)return '<h1>Copie vide</h1>';
+  const mo=view.mois===undefined?new Date().getMonth():view.mois,all=mo==='all',yr=new Date(c.date).getFullYear(),dt=new Date(c.date);
+  const ms=all?[...Array(12).keys()]:[mo];
+  const rows=copyRows(c,d).map(i=>{const m=Array(12).fill(null);if(i.vendu&&+i.vendu.date.slice(0,4)===yr)m[+i.vendu.date.slice(5,7)-1]=i.vendu.prix;return{i,m,ech:i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*(d.pct||50)/100))}});
+  const n=v=>v==null?'':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ');
+  const sum=f=>rows.reduce((t,r)=>t+(f(r)||0),0);
+  return `<h1>Sauvegarde du ${shortDay(c.date)}</h1><p class="mute pgsub">${dt.getHours()} h ${pad(dt.getMinutes())} · aperçu seulement</p>
+  <div class="xlsel"><select id="xd" class="grey" aria-label="Déposante">${deps.map(x=>`<option value="${x.id}"${x.id===d.id?' selected':''}>${esc(x.prenom+' '+x.nom)}</option>`).join('')}</select>
+  <select id="xm" class="grey" aria-label="Mois"><option value="all"${all?' selected':''}>Toute l'année</option>${MOIS.map((m,k)=>`<option value="${k}"${k===mo?' selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`).join('')}</select></div>
+  <div class="xlwrap"><table class="xlt${all?' year':''}"><thead><tr><th class="c">Code</th><th>Libellé</th><th class="n">Prix<br>estimé</th><th class="n">Échange</th>${ms.map(k=>`<th class="n m">${MOISC[k]}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.i.vendu?'sold':''}"><td class="c">${esc(r.i.code)}</td><td class="l">${esc(r.i.libelle)}</td><td class="n">${n(r.i.prix)}</td><td class="n">${n(r.ech)}</td>${ms.map(k=>`<td class="n m">${n(r.m[k])}</td>`).join('')}</tr>`).join('')}
+  <tr class="tot"><td class="c">TOTAL</td><td></td><td class="n">${n(sum(r=>r.i.prix))}</td><td class="n">${n(sum(r=>r.ech))}</td>${ms.map(k=>`<td class="n m">${n(sum(r=>r.m[k])||null)}</td>`).join('')}</tr></tbody></table></div>
+  ${all?'<p class="small mute xlhint">Glissez le tableau pour voir tous les mois ›</p>':''}
+  <p class="small mute xlnote">${ico.eye}<span>C'est une image du fichier : on ne peut rien modifier ici.</span></p>
+  <p style="text-align:center;margin:0"><button class="btn" id="xdl">${ico.dl}Télécharger pour ouvrir dans Excel</button></p>`;
+}
+binders.copie=r=>{
+  r.querySelector('#xd')?.addEventListener('change',e=>{view={...view,dep:e.target.value};render()});
+  r.querySelector('#xm')?.addEventListener('change',e=>{const v=e.target.value;view={...view,mois:v==='all'?'all':+v};render()});
+  const b=r.querySelector('#xdl');if(b)b.onclick=async()=>{const c=copiesList().find(x=>x.id===view.id);if(c&&await downloadXL(c))toast('Fichier téléchargé : ouvrez-le avec Excel')};
+};
 
 /* ---------- E-mail mensuel (textes modifiables) ---------- */
 const EMAIL_DEF={objet:'Eva Circular Luxury – Vos ventes de [mois]',bonjour:'Bonjour [prénom],',intro:'Voici le récapitulatif de vos ventes du mois de [mois] chez Eva Circular Luxury.',fin:'Merci pour votre confiance,',sign:'Eva'};
@@ -972,32 +1075,37 @@ binders.email=r=>{
 };
 
 /* ---------- Export Excel (format de son tableau) ---------- */
-async function exportXL(){
-  if(!window.ExcelJS)return toast('Excel pas encore prêt, réessayez dans un instant');
-  const wb=new ExcelJS.Workbook();const y=new Date().getFullYear();
+async function downloadXL(snap){
+  if(!window.ExcelJS){toast('Excel pas encore prêt, réessayez dans un instant');return false}
+  const wb=new ExcelJS.Workbook();const y=new Date(snap.date).getFullYear();
   const MO=['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'];
-  for(const d of [...S.deps].sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr'))){
+  for(const d of [...snap.deps].sort((a,b)=>a.prenom.localeCompare(b.prenom,'fr'))){
     const ws=wb.addWorksheet((d.prenom+' '+d.nom).toUpperCase().replace(/[\\/?*\[\]:]/g,'').slice(0,31));
     ws.addRow(['CODE','LIBELLE','Estimated Selling Price','Estimated Purchase Price','Estimated Exchange',...MO]).font={bold:true};
-    for(const i of itemsOf(d.id)){
-      const p=i.vendu?i.vendu.prix:i.prix;const months=Array(12).fill(null);
+    for(const i of snap.items.filter(x=>x.depId===d.id)){
+      const months=Array(12).fill(null);
       if(i.vendu&&+i.vendu.date.slice(0,4)===y)months[+i.vendu.date.slice(5,7)-1]=i.vendu.prix;
-      const row=ws.addRow([i.code,i.libelle.toUpperCase(),i.prix,null,i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*d.pct/100)),...months]);
+      const row=ws.addRow([i.code,i.libelle.toUpperCase(),i.prix,null,i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*(d.pct||50)/100)),...months]);
       if(i.vendu)row.eachCell({includeEmpty:true},c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF00'}});
     }
     ws.columns.forEach((c,k)=>c.width=k===1?38:k<5?14:11);
   }
   const buf=await wb.xlsx.writeBuffer();
-  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name='EVA SAUVEGARDE '+today()+'.xlsx';
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name='EVA SAUVEGARDE '+snap.date.slice(0,10)+'.xlsx';
   let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
-  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){return toast('Sauvegarde annulée')}}
+  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){toast('Téléchargement annulé');return false}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-  const n=new Date();S.lastSave="aujourd'hui, "+n.getHours()+' h '+pad(n.getMinutes());save();if(view.tab==='deps'&&!view.fiche)render();
+  return true;
+}
+async function exportXL(){
+  const snap=snapshot();if(!await downloadXL(snap))return;
+  COPIES.push(snap);copyKeep();saveCopies();
+  const n=new Date();S.lastSave="aujourd'hui, "+n.getHours()+' h '+pad(n.getMinutes());save();if(view.tab==='deps'&&!view.fiche||view.page==='copies')render();
   toast('Sauvegarde Excel prête');
 }
 
 /* ---------- démarrage ---------- */
-(async()=>{S=await load();if(!S){S=sample();save()}else if(S.exemple&&S.sampleV!==2){/* exemples d'une ancienne version : on recharge les exemples actuels (ceux de Figma) */const fs=S.settings&&S.settings.fs;S=sample();if(fs)S.settings.fs=fs;save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}render()})();
+(async()=>{await loadCopies();S=await load();if(!S){S=sample();save()}else if(S.exemple&&S.sampleV!==2){/* exemples d'une ancienne version : on recharge les exemples actuels (ceux de Figma) */const fs=S.settings&&S.settings.fs;S=sample();if(fs)S.settings.fs=fs;save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}render()})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
