@@ -166,7 +166,7 @@ function feuilleExcelCliente(wb, name, rows, o) {
     C = 'center',
     M = { style: 'medium' },
     T = { style: 'thin' };
-  ws.columns = [30.33, 15, 12.91, ...Array(12).fill(8.33), 10.66].map(w => ({ width: w }));
+  ws.columns = [30.33, 15, 12.91, ...Array(12).fill(8.33), 11.5].map(w => ({ width: w }));
   const L = c => String.fromCharCode(64 + c);
   const set = (r, c, v, st) => {
     const x = ws.getCell(r, c);
@@ -206,6 +206,11 @@ function feuilleExcelCliente(wb, name, rows, o) {
   ws.mergeCells('B1:B2');
   ws.mergeCells('C1:C2');
   ws.mergeCells('D1:O1');
+  /* colonne TOTAL (après « dec ») avec un titre, pour qu'elle fasse partie du tableau (14 déc.) */
+  set(1, 16, 'TOTAL', { h: C, b: bd(M, M, M, M) });
+  ws.getCell(2, 16).border = bd(M, M, 0, M);
+  ws.mergeCells('P1:P2');
+  set(3, 16, null, { b: bd(M, M, M, T) });
   let r = 4;
   for (const it of rows) {
     const y = !!it.sold,
@@ -215,6 +220,7 @@ function feuilleExcelCliente(wb, name, rows, o) {
     set(r, 3, { formula: `B${r}/1.18*0.5` }, { h: C, nf: '#,##0', b: bd(T, T, 0, T), fill: y });
     for (let k = 0; k < 12; k++)
       set(r, 4 + k, it.m ? it.m[k] : null, { h: C, nf: '#,##0', b, fill: y });
+    set(r, 16, null, { b: bd(M, M, 0, T) });
     r++;
   }
   {
@@ -223,6 +229,7 @@ function feuilleExcelCliente(wb, name, rows, o) {
     set(r, 2, null, { h: C, nf: '#,##0', b });
     set(r, 3, null, { h: C, nf: '#,##0', b });
     for (let k = 0; k < 12; k++) set(r, 4 + k, null, { h: C, nf: '#,##0', b });
+    set(r, 16, null, { b: bd(M, M, 0, T) });
     r++;
   }
   const last = r - 1,
