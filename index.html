@@ -214,6 +214,31 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pop:has(#np){border-radius:20px}
 [hidden]{display:none!important}
+/* volet des filtres, style Wine Book (13 déc.) */
+.asearch{padding-right:4px}
+.ffb{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;padding:0;color:var(--ink)}
+.ffb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.ffb b{position:absolute;top:-4px;right:-4px;background:var(--terra);color:#fff;border-radius:999px;font-size:11px;line-height:16px;padding:0 5px;font-weight:700}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.fchip{background:var(--terra);color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.ffvoile{position:fixed;inset:0;background:rgba(42,37,32,.42);z-index:70}
+.ffvolet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px calc(16px + env(safe-area-inset-bottom));max-height:86vh;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,.12);max-width:760px;margin:0 auto;animation:ffup .25s ease-out}
+@keyframes ffup{from{transform:translateY(100%)}to{transform:none}}
+.ffpoig{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px;flex:none}
+.fftete{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;flex:none}
+.fftete h2{margin:0;font-size:1.4rem}
+.fftete .lnk{color:var(--terra);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ffcorps{overflow-y:auto;flex:1;padding-bottom:6px;overscroll-behavior:contain}
+.ffg{padding:12px 0 14px;border-top:1px solid var(--line)}.ffg:first-child{border-top:0;padding-top:4px}
+.fflab{font-size:17px;font-weight:700;margin:0 0 9px}
+.ffpp{display:flex;flex-wrap:wrap;gap:8px}
+.ffp{border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;font-size:15px;font-weight:500;display:inline-flex;gap:6px;align-items:baseline;background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
+.ffp i{font-style:normal;font-size:12.5px;opacity:.55}
+.ffp.on{background:var(--terra);border-color:var(--terra);color:#fff}.ffp.on i{opacity:.85}
+.ffp.zero{opacity:.38}
+.ffvoir{display:block;width:100%;border-radius:999px;padding:14px;font-size:16px;margin-top:6px;flex:none}
+body.ffopen{overflow:hidden}
+
 /* liste en groupes + tampon (13 déc.) */
 .ghd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 2px}
 .grp:first-child .ghd{margin-top:4px}
@@ -675,7 +700,7 @@ const resultRow=(i,sel)=>`<button class="row" data-it="${esc(i.id)}" ${sel?'styl
    on coche, on efface, et les pièces déjà cochées restent cochées. */
 let sel={on:false,ids:new Set(),q:''};
 let curPieces=[];
-let piecesF={show:'all',mode:'list'};
+let piecesF={show:'all',mode:'list',f:{etat:[],type:[],marque:[]}};
 function pieceFilter(list,q){
   q=q.trim();if(!q)return null;
   const c=normCode(q);
@@ -784,6 +809,13 @@ function actionsPopup(all){
   });
 }
 const FILT=[['all','Tout',''],['boutique','En boutique','en boutique'],['reserve','En réserve','en réserve'],['sold','Vendu','vendus'],['out','Retiré','retirés']];
+/* type et marque reconnus tout seuls dans la description (13 déc.) : aucune case en plus à remplir */
+const sansAcc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const TYPES=[['Manteaux',['manteau','trench','parka','doudoune','caban','duffle']],['Vestes',['veste','blazer','blouson','perfecto','tailleur']],['Robes',['robe']],['Jupes',['jupe']],['Pantalons',['pantalon','jean','short','legging','salopette']],['Pulls',['pull','gilet','cardigan','sweat','chandail','maille']],['Hauts',['chemise','chemisier','top','t-shirt','tee-shirt','tshirt','blouse','debardeur','body','polo','tunique']],['Sacs',['sac','pochette','cabas','besace','cartable']],['Chaussures',['chaussure','botte','bottine','escarpin','sandale','basket','mocassin','ballerine','mule','derby','espadrille']],['Accessoires',['foulard','echarpe','ceinture','chapeau','bonnet','casquette','lunette','eyewear','bijou','collier','bracelet','montre','gant','carre','etole','portefeuille','boucle']]];
+const BRANDS=['Hermès','Chanel','Louis Vuitton','Dior','Gucci','Prada','Saint Laurent','YSL','Céline','Chloé','Balenciaga','Burberry','Max Mara','Sandro','Maje','Zadig & Voltaire','Isabel Marant','Sézane','A.P.C.','Equipment','The Kooples','Ba&sh','Fendi','Givenchy','Valentino','Bottega Veneta','Loewe','Miu Miu','Jacquemus','Ganni','Acne Studios','Comptoir des Cotonniers','Claudie Pierlot','Kenzo','Lanvin','Moncler','Ralph Lauren','Tommy Hilfiger','Lacoste',"Levi's",'Zara','Mango','COS','Massimo Dutti','Vanessa Bruno','Paul & Joe','Armani','Versace','Dolce & Gabbana','Michael Kors','Longchamp','Furla',"Tod's",'Ferragamo','Ray-Ban','Le Specs','Dsquared2','Hugo Boss','Repetto','Golden Goose','Veja','Converse','Nike','Adidas','New Balance','Birkenstock','Rag & Bone','Alaïa','Courrèges','Marni','Proenza Schouler','Self-Portrait','Rouje','American Vintage','Bash','Maison Margiela','Off-White','Stella McCartney','Tory Burch','Kate Spade','Coach','Mulberry','Jimmy Choo','Manolo Blahnik','Christian Louboutin','Sergio Rossi','Stuart Weitzman','Uniqlo','H&M'];
+const BRK=BRANDS.map(b=>[b,sansAcc(b)]).sort((a,b)=>b[1].length-a[1].length);
+function typeOf(i){const t=' '+sansAcc(i.libelle).replace(/[^a-z0-9&'-]+/g,' ')+' ';for(const [n,ks] of TYPES)if(ks.some(k=>t.includes(' '+k)))return n;return 'Autre'}
+function brandOf(i){const t=sansAcc(i.libelle);for(const [b,k] of BRK){const rx=new RegExp('(^|[^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z])');if(rx.test(t))return b==='YSL'?'Saint Laurent':b==='Bash'?'Ba&sh':b}return null}
 const pfMatch=(i,f)=>{const e=etat(i);return f==='all'||(f==='sold'?e==='vendu':f==='out'?(e==='rendu'||e==='retire'):e===f)};
 /* bloc des ventes en haut de la page Articles (maquette B, 13 déc.) */
 const MOISC2=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -801,26 +833,47 @@ function salesBlock(){const ym=artMonth(),R=monthRange(ym);
   return `<div class="blk sblk"><div class="sttl"><select id="sm" class="ttl" data-prefix="Vendu en" aria-label="Choisir le mois">${monthOptions().map(v=>{const [y,m]=v.split('-').map(Number);return `<option value="${v}"${v===ym?' selected':''}>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</option>`}).join('')}</select>${eyeBtn()}</div>
   <div class="money">${money(tot)}${pc!==null&&!S.hide?`<span class="cmp ${pc<0?'down':''}">${pc>=0?'+ ':'− '}${Math.abs(pc)} % vs ${R.cmp}</span>`:''}</div>
   <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length>1?'s':''}</span></div><div><b>${S.items.filter(i=>etat(i)==='boutique').length}</b><span>en boutique</span></div><div><b>${money(kept)}</b><span>gardé</span></div></div></div>`}
+const FET=[['boutique','En boutique'],['reserve','En réserve'],['sold','Vendu'],['out','Retiré']];
+function fMatch(i,F,skip){return (skip==='etat'||!F.etat.length||F.etat.some(k=>pfMatch(i,k)))&&(skip==='type'||!F.type.length||F.type.includes(typeOf(i)))&&(skip==='marque'||!F.marque.length||F.marque.includes(brandOf(i)||'—'))}
+function nbF(){const F=piecesF.f;return F.etat.length+F.type.length+F.marque.length}
 function piecesPage(){
-  const R=monthRange(artMonth());
-  const list=S.items.filter(i=>pfMatch(i,piecesF.show)&&(piecesF.show!=='sold'||inPer(i,R))).sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
-  const F=FILT.find(f=>f[0]===piecesF.show)||FILT[0],n=list.length;
+  const R=monthRange(artMonth()),F=piecesF.f,onlySold=F.etat.length===1&&F.etat[0]==='sold';
+  const list=S.items.filter(i=>fMatch(i,F)&&(!onlySold||inPer(i,R))).sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
+  const n=list.length,k=nbF(),soldN=list.filter(i=>i.vendu).length;
+  const chips=[...F.etat.map(v=>['etat',v,(FET.find(x=>x[0]===v)||[,v])[1]]),...F.type.map(v=>['type',v,v]),...F.marque.map(v=>['marque',v,v])];
   return `<h1>Articles</h1>
   ${salesBlock()}
-  <div class="atb"><label class="asearch">${ico.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"></label>
-    <button class="pill" id="selBtn">Select</button>
-    <div class="fwrap"><button class="pill grey" id="fBtn" aria-haspopup="menu" aria-expanded="false">${F[1]} ${ico.chev}</button>
-      <div class="fmenu" id="fMenu" role="menu" hidden>${FILT.map(([k,l])=>`<button role="menuitem" data-f="${k}" class="${k===piecesF.show?'on':''}"><span>${l}</span><span class="small mute">${k===piecesF.show?'✓ ':''}${S.items.filter(i=>pfMatch(i,k)).length}</span></button>`).join('')}</div></div></div>
-  <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${F[2]?' '+F[2]:''}${piecesF.show==='sold'?' '+R.lab:''}${piecesF.show==='all'?(k=>k?' · '+k+' vendu'+(k>1?'s':''):'')(list.filter(i=>i.vendu).length):''}</span>`}
+  <div class="atb"><label class="asearch">${ico.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"><button type="button" class="ffb" id="fBtn" aria-label="Filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${k?`<b>${k}</b>`:''}</button></label>
+    <button class="pill" id="selBtn">Select</button></div>
+  ${chips.length?`<div class="fchips">${chips.map(([g,v,l])=>`<button class="fchip" data-g="${g}" data-v="${esc(v)}">${esc(l)} ×</button>`).join('')}</div>`:''}
+  <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${onlySold?' vendu'+(n>1?'s':'')+' '+R.lab:''}${!onlySold&&soldN&&n!==soldN?' · '+soldN+' vendu'+(soldN>1?'s':''):''}</span>`}
     <div class="vtog"><button data-v="photos" class="${piecesF.mode==='photos'?'on':''}" aria-label="Mosaïque">${ico.grid}</button><button data-v="list" class="${piecesF.mode==='list'?'on':''}" aria-label="Liste">${ico.list}</button></div></div>
   ${n?'':'<p class="mute">Aucun article ici pour l\'instant.</p>'}
-  ${piecesList(list,piecesF.mode,true,piecesF.show==='all')}${selBar()}`;
+  ${piecesList(list,piecesF.mode,true,F.etat.length!==1)}${selBar()}`;
+}
+function filterSheet(onDone){
+  const F=JSON.parse(JSON.stringify(piecesF.f));
+  const ov=document.createElement('div');ov.className='ffvoile';const v=document.createElement('div');v.className='ffvolet';v.setAttribute('role','dialog');v.setAttribute('aria-label','Filtres');
+  const groups=()=>[['etat','Où il est',FET.map(([k,l])=>[k,l])],['type','Type de vêtement',null],['marque','Marque',null]];
+  const paint=()=>{
+    const html=groups().map(([g,t,fixed])=>{const base=S.items.filter(i=>fMatch(i,F,g));
+      let vals;if(fixed)vals=fixed.map(([k,l])=>[k,l,base.filter(i=>pfMatch(i,k)).length]);
+      else{const m={};S.items.forEach(i=>{const x=g==='type'?typeOf(i):brandOf(i);if(x)m[x]=m[x]||0});base.forEach(i=>{const x=g==='type'?typeOf(i):brandOf(i);if(x)m[x]++});vals=Object.keys(m).sort((a,b)=>(a==='Autre')-(b==='Autre')||m[b]-m[a]||a.localeCompare(b,'fr')).map(x=>[x,x,m[x]])}
+      if(!vals.length)return '';
+      return `<div class="ffg"><p class="fflab">${t}</p><div class="ffpp">${vals.map(([k,l,c])=>`<button type="button" class="ffp${F[g].includes(k)?' on':''}${c?'':' zero'}" data-g="${g}" data-k="${esc(k)}" aria-pressed="${F[g].includes(k)}">${esc(l)}<i>${c}</i></button>`).join('')}</div></div>`}).join('');
+    const nOk=S.items.filter(i=>fMatch(i,F)).length;
+    v.innerHTML=`<div class="ffpoig"></div><div class="fftete"><h2>Filtres</h2><button type="button" class="lnk" id="ffClr">Tout effacer</button></div><div class="ffcorps">${html}</div><button type="button" class="btn ffvoir" id="ffOk">${nOk?'Voir '+(nOk>1?'les '+nOk+' articles':'l\'article'):'Aucun article'}</button>`;
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,k=b.dataset.k,a=F[g];const ix=a.indexOf(k);ix<0?a.push(k):a.splice(ix,1);paint()});
+    v.querySelector('#ffClr').onclick=()=>{F.etat=[];F.type=[];F.marque=[];paint()};
+    v.querySelector('#ffOk').onclick=()=>{piecesF.f=F;piecesF.show=F.etat.length===1?F.etat[0]:'all';close();onDone()};
+  };
+  const close=()=>{ov.remove();v.remove();document.body.classList.remove('ffopen')};
+  ov.onclick=close;document.body.append(ov,v);document.body.classList.add('ffopen');paint();
+  let y0=null;v.addEventListener('touchstart',e=>{if(e.target.closest('.ffpoig,.fftete'))y0=e.touches[0].clientY},{passive:true});v.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>60)close();y0=null});
 }
 binders.pieces=r=>{
-  const fb=r.querySelector('#fBtn'),fm=r.querySelector('#fMenu');
-  const closeOut=e=>{if(!e.target.closest('.fwrap')){fm.hidden=true;fb.setAttribute('aria-expanded','false');document.removeEventListener('click',closeOut)}};
-  fb.onclick=()=>{fm.hidden=!fm.hidden;fb.setAttribute('aria-expanded',String(!fm.hidden));if(!fm.hidden)setTimeout(()=>document.addEventListener('click',closeOut),0)};
-  fm.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{piecesF.show=b.dataset.f;document.removeEventListener('click',closeOut);render()});
+  r.querySelector('#fBtn').onclick=e=>{e.preventDefault();e.stopPropagation();filterSheet(render)};
+  r.querySelectorAll('.fchip').forEach(c=>c.onclick=()=>{const a=piecesF.f[c.dataset.g],ix=a.indexOf(c.dataset.v);if(ix>=0)a.splice(ix,1);piecesF.show=piecesF.f.etat.length===1?piecesF.f.etat[0]:'all';render()});
   r.querySelectorAll('.vtog [data-v]').forEach(b=>b.onclick=()=>{piecesF.mode=b.dataset.v;render()});
   const sm=r.querySelector('#sm');if(sm)sm.addEventListener('change',()=>{S.settings.artMonth=sm.value;save();render()});
   bindPieces(r,sellPopup);
