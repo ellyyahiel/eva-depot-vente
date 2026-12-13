@@ -146,6 +146,29 @@ button.stat{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .pill.on{background:#fff;color:var(--terra);box-shadow:inset 0 0 0 1.5px var(--terra)}
 .pill svg.i{width:14px;height:14px;stroke-width:2;color:var(--mute)}
 .pill:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.dd{position:relative;display:inline-block;min-width:0}
+.dd.full{display:block;width:100%}
+.ddb{min-height:44px;border:0;border-radius:10px;background:var(--blk);color:var(--ink);padding:0 12px;font:inherit;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;cursor:pointer;text-align:left}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb svg.i{width:16px;height:16px;stroke-width:2;color:var(--mute);flex:none}
+.ddb.big{min-height:52px;background:#fff;border:1.5px solid var(--line);font-weight:500;font-size:1rem}
+.ddb.link{min-height:36px;background:none;padding:0 2px;color:var(--link);font-size:inherit;justify-content:flex-start}
+.ddb.link svg.i{color:var(--link)}
+.ddb:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.ddm{position:absolute;left:0;top:calc(100% + 6px);min-width:100%;width:max-content;max-width:min(320px,86vw);max-height:340px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(30,20,12,.16);padding:6px;z-index:60}
+.dd.right .ddm{left:auto;right:0}
+.ddm button{width:100%;min-height:44px;border:0;border-radius:8px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 12px;font:inherit;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left}
+.ddm button.on{background:var(--dueBg);color:var(--terra);font-weight:700}
+.cal{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal .ch b{font-size:1.05rem;text-transform:capitalize}
+.cal .ch button{width:44px;height:44px;border:0;border-radius:10px;background:var(--blk);font-size:1.3rem;color:var(--ink);cursor:pointer}
+.cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .cg i{font-style:normal;font-size:.8rem;color:var(--mute);padding:4px 0}
+.cal .cg button{height:42px;border:0;border-radius:8px;background:#fff;font:inherit;font-size:1rem;color:var(--ink);cursor:pointer}
+.cal .cg button.td{box-shadow:inset 0 0 0 1.5px var(--terra)}
+.cal .cg button.on{background:var(--terra);color:#fff;font-weight:700}
+.cal .cg button:disabled{color:var(--line);cursor:default}
 .fwrap{position:relative;flex:none}
 .fmenu{position:absolute;right:0;top:50px;width:210px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(30,20,12,.16);padding:6px;z-index:30}
 .fmenu button{width:100%;height:44px;border:0;border-radius:8px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
@@ -278,6 +301,42 @@ function modal(html,mount,top){
 const eyeBtn=()=>'<button class="eye" data-eye aria-label="'+(S.hide?'Montrer':'Masquer')+' les montants">'+(S.hide?ico.eyeoff:ico.eye)+'</button>';
 function bindEye(root){root.querySelectorAll('[data-eye]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.hide=!S.hide;save();render()})}
 
+/* Listes déroulantes dessinées par l'appli (jamais par le téléphone) — voir CAHIER_DES_CHARGES.md */
+function ddEnhance(sel){
+  if(sel.dataset.dd)return;sel.dataset.dd='1';
+  const inSort=!!sel.closest('.sortrow'),grey=sel.id==='fs'||sel.id==='fm';
+  const w=document.createElement('div');w.className='dd'+(inSort?' right':'')+(!inSort&&!grey?' full':'');
+  if(sel.style.flex)w.style.flex=sel.style.flex;
+  const b=document.createElement('button');b.type='button';b.className='ddb'+(inSort?' link':grey?'':' big');
+  b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');
+  const lab=sel.getAttribute('aria-label')||(sel.id&&document.querySelector('label[for="'+sel.id+'"]')||{}).textContent||'';if(lab)b.setAttribute('aria-label',lab.trim());
+  const m=document.createElement('div');m.className='ddm';m.setAttribute('role','menu');m.hidden=true;
+  const cur=()=>{const o=sel.options[sel.selectedIndex];return o?o.text:''};
+  const paint=()=>{b.innerHTML='<span>'+esc(cur())+'</span>'+ico.chev};
+  const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('click',out,true)};
+  const out=e=>{if(!w.contains(e.target))close()};
+  b.onclick=()=>{if(!m.hidden)return close();
+    m.innerHTML=[...sel.options].map((o,k)=>`<button type="button" role="menuitem" data-k="${k}" class="${k===sel.selectedIndex?'on':''}"><span>${esc(o.text)}</span>${k===sel.selectedIndex?'<span aria-hidden="true">✓</span>':''}</button>`).join('');
+    m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{close();const k=+x.dataset.k;if(k!==sel.selectedIndex){sel.selectedIndex=k;paint();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}});
+    m.hidden=false;b.setAttribute('aria-expanded','true');setTimeout(()=>document.addEventListener('click',out,true),0)};
+  sel.addEventListener('change',paint);
+  sel.style.display='none';sel.tabIndex=-1;sel.after(w);w.append(b,m);paint();
+}
+function ddAll(root){(root||document).querySelectorAll('select:not([data-dd])').forEach(ddEnhance)}
+new MutationObserver(()=>ddAll()).observe(document.documentElement,{childList:true,subtree:true});
+/* Calendrier dessiné par l'appli (jamais par le téléphone) */
+function calToggle(box,btn,iso,onPick){
+  if(box.firstChild){box.innerHTML='';btn.setAttribute('aria-expanded','false');return}
+  btn.setAttribute('aria-expanded','true');
+  let [y,m]=iso.split('-').map(Number);m--;const max=today();
+  const draw=()=>{const f=new Date(y,m,1),start=(f.getDay()+6)%7,n=new Date(y,m+1,0).getDate();let c='';
+    for(let k=0;k<start;k++)c+='<span></span>';
+    for(let d=1;d<=n;d++){const v=y+'-'+pad(m+1)+'-'+pad(d);c+=`<button type="button" data-v="${v}" class="${v===iso?'on':''} ${v===max?'td':''}">${d}</button>`}
+    box.innerHTML=`<div class="cal"><div class="ch"><button type="button" data-n="-1" aria-label="Mois précédent">‹</button><b>${MOIS[m]} ${y}</b><button type="button" data-n="1" aria-label="Mois suivant">›</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>'<i>'+x+'</i>').join('')}${c}</div></div>`;
+    box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{m+=+b.dataset.n;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()});
+    box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{iso=b.dataset.v;onPick(iso);box.innerHTML='';btn.setAttribute('aria-expanded','false')});};
+  draw();
+}
 function render(){
   document.documentElement.style.setProperty('--fs',S.settings.fs+'px');
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
@@ -302,7 +361,7 @@ function deposantes(){
     <div class="stat"><b>${money(tot)}${eyeBtn()}</b><span class="l">à reverser</span></div>
   </div>
   <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
-  <div class="sortrow"><label for="srt" style="margin:0;font-weight:400">Trier :</label><select id="srt"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select><span style="color:var(--link)" aria-hidden="true">▾</span></div>
+  <div class="sortrow"><label for="srt" style="margin:0;font-weight:400">Trier :</label><select id="srt"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div>
   <div id="dl">${list.map(d=>{const it=itemsOf(d.id),o=owed(d.id),nOld=it.filter(i=>!i.vendu&&i.ajoute&&i.ajoute<oldIso).length;return `<button class="row" data-dep="${esc(d.id)}" data-n="${esc(norm(d.prenom+' '+d.nom+' '+d.code))}">
     <span class="grow"><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><span class="small mute">${esc(d.code)} · ${it.filter(i=>etat(i)==='boutique').length} en boutique</span>${nOld?`<br><span class="oldchip">${nOld} pièce${nOld>1?'s':''} depuis + de 3 mois</span>`:''}</span>
     ${o?`<span class="amt">${money(o)}<span class="duelbl">à payer</span></span>`:''}</button>`}).join('')}</div>
@@ -643,7 +702,7 @@ function sellPopup(itemId,edit){
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
   <label>Date de la vente</label>
-  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">${date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)}</span><label class="icobtn" style="margin:0;position:relative" aria-label="Choisir une autre date">${ico.cal}<input id="sd" type="date" value="${date}" style="position:absolute;inset:0;opacity:0;min-height:0"></label></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">${date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)}</span><button type="button" class="icobtn" id="sdBtn" aria-label="Choisir une autre date" aria-expanded="false">${ico.cal}</button></div><div id="sdCal"></div>
   <div class="btnrow" style="margin-top:20px"><button class="btn" id="sv">${V?'Enregistrer les changements':'Marquer comme vendu'}</button></div>`,(p,close)=>{
     const sp=p.querySelector('#sp'),spc=p.querySelector('#spc'),spa=p.querySelector('#spa');
     const upd=()=>{p.querySelector('#rv').textContent=fmt(prix);p.querySelector('#rp').textContent='− '+fmt(part);p.querySelector('#rt').textContent=fmt(prix-part)};
@@ -651,7 +710,7 @@ function sellPopup(itemId,edit){
     spc.oninput=()=>{pct=+spc.value||0;part=Math.round(est*pct/100);spa.value=part;upd()};
     spa.oninput=()=>{part=+spa.value||0;pct=est?Math.round(part/est*1000)/10:0;spc.value=pct;upd()};
     p.querySelector('#estEdit').onclick=()=>editEstimate(i,d,v=>{est=v;p.querySelector('#estv').textContent=fmt(est);part=Math.round(est*pct/100);spa.value=part;upd()});
-    p.querySelector('#sd').onchange=e=>{date=e.target.value||today();p.querySelector('#dchip').textContent=date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)};
+    p.querySelector('#sdBtn').onclick=()=>calToggle(p.querySelector('#sdCal'),p.querySelector('#sdBtn'),date,v=>{date=v;p.querySelector('#dchip').textContent=date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)});
     p.querySelector('#sv').onclick=()=>{
       i.vendu={date,prix,pct,part,estime:est};save();
       p.innerHTML=`<p style="text-align:center;margin:26px 0 10px"><span class="stamp">Vendu</span></p><p style="text-align:center"><b>${esc(i.code)}</b> · ${esc(i.libelle)}<br><span class="mute">${fmt(prix)} · part de ${esc(d.prenom)} ${money(part)}<br>Vous touchez ${money(prix-part)}</span></p>`;

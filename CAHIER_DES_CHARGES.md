@@ -1,0 +1,47 @@
+# Eva · Dépôt-vente — Cahier des charges
+
+À relire avant chaque modification de l'appli.
+
+## 1. Pour qui
+
+- L'appli est faite pour Eva (environ 65 ans). Tout doit rester simple, grand et très lisible.
+- Boutons larges (au moins 44 px de haut), texte de 15 px minimum, contrastes forts.
+- Toute action qu'on ne peut pas défaire (annuler une valise, supprimer un achat, modifier un prix estimé…) demande une confirmation.
+
+## 2. Un seul affichage, le nôtre, sur tous les téléphones
+
+**Règle : c'est nous qui décidons de l'affichage, dans l'appli. Il ne doit jamais y avoir d'affichage différent selon le téléphone (iPhone, Android, ordinateur).**
+
+Concrètement :
+
+- **Pas de liste déroulante du téléphone.** Les menus de choix (Trier, Photos / Liste, Afficher, choix de la déposante, langue…) sont des menus dessinés par l'appli, sur le modèle du bouton « Tout » de la page Articles.
+- **Pas de calendrier du téléphone.** Le choix d'une date se fait avec le calendrier de l'appli.
+- **Pas de fenêtre d'alerte du téléphone** (« alert », « confirm »). Les confirmations sont des pop-ups de l'appli.
+- **Même police partout** : Inter, chargée par l'appli.
+- Toute nouvelle page ou tout nouveau bouton suit cette règle dès sa création.
+
+Seules exceptions, imposées par les téléphones pour des raisons de sécurité : l'appareil photo, le choix de photos ou de dossiers dans la galerie, et le clavier. L'appli ouvre ces écrans, mais c'est le téléphone qui les affiche.
+
+## 3. Figma suit l'appli
+
+- Le fichier Figma « Eva · Squelette de l'appli » montre exactement ce qui existe dans l'appli.
+- On ne change pas l'appli d'après Figma : on change Figma d'après l'appli.
+- Chaque écran est construit en frames imbriquées (pas de rectangles), avec mise en page automatique quand c'est possible, pour pouvoir déplacer et ajouter des cases.
+- Les menus ouverts (Trier, filtres, calendrier…) ont aussi leur écran dans Figma.
+- Les propositions non retenues sont rangées à part, loin des écrans de l'appli.
+
+## 4. Mises à jour
+
+Chaque modification va au même moment :
+
+1. dans l'appli publiée sur GitHub (celle du téléphone), avec la mise à jour du fichier `sw.js` pour que le téléphone la reçoive ;
+2. dans la copie de l'appli sur Claude ;
+3. dans Figma.
+
+## 5. Règles de calcul
+
+- Prix estimé : le prix convenu avec la déposante.
+- Estimation d'échange : 50 % du prix estimé (toutes les déposantes sont à 50 %).
+- Prix de vente : le prix auquel l'article est vendu en boutique. C'est lui qui est imprimé sur les étiquettes.
+- Part de la déposante : 50 % du prix estimé. « Vous toucherez » = prix de vente − part de la déposante.
+- Dans l'export Excel, la colonne « Estimated Purchase Price » reste vide.
