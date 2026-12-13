@@ -183,6 +183,9 @@ button.stat{border:0;text-align:center;cursor:pointer;font:inherit;color:inherit
 input,select,textarea{border-radius:20px}
 .asearch input{text-overflow:ellipsis}
 .stamp{transform:none;animation:none}
+#selbar .in>div:first-child{flex:1;text-align:left}
+.selbtns{display:flex;gap:8px;flex:none}
+.btn.ghost{border-width:1px}
 /* pop-up « Achat de Caroline » (Figma 1e, 13 déc.) */
 #ar .row{margin-top:12px;min-height:66px;padding:0 14px 0 4px;background:var(--blk);border:1px solid var(--line);border-radius:5px}
 #ar .row .thumb{width:44px!important;height:44px!important}
@@ -580,7 +583,7 @@ function pieceFilter(list,q){
   const w=norm(q).split(/\s+/).filter(Boolean);
   return new Set(list.filter(i=>{const d=dep(i.depId)||{};const t=norm(i.code+' '+i.libelle+' '+(d.prenom||'')+' '+(d.nom||''));return w.every(x=>t.includes(x))}).map(i=>i.id));
 }
-const piecesTools=()=>`<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"><button class="pill${sel.on?' on':''}" id="selBtn">${sel.on?'Terminé':'Select'}</button></div>`;
+const piecesTools=()=>`<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"><button class="pill" id="selBtn">Select</button></div>`;
 function piecesList(list,mode,showDep){
   curPieces=list;
   const mk='<span class="pickmark" aria-hidden="true">✓</span>';
@@ -591,7 +594,7 @@ function piecesList(list,mode,showDep){
   :list.map(i=>`<button class="row" data-it="${esc(i.id)}">${mk}<span class="thumb" style="width:56px;height:56px;flex:none;cursor:inherit;${i.photo?`background-image:url('${i.photo}')`:''}"></span><span class="grow"><b>${esc(i.libelle)}</b> <span class="small mute nw">· ${esc(i.code)}</span>${[showDep?esc(dep(i.depId).prenom):'',i.vendu?'vendu le '+dCourt(i.vendu.date):i.etat&&i.etat!=='boutique'?ETAT[i.etat].toLowerCase():''].filter(Boolean).length?`<br><span class="small mute">${[showDep?esc(dep(i.depId).prenom):'',i.vendu?'vendu le '+dCourt(i.vendu.date):i.etat&&i.etat!=='boutique'?ETAT[i.etat].toLowerCase():''].filter(Boolean).join(' · ')}</span>`:''}</span><span class="amt">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></button>`).join('');
   return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
-const selBar=()=>`<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">article sélectionné</span></div><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div>`;
+const selBar=()=>`<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">article sélectionné</span></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div></div>`;
 function bindPieces(r,open){
   const box=r.querySelector('#pcs'),pq=r.querySelector('#pq');if(!box||!pq)return;
   const list=curPieces,byId=new Map(list.map(i=>[i.id,i]));
@@ -613,6 +616,7 @@ function bindPieces(r,open){
     sel.ids.has(id)?sel.ids.delete(id):sel.ids.add(id);upd();
   });
   r.querySelector('#selGo').onclick=()=>actionsPopup(picked());
+  r.querySelector('#selNo').onclick=()=>{sel.on=false;sel.ids.clear();render()};
   apply();upd();
 }
 function actionsPopup(all){
@@ -673,7 +677,7 @@ function piecesPage(){
   const F=FILT.find(f=>f[0]===piecesF.show)||FILT[0],n=list.length;
   return `<h1>Articles</h1>
   <div class="atb"><label class="asearch">${ico.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${esc(sel.q)}"></label>
-    <button class="pill${sel.on?' on':''}" id="selBtn">${sel.on?'Terminé':'Select'}</button>
+    <button class="pill" id="selBtn">Select</button>
     <div class="fwrap"><button class="pill grey" id="fBtn" aria-haspopup="menu" aria-expanded="false">${F[1]} ${ico.chev}</button>
       <div class="fmenu" id="fMenu" role="menu" hidden>${FILT.map(([k,l])=>`<button role="menuitem" data-f="${k}" class="${k===piecesF.show?'on':''}"><span>${l}</span><span class="small mute">${k===piecesF.show?'✓ ':''}${S.items.filter(i=>pfMatch(i,k)).length}</span></button>`).join('')}</div></div></div>
   <div class="arow2">${sel.on?'<span class="hint">Touchez les articles à sélectionner</span>':`<span class="mute small">${n} article${n>1?'s':''}${F[2]?' '+F[2]:''}</span>`}
