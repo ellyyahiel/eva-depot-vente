@@ -279,6 +279,7 @@ async function classeurCliente(snap, d) {
     pay: byMonth(snap.paiements),
     ach: byMonth(snap.achats),
   });
+  calculerFormules(wb);
   return wb.xlsx.writeBuffer();
 }
 function nomFichierDeposante(d, y) {
@@ -331,6 +332,7 @@ async function classeurDeposante(snap, d) {
       Array.from({ length: 50 }, (_, k) => ({ code: 'VAL' + (k + 1), lib: null, prix: null })),
       {},
     );
+  calculerFormules(wb);
   return wb.xlsx.writeBuffer();
 }
 /* Excel d'une seule déposante, depuis sa fiche : partage direct (Mail, WhatsApp…) sur le téléphone, sinon téléchargement */
@@ -405,6 +407,7 @@ async function excelSelection(list) {
     if (k === 3) c.numFmt = '#,##0';
   });
   ws.eachRow(r => (r.height = 27));
+  calculerFormules(wb);
   const blob = new Blob([await wb.xlsx.writeBuffer()], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
@@ -488,4 +491,51 @@ async function exporterExcel() {
   enregistrerDonnees();
   if ((vue.tab === 'deps' && !vue.fiche) || vue.page === 'copies') afficher();
   messageBref('Sauvegarde Excel prête');
+}
+
+/* Les formules gardent leur résultat dans le fichier : sans ça, l'aperçu de WhatsApp,
+   de l'iPhone ou de Gmail montre des cases vides (ils ne recalculent pas). (14 déc.)
+   Formules utilisées ici : A1/1.18*0.5, A1/1.18*30%, SUM(A1:B9), A1-B1-C1. */
+function calculerFormules(wb) {
+  wb.eachSheet(ws => {
+    const vu = new Map();
+    const valeur = adr => {
+      const cell = ws.getCell(adr);
+      const v = cell.value;
+      if (v && typeof v === 'object' && 'formula' in v) return resultat(cell);
+      return typeof v === 'number' ? v : 0;
+    };
+    const resultat = cell => {
+      if (vu.has(cell.address)) return vu.get(cell.address);
+      vu.set(cell.address, 0);
+      let f = String(cell.value.formula).replace(/\$/g, '');
+      f = f.replace(/SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)/g, (_, c1, r1, c2, r2) => {
+        const col = c => c.split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+        let t = 0;
+        for (let r = +r1; r <= +r2; r++)
+          for (let c = col(c1); c <= col(c2); c++) t += valeur(ws.getCell(r, c).address);
+        return '(' + t + ')';
+      });
+      f = f.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+      f = f.replace(/[A-Z]+\d+/g, a => '(' + valeur(a) + ')');
+      let r = 0;
+      if (/^[\d+\-*/(). ]*$/.test(f)) {
+        try {
+          r = Function('return (' + f + ')')();
+        } catch (e) {
+          r = 0;
+        }
+      }
+      r = Math.round(r * 100) / 100;
+      vu.set(cell.address, r);
+      cell.value = { formula: cell.value.formula, result: r };
+      return r;
+    };
+    ws.eachRow({ includeEmpty: false }, row =>
+      row.eachCell({ includeEmpty: false }, cell => {
+        const v = cell.value;
+        if (v && typeof v === 'object' && 'formula' in v) resultat(cell);
+      }),
+    );
+  });
 }
