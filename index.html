@@ -97,7 +97,7 @@ nav.tabs svg.i{width:26px;height:26px}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
 .stamp{display:inline-block;border:3px solid var(--terra);color:var(--terra);font-weight:700;font-size:1.6rem;padding:4px 18px;transform:rotate(-8deg);animation:stamp .35s ease-out}
 @keyframes stamp{from{transform:rotate(-8deg) scale(1.8);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
-.line{display:grid;grid-template-columns:auto 1fr 96px 44px 36px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line{display:grid;grid-template-columns:auto 1fr 44px 36px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .line input{min-height:46px}
 .line .code{font-weight:700;white-space:nowrap}
 .missing{grid-column:1/-1;border:2px solid var(--red);color:var(--red);padding:8px 10px;font-weight:600;font-size:.9rem}
@@ -130,7 +130,10 @@ button.stat{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .selmode .card.picked{outline:3px solid var(--terra);outline-offset:-3px}
 .selmode .row.picked{background:var(--dueBg)}
 .line .del{width:36px;height:44px;color:var(--mute)}
-@media(max-width:420px){.line{grid-template-columns:auto 1fr 76px 44px 32px;gap:6px}.line .del{width:32px}.money{font-size:1.9rem}}
+.line .prices{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.line .prices label{margin:0;font-size:.8rem;font-weight:600;color:var(--mute)}
+.line .prices input{margin-top:3px}
+@media(max-width:420px){.line{grid-template-columns:auto 1fr 44px 32px;gap:6px}.line .prices{gap:6px}.line .del{width:32px}.money{font-size:1.9rem}}
 @media(min-width:900px){main{padding-top:32px}}
 </style>
 
@@ -187,17 +190,17 @@ function sample(){
   const m=new Date();const y=m.getFullYear(),mo=m.getMonth()+1;
   const prev=mo===1?(y-1)+'-12':y+'-'+pad(mo-1);const cur=y+'-'+pad(mo);
   const d=[
-    {id:'d1',prenom:'Caroline',nom:'Sportes',pays:'France',tel:'',email:'caroline@exemple.fr',langue:'fr',pct:25,code:'CAR'},
-    {id:'d2',prenom:'Aurélie',nom:'Martin',pays:'France',tel:'',email:'aurelie@exemple.fr',langue:'fr',pct:25,code:'AUR'},
-    {id:'d3',prenom:'Martine',nom:'Cohen',pays:'Israël',tel:'',email:'',langue:'he',pct:25,code:'MAR'},
-    {id:'d4',prenom:'Sarah',nom:'Lévy',pays:'Royaume-Uni',tel:'',email:'sarah@exemple.co.uk',langue:'en',pct:25,code:'SAR'}];
+    {id:'d1',prenom:'Caroline',nom:'Sportes',pays:'France',tel:'',email:'caroline@exemple.fr',langue:'fr',pct:50,code:'CAR'},
+    {id:'d2',prenom:'Aurélie',nom:'Martin',pays:'France',tel:'',email:'aurelie@exemple.fr',langue:'fr',pct:50,code:'AUR'},
+    {id:'d3',prenom:'Martine',nom:'Cohen',pays:'Israël',tel:'',email:'',langue:'he',pct:50,code:'MAR'},
+    {id:'d4',prenom:'Sarah',nom:'Lévy',pays:'Royaume-Uni',tel:'',email:'sarah@exemple.co.uk',langue:'en',pct:50,code:'SAR'}];
   const L=[['d1','Veste Sandro camel',290],['d1','Jupe Balenciaga noire',590,cur+'-03'],['d1','Foulard Hermès soie',150,prev+'-18'],['d1','Pull Sézane écru',180],['d1','Robe Zadig & Voltaire',340,cur+'-06'],['d1','Sac Chloé beige',900],
     ['d2','Trench Burberry',1200,prev+'-22'],['d2','Chemise Equipment',220],['d2','Jean A.P.C.',160],
     ['d3','Sac Chloé beige',2000],['d3','Blazer Maje',380,cur+'-02'],['d3','Ceinture Gucci',450],
     ['d4','Robe Isabel Marant',520],['d4','Bottines Repetto',300,prev+'-11']];
   const n={};const items=L.map(([dep,lib,prix,sold])=>{n[dep]=(n[dep]||0)+1;const c=d.find(x=>x.id===dep).code+n[dep];
-    return{id:uid(),depId:dep,code:c,libelle:lib,prix,photo:null,ajoute:prev+'-01',vendu:sold?{date:sold,prix,pct:25,part:Math.round(prix*.25)}:null}});
-  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:25,sign:'Eva',v:2},hide:false,lastSave:null,exemple:true};
+    return{id:uid(),depId:dep,code:c,libelle:lib,prix,photo:null,ajoute:prev+'-01',vendu:sold?{date:sold,prix,pct:50,part:Math.round(prix*.5)}:null}});
+  return{deps:d,items,achats:[],paiements:[],settings:{fs:16,pct:50,sign:'Eva',v:3},hide:false,lastSave:null,exemple:true};
 }
 
 /* ---------- calculs ---------- */
@@ -210,6 +213,7 @@ const owed=id=>Math.max(0,parts(id)-spent(id)-paidTo(id));
 const ETAT={boutique:'En boutique',reserve:'En réserve',rendu:'Rendue',retire:'Plus à vendre'};
 const etat=i=>i.vendu?'vendu':(i.etat||'boutique');
 const enStock=i=>!i.vendu&&(!i.etat||i.etat==='boutique'||i.etat==='reserve');
+const pv=i=>i.vente??i.prix;
 const money=v=>S.hide?'<span class="hidden-num">•••• ₪</span>':fmt(v);
 function nextNum(code){let mx=0;for(const i of S.items){const m=i.code.match(/^(\d*[A-Z]+?)(\d+)$/);if(m&&m[1]===code)mx=Math.max(mx,+m[2])}return mx+1}
 function proposeCode(prenom,nom){
@@ -365,14 +369,14 @@ function recapPopup(list,d){
   modal(`<h2>${n} vêtement${n>1?'s':''} enregistré${n>1?'s':''} pour ${esc(d.prenom)}</h2>
   ${list.map(i=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
     ${i.photo?`<img src="${i.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:5px;flex:none">`:''}
-    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)} · échange ${fmt(i.echange??i.prix*d.pct/100)}</div></div>
-    <b class="nw">${fmt(i.prix)}</b></div>`).join('')}
-  <div class="kv" style="font-weight:700;margin-top:8px"><span>Total</span><span class="nw">${fmt(list.reduce((s,i)=>s+i.prix,0))}</span></div>
+    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)} · estimé ${fmt(i.prix)} · échange ${fmt(i.echange??i.prix*d.pct/100)}</div></div>
+    <b class="nw">${fmt(pv(i))}</b></div>`).join('')}
+  <div class="kv" style="font-weight:700;margin-top:8px"><span>Total des prix de vente</span><span class="nw">${fmt(list.reduce((s,i)=>s+pv(i),0))}</span></div>
   <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=close});
 }
 function labelsPopup(list){
   modal(`<h2>Étiquettes (${list.length})</h2>
-  <div class="labels">${list.map(i=>`<div class="lab">${esc(i.code)}<b class="nw">${fmt(i.prix)}</b></div>`).join('')}</div>
+  <div class="labels">${list.map(i=>`<div class="lab">${esc(i.code)}<b class="nw">${fmt(pv(i))}</b></div>`).join('')}</div>
   <p class="small mute" style="margin-top:14px">Aperçu de la planche kraft. L'impression se branchera quand on aura le modèle de l'imprimante.</p>`);
 }
 
@@ -393,7 +397,7 @@ function achatPopup(id){
     q.oninput=()=>{pick=null;p.querySelector('#as').innerHTML='';p.querySelector('#ar').innerHTML=search(q.value,true).map(i=>resultRow(i)).join('');
       p.querySelectorAll('#ar [data-it]').forEach(b=>b.onclick=()=>{pick=S.items.find(x=>x.id===b.dataset.it);p.querySelector('#ar').innerHTML=resultRow(pick,true);showCalc()})};
     function showCalc(){
-      const o=owed(id),pr=pick.prix,rest=o-pr;
+      const o=owed(id),pr=pv(pick),rest=o-pr;
       p.querySelector('#as').innerHTML=`<div class="blk" style="margin-top:14px">
         <div class="kv"><span>On lui doit</span><b class="nw">${fmt(o)}</b></div>
         <div class="kv"><span>Achat</span><b class="nw">− ${fmt(pr)}</b></div>
@@ -423,7 +427,7 @@ function search(q,stockOnly){
 const resultRow=(i,sel)=>`<button class="row" data-it="${esc(i.id)}" ${sel?'style="background:var(--blk)"':''}>
   <span class="thumb" style="${i.photo?`background-image:url('${i.photo}')`:''}">${i.photo?'':''}</span>
   <span class="grow"><b>${esc(i.libelle)}</b><br><span class="small mute">${esc(i.code)} · ${esc(dep(i.depId).prenom)}${i.vendu?' · déjà vendu':i.etat&&i.etat!=='boutique'?' · '+ETAT[i.etat].toLowerCase():''}</span></span>
-  <span class="amt">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></button>`;
+  <span class="amt">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></button>`;
 
 /* ---------- Pièces : recherche + mode Sélectionner ----------
    La recherche reste utilisable pendant la sélection : on tape « car 22 »,
@@ -448,8 +452,8 @@ function piecesList(list,mode,showDep){
   const body=mode==='photos'?`<div class="grid">${list.map(i=>`<button class="card" data-it="${esc(i.id)}">${mk}
      <div class="ph" ${i.photo?`style="background-image:url('${i.photo}')"`:''}></div>
      ${i.vendu?'<span class="sold-flag">Vendu</span>':i.etat&&i.etat!=='boutique'?`<span class="sold-flag" style="background:var(--mute)">${ETAT[i.etat]}</span>`:''}
-     <div class="meta"><div style="font-weight:600;line-height:1.25">${esc(i.libelle)}</div><div class="small mute">${esc(i.code)}${showDep?' · '+esc(dep(i.depId).prenom):''} · <span class="nw">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></div></div></button>`).join('')}</div>`
-  :list.map(i=>`<button class="row" data-it="${esc(i.id)}">${mk}<span class="code" style="font-weight:700;width:4.2em">${esc(i.code)}</span><span class="grow">${esc(i.libelle)}${showDep?` <span class="small mute">· ${esc(dep(i.depId).prenom)}</span>`:''}${i.vendu?` <span class="small mute">· vendu le ${dCourt(i.vendu.date)}</span>`:i.etat&&i.etat!=='boutique'?` <span class="small mute">· ${ETAT[i.etat].toLowerCase()}</span>`:''}</span><span class="amt">${fmt(i.vendu?i.vendu.prix:i.prix)}</span></button>`).join('');
+     <div class="meta"><div style="font-weight:600;line-height:1.25">${esc(i.libelle)}</div><div class="small mute">${esc(i.code)}${showDep?' · '+esc(dep(i.depId).prenom):''} · <span class="nw">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></div></div></button>`).join('')}</div>`
+  :list.map(i=>`<button class="row" data-it="${esc(i.id)}">${mk}<span class="code" style="font-weight:700;width:4.2em">${esc(i.code)}</span><span class="grow">${esc(i.libelle)}${showDep?` <span class="small mute">· ${esc(dep(i.depId).prenom)}</span>`:''}${i.vendu?` <span class="small mute">· vendu le ${dCourt(i.vendu.date)}</span>`:i.etat&&i.etat!=='boutique'?` <span class="small mute">· ${ETAT[i.etat].toLowerCase()}</span>`:''}</span><span class="amt">${fmt(i.vendu?i.vendu.prix:pv(i))}</span></button>`).join('');
   return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
 const selBar=()=>`<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">pièce sélectionnée</span></div><button class="btn" id="selGo">Continuer ›</button></div></div>`;
@@ -483,7 +487,7 @@ function actionsPopup(all){
   modal(`<h2>${n} ${pl(n,'pièce sélectionnée','pièces sélectionnées')}</h2>
   ${nSold?`<p class="small mute" style="margin-top:-6px">${nSold} ${pl(nSold,'pièce déjà vendue est laissée','pièces déjà vendues sont laissées')} de côté.</p>`:''}
   <div id="acts">
-    <button class="row" data-a="sold"><span class="grow"><b>${pl(n,'Vendue','Vendues')} au prix affiché</b><br><span class="small mute">${fmt(l.reduce((s,i)=>s+i.prix,0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
+    <button class="row" data-a="sold"><span class="grow"><b>${pl(n,'Vendue','Vendues')} au prix affiché</b><br><span class="small mute">${fmt(l.reduce((s,i)=>s+pv(i),0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
     <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
     <button class="row" data-a="reserve"><span class="grow"><b>Mettre dans la réserve chez Eva</b></span><span class="mute">›</span></button>
     <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
@@ -495,7 +499,7 @@ function actionsPopup(all){
     const done=msg=>{save();sel={on:false,ids:new Set(),q:''};close();render();toast(msg)};
     p.querySelector('#lab').onclick=()=>{close();labelsPopup(l)};
     p.querySelector('[data-a=sold]').onclick=()=>{
-      show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i,k)=>`<div class="kv" style="align-items:center"><span><b>${esc(i.code)}</b> · ${esc(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${i.prix}" aria-label="Prix de ${esc(i.code)}" style="width:96px;min-height:44px;text-align:right"><span>₪</span></span></div>`).join('')}
+      show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i,k)=>`<div class="kv" style="align-items:center"><span><b>${esc(i.code)}</b> · ${esc(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${pv(i)}" aria-label="Prix de ${esc(i.code)}" style="width:96px;min-height:44px;text-align:right"><span>₪</span></span></div>`).join('')}
       <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700"><span>Total</span><span class="nw" id="tot"></span></div>
       <p class="small mute">${pl(n,'Vendue','Vendues')} aujourd'hui.</p>
       <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${pl(n,'Marquer vendue','Marquer les '+n+' vendues')}</button></div>`);
@@ -573,7 +577,7 @@ function sellPopup(itemId){
     ${a?`<p class="small mute">Acheté en boutique par ${esc(dep(a.buyerId).prenom)}.</p>`:`<p style="margin-top:14px"><button class="lnk" id="undo">Annuler cette vente</button></p>`}`,(p,close)=>{
       const u=p.querySelector('#undo');if(u)u.onclick=()=>{i.vendu=null;save();close();render();toast('Vente annulée')}});
   }
-  let prix=i.prix,pct=d.pct,part=Math.round(prix*pct/100),date=today();
+  let prix=pv(i),pct=d.pct,part=Math.round(prix*pct/100),date=today();
   modal(`<h2>${esc(i.libelle)}</h2>
   ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">`:''}
   <p><b>${esc(i.code)}</b> · ${esc(d.prenom)} ${esc(d.nom)}</p>
@@ -621,9 +625,9 @@ function ajouter(){
   <div id="ll">${L.map((l,k)=>`<div class="line" data-k="${k}">
     <span class="code">${esc(d.code)}${first+k}</span>
     <input data-f="lib" value="${esc(l.lib)}" aria-label="Description">
-    <input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Prix" aria-label="Prix" ${l.prix==null&&(l.lib||l.photo)?'style="border-color:var(--red)"':''}>
     <label class="thumb" style="margin:0;${l.photo?`background-image:url('${l.photo}')`:''}" aria-label="Photo">${l.photo?'':ico.cam}<input type="file" accept="image/*" hidden data-f="photo"></label>
     <button class="icobtn del" data-del aria-label="Supprimer cette ligne">${ico.x}</button>
+    <div class="prices"><label>Prix estimé<input data-f="prix" type="number" inputmode="numeric" value="${l.prix??''}" placeholder="Estimé" ${l.prix==null&&(l.lib||l.photo)?'style="border-color:var(--red)"':''}></label><label>Prix de vente<input data-f="vente" type="number" inputmode="numeric" value="${l.vente??''}" placeholder="${l.prix??'Vente'}"></label></div>
     <div class="small mute" data-ex style="grid-column:1/-1;margin-top:-2px">${l.prix!=null?`Estimation d'échange (${d.pct} %) : ${fmt(l.prix*d.pct/100)}`:''}</div>
   </div>`).join('')}</div>
   <p style="margin-top:12px;display:flex;gap:22px;flex-wrap:wrap"><button class="lnk" id="more">+ Ajouter une ligne</button><label class="lnk" style="display:inline;margin:0;font-weight:400;cursor:pointer">+ Ajouter des photos<input id="morePh" type="file" accept="image/*" multiple hidden></label></p>
@@ -667,7 +671,8 @@ binders.add=r=>{
   if(addState.step!=='review')return;
   r.querySelectorAll('.line').forEach(row=>{const l=addState.lines[+row.dataset.k];
     row.querySelector('[data-f=lib]').oninput=e=>l.lib=e.target.value;
-    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';{const dd=dep(addState.depId);row.querySelector('[data-ex]').textContent=l.prix!=null?`Estimation d'échange (${dd.pct} %) : ${fmt(l.prix*dd.pct/100)}`:''}const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
+    row.querySelector('[data-f=vente]').oninput=e=>{l.vente=e.target.value===''?null:+e.target.value};
+    row.querySelector('[data-f=prix]').oninput=e=>{l.prix=e.target.value===''?null:+e.target.value;e.target.style.borderColor='';row.querySelector('[data-f=vente]').placeholder=l.prix??'Vente';{const dd=dep(addState.depId);row.querySelector('[data-ex]').textContent=l.prix!=null?`Estimation d'échange (${dd.pct} %) : ${fmt(l.prix*dd.pct/100)}`:''}const m=row.querySelector('.missing');if(m&&l.prix!=null)m.remove()};
     row.querySelector('[data-del]').onclick=()=>{addState.lines.splice(+row.dataset.k,1);if(!addState.lines.length)addState.step=addState.text?'text':'start';render()};
     row.querySelector('[data-f=photo]').onchange=async e=>{const f=e.target.files[0];if(f){l.photo=await resize(f);render()}};
   });
@@ -681,7 +686,7 @@ binders.add=r=>{
     if(L.some(l=>l.prix==null||!l.lib.trim()))return toast('Il manque une description ou un prix');
     const codes=L.map((l,k)=>d.code+(addState.first+k));const clash=codes.filter(c=>S.items.some(i=>i.code===c));
     if(clash.length)return toast('Code déjà utilisé : '+clash[0]+'. Changez les codes.');
-    L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,echange:Math.round(l.prix*d.pct/100),photo:l.photo,ajoute:today(),vendu:null}));
+    L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,vente:l.vente??l.prix,echange:Math.round(l.prix*d.pct/100),photo:l.photo,ajoute:today(),vendu:null}));
     save();addState={depId:null,step:'start'};toast(L.length+' vêtements enregistrés');
     go({tab:'deps',fiche:d.id});recapPopup(S.items.filter(i=>codes.includes(i.code)),d);
   };
@@ -716,7 +721,7 @@ function settings(){
   <div class="row" style="cursor:default"><span class="grow mute">Importer mes anciens Excel</span><span class="small mute">bientôt</span></div>
   ${S.exemple?'<p style="margin-top:16px"><button class="lnk" id="wipe" style="color:var(--red)">Effacer les données d\'exemple</button></p>':''}`,(p,close)=>{
     p.querySelectorAll('#fsz button').forEach(b=>b.onclick=()=>{S.settings.fs=+b.dataset.v;save();render();p.querySelectorAll('#fsz button').forEach(x=>x.classList.toggle('on',x===b))});
-    p.querySelector('#dp').onchange=e=>{S.settings.pct=+e.target.value||25;save()};
+    p.querySelector('#dp').onchange=e=>{S.settings.pct=+e.target.value||50;save()};
     p.querySelector('#sx').onclick=()=>{close();exportXL()};
     p.querySelector('#em').onclick=()=>{close();go({tab:view.tab,page:'email'})};
     const w=p.querySelector('#wipe');if(w)w.onclick=()=>{w.outerHTML='<span>Sûre ? </span><button class="lnk" id="wipe2" style="color:var(--red)">Oui, tout effacer</button>';p.querySelector('#wipe2').onclick=()=>{const st=S.settings;S={deps:[],items:[],achats:[],paiements:[],settings:st,hide:false,lastSave:null,exemple:false};save();close();go({tab:'deps'})}};
@@ -759,7 +764,7 @@ async function exportXL(){
     for(const i of itemsOf(d.id)){
       const p=i.vendu?i.vendu.prix:i.prix;const months=Array(12).fill(null);
       if(i.vendu&&+i.vendu.date.slice(0,4)===y)months[+i.vendu.date.slice(5,7)-1]=i.vendu.prix;
-      const row=ws.addRow([i.code,i.libelle.toUpperCase(),p,null,i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*d.pct/100)),...months]);
+      const row=ws.addRow([i.code,i.libelle.toUpperCase(),i.prix,null,i.vendu?i.vendu.part:(i.echange??Math.round(i.prix*d.pct/100)),...months]);
       if(i.vendu)row.eachCell({includeEmpty:true},c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF00'}});
     }
     ws.columns.forEach((c,k)=>c.width=k===1?38:k<5?14:11);
@@ -774,7 +779,7 @@ async function exportXL(){
 }
 
 /* ---------- démarrage ---------- */
-(async()=>{S=await load();if(!S){S=sample();save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}render()})();
+(async()=>{S=await load();if(!S){S=sample();save()}if(!S.settings.v){const f=S.settings.fs;S.settings.fs=f>=21?21:16;S.settings.v=2;save()}if(S.settings.v<3){S.settings.pct=50;S.deps.forEach(d=>d.pct=50);S.items.forEach(i=>{if(!i.vendu)i.echange=Math.round(i.prix*.5)});S.settings.v=3;save()}render()})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
