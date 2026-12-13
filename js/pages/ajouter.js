@@ -104,13 +104,21 @@ function menuPhotos(onFiles) {
 function lireDictee(t) {
   t = t
     .replace(
-      /(\d+)\s*(₪|shekels?|nis|euros?|€)?\.?(?=\s+(?!(?:shekels?|nis|euros?)\b)[A-Za-zÀ-ÿ])/gi,
+      /(\d+)\s*(₪|shekels?|nis|euros?|€)?[.,]?(?=\s+(?!(?:shekels?|nis|euros?)\b)[A-Za-zÀ-ÿ])/gi,
       '$1 $2|',
     )
     .replace(/\s+puis\s+/gi, '|');
   return t
-    .split(/[|\n;,]+/)
-    .map(s => s.trim())
+    /* les virgules ne coupent plus : la dictée en met à chaque hésitation (14 déc.).
+       Un nouvel article commence après un prix, à la ligne, après « ; » ou « puis ». */
+    .split(/[|\n;]+/)
+    .map(s =>
+      s
+        .replace(/\s*,\s*/g, ' ')
+        .replace(/(^|\s)(euh+|heu+|hum+)(?=\s|$)/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
     .filter(Boolean)
     .map(s => {
       const m = s.match(/^(.*?)[\s:-]*(\d[\d\s]*)\s*(₪|shekels?|nis|sh|euros?|€)?\s*\.?$/i);
