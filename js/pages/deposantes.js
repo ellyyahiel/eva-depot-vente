@@ -30,8 +30,8 @@ function pageDeposantes() {
     <button class="stat" id="goPieces"><b>${stock.toLocaleString('fr-FR').replace(/\s/g, ' ')}</b><span class="l">article${stock > 1 ? 's' : ''} ›</span></button>
     <button class="stat" id="goPay"><b>${montantAffiche(tot)}</b><span class="l">à reverser ›</span></button>
   </div>
-  <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
-  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div>
+  <div class="qsort"><input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
+  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div></div>
   <div id="dl">${list
     .map(d => {
       const it = articlesDe(d.id),

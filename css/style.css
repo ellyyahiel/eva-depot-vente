@@ -1957,3 +1957,24 @@ html.popup-ouvert body {
 body {
   padding-top: calc(64px + env(safe-area-inset-top));
 }
+
+/* ---------- Trier dans la barre « Chercher une déposante », tout à droite (14 déc.) ---------- */
+.qsort {
+  position: relative;
+  margin-bottom: 15px;
+}
+.qsort input {
+  padding-right: 56px;
+}
+.qsort .sortrow {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+  height: 44px;
+}
+.qsort .sortrow .ddb.link {
+  margin: 0;
+}
