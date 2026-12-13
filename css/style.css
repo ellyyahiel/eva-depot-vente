@@ -1928,3 +1928,20 @@ div.rgr {
   color: var(--red);
   margin: 12px 0 0;
 }
+
+/* ---------- Pop-ups : la pop-up défile seule, la page derrière reste immobile (14 déc.) ---------- */
+html.popup-ouvert,
+html.popup-ouvert body {
+  overflow: hidden;
+}
+.ov,
+.pop {
+  overscroll-behavior: contain;
+}
+.pop {
+  -webkit-overflow-scrolling: touch;
+}
+.topsheet .pop {
+  max-height: calc(100dvh - 180px);
+  padding-bottom: 28px;
+}

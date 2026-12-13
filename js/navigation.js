@@ -46,6 +46,14 @@ function ouvrirPopup(html, mount, top) {
     if (e.target === ov) close();
   });
   ov.querySelector('.x').onclick = close;
+  /* sur iPhone : glisser sur le fond grisé ne fait pas défiler la page derrière */
+  ov.addEventListener(
+    'touchmove',
+    e => {
+      if (e.target === ov) e.preventDefault();
+    },
+    { passive: false },
+  );
   document.body.appendChild(ov);
   mount && mount(ov.querySelector('.pop'), close);
   return close;

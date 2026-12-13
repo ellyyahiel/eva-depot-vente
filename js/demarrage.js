@@ -25,7 +25,11 @@ $('#backBtn').onclick = () => {
   if (vue.fiche) allerA({ tab: vue.tab }, true);
 };
 $('#menuBtn').onclick = popupReglages;
-new MutationObserver(() => dessinerToutesListes()).observe(document.documentElement, {
+new MutationObserver(() => {
+  dessinerToutesListes();
+  /* tant qu'une pop-up est ouverte, la page derrière ne bouge plus (14 déc.) */
+  document.documentElement.classList.toggle('popup-ouvert', !!document.querySelector('.ov'));
+}).observe(document.documentElement, {
   childList: true,
   subtree: true,
 });
