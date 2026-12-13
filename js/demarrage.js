@@ -1,0 +1,82 @@
+/*
+ * demarrage.js
+ * Démarrage de l'appli : branche les boutons fixes, charge les données, affiche la première page. Ce fichier est chargé en dernier.
+ */
+
+/* Boutons toujours présents à l'écran (onglets, retour, menu) et listes déroulantes */
+document
+  .querySelectorAll('nav.tabs button')
+  .forEach(b => (b.onclick = () => allerA({ tab: b.dataset.tab })));
+$('#backBtn').onclick = () => {
+  if (vue.tab === 'add' && !vue.fiche && etatAjout.step !== 'start') {
+    const back = () => {
+      etatAjout.step = etatAjout.step === 'review' && etatAjout.text ? 'text' : 'start';
+      afficher();
+    };
+    if (etatAjout.step === 'review')
+      return confirmerPerte(
+        back,
+        'Revenir en arrière ?',
+        'Les corrections, les prix ajoutés et les photos de la relecture seront perdus.',
+      );
+    return back();
+  }
+  if (historique.length) return allerA(historique.pop(), true);
+  if (vue.fiche) allerA({ tab: vue.tab }, true);
+};
+$('#menuBtn').onclick = popupReglages;
+new MutationObserver(() => dessinerToutesListes()).observe(document.documentElement, {
+  childList: true,
+  subtree: true,
+});
+
+/* ---------- démarrage ---------- */
+(async () => {
+  await chargerCopies();
+  donnees = await chargerDonnees();
+  if (!donnees) {
+    donnees = donneesExemple();
+    enregistrerDonnees();
+  } else if (donnees.exemple && donnees.sampleV !== 2) {
+    /* exemples d'une ancienne version : on recharge les exemples actuels (ceux de Figma) */ const fs =
+      donnees.settings && donnees.settings.fs;
+    donnees = donneesExemple();
+    if (fs) donnees.settings.fs = fs;
+    enregistrerDonnees();
+  }
+  if (!donnees.settings.v) {
+    const f = donnees.settings.fs;
+    donnees.settings.fs = f >= 21 ? 21 : 16;
+    donnees.settings.v = 2;
+    enregistrerDonnees();
+  }
+  if (donnees.settings.v < 3) {
+    donnees.settings.pct = 50;
+    donnees.deps.forEach(d => (d.pct = 50));
+    donnees.items.forEach(i => {
+      if (!i.vendu) i.echange = Math.round(i.prix * 0.5);
+    });
+    donnees.settings.v = 3;
+    enregistrerDonnees();
+  }
+  if (donnees.settings.v < 4) {
+    /* part = prix estimé sans TVA × % (13 déc.) */ donnees.items.forEach(i => {
+      const o = donnees.deps.find(d => d.id === i.depId) || { pct: 50 };
+      if (i.vendu) i.vendu.part = partDeposante(i.vendu.estime ?? i.prix, i.vendu.pct ?? o.pct);
+      else i.echange = partDeposante(i.prix, o.pct);
+    });
+    (donnees.achats || []).forEach(a => {});
+    donnees.settings.v = 4;
+    enregistrerDonnees();
+  }
+  afficher();
+})();
+try {
+  if (
+    'serviceWorker' in navigator &&
+    location.protocol === 'https:' &&
+    !location.hostname.endsWith('claude.ai') &&
+    !location.hostname.includes('claudeusercontent')
+  )
+    navigator.serviceWorker.register('sw.js');
+} catch (e) {}

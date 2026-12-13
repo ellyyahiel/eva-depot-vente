@@ -1,0 +1,719 @@
+/*
+ * articles.js
+ * Onglet Articles : recherche, liste rangée par groupes, mode Sélectionner, bloc des ventes du mois, volet des filtres (type, marque, état).
+ */
+
+/* ---------- Recherche ---------- */
+function rechercher(q, stockOnly) {
+  q = q.trim();
+  if (!q) return [];
+  const pool = donnees.items.filter(i => !stockOnly || estEnStock(i));
+  const c = normaliserCode(q);
+  const byCode = pool.filter(i => i.code === c || (/^[A-Z]+\d*$/.test(c) && i.code.startsWith(c)));
+  if (byCode.length) return byCode.slice(0, 8);
+  const w = normaliser(q).split(/\s+/).filter(Boolean);
+  return pool
+    .filter(i => {
+      const t = normaliser(i.libelle + ' ' + deposante(i.depId).prenom);
+      return w.every(x => t.includes(x));
+    })
+    .slice(0, 12);
+}
+const ligneResultat = (
+  i,
+  sel,
+) => `<button class="row" data-it="${echapperHtml(i.id)}" ${sel ? 'style="background:var(--blk)"' : ''}>
+  <span class="thumb" style="width:56px;height:56px;flex:none;${i.photo ? `background-image:url('${i.photo}')` : ''}"></span>
+  <span class="grow"><b>${echapperHtml(i.libelle)}</b><br><span class="small mute">${echapperHtml(i.code)} · ${echapperHtml(deposante(i.depId).prenom)}${i.vendu ? ' · déjà vendu' : i.etat && i.etat !== 'boutique' ? ' · ' + NOMS_ETATS[i.etat].toLowerCase() : ''}</span></span>
+  <span class="amt">${formatShekels(i.vendu ? i.vendu.prix : prixVente(i))}</span></button>`;
+
+/* ---------- Pièces : recherche + mode Sélectionner ----------
+   La recherche reste utilisable pendant la sélection : on tape « car 22 »,
+   on coche, on efface, et les pièces déjà cochées restent cochées. */
+let selection = { on: false, ids: new Set(), q: '' };
+let articlesAffiches = [];
+let filtresArticles = { show: 'all', mode: 'list', f: { etat: [], type: [], marque: [] } };
+function filtrerArticles(list, q) {
+  q = q.trim();
+  if (!q) return null;
+  const c = normaliserCode(q);
+  if (/^\d*[A-Z]+\d+$/.test(c)) {
+    const ex = list.filter(i => i.code === c);
+    if (ex.length) return new Set(ex.map(i => i.id));
+    const pre = list.filter(i => i.code.startsWith(c));
+    if (pre.length) return new Set(pre.map(i => i.id));
+  }
+  const w = normaliser(q).split(/\s+/).filter(Boolean);
+  return new Set(
+    list
+      .filter(i => {
+        const d = deposante(i.depId) || {};
+        const t = normaliser(
+          i.code + ' ' + i.libelle + ' ' + (d.prenom || '') + ' ' + (d.nom || ''),
+        );
+        return w.every(x => t.includes(x));
+      })
+      .map(i => i.id),
+  );
+}
+const outilsArticles = () =>
+  `<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button class="pill" id="selBtn">Select</button></div>`;
+/* liste des articles : code à la ligne, sans prénom ; avec « Tout », rangée par groupes (En boutique, …, Vendus) avec un tampon sur les vendus (maquette C, 13 déc.) */
+const GROUPES = [
+  ['boutique', 'En boutique'],
+  ['reserve', 'En réserve'],
+  ['rendu', 'Rendus à la déposante'],
+  ['retire', 'Plus à vendre'],
+  ['vendu', 'Vendus'],
+];
+function carteArticle(i, mode) {
+  const mk = '<span class="pickmark" aria-hidden="true">✓</span>';
+  if (mode === 'photos')
+    return `<button class="card" data-it="${echapperHtml(i.id)}">${mk}
+     <div class="ph" ${i.photo ? `style="background-image:url('${i.photo}')"` : ''}></div>
+     ${i.vendu ? '<span class="sold-flag">Vendu</span>' : i.etat && i.etat !== 'boutique' ? `<span class="sold-flag" style="background:var(--mute)">${NOMS_ETATS[i.etat]}</span>` : ''}
+     <div class="meta"><div style="font-weight:600;line-height:1.25">${echapperHtml(i.libelle)}</div><div class="small mute">${echapperHtml(i.code)} · <span class="nw">${formatShekels(i.vendu ? i.vendu.prix : prixVente(i))}</span></div></div></button>`;
+  const sub = i.vendu
+    ? ` · <span class="sdt">le ${dateCourte(i.vendu.date)}</span>`
+    : i.etat && i.etat !== 'boutique'
+      ? ' · ' + NOMS_ETATS[i.etat].toLowerCase()
+      : '';
+  return `<button class="row" data-it="${echapperHtml(i.id)}">${mk}<span class="thumb pthumb" style="${i.photo ? `background-image:url('${i.photo}')` : ''}">${i.vendu ? '<span class="mstamp">Vendu</span>' : ''}</span><span class="grow"><b class="pn">${echapperHtml(i.libelle)}</b><span class="small mute pc">${echapperHtml(i.code)}${sub}</span></span><span class="amt">${formatShekels(i.vendu ? i.vendu.prix : prixVente(i))}</span></button>`;
+}
+function listeArticles(list, mode, showDep, group) {
+  articlesAffiches = list;
+  const wrap = items =>
+    mode === 'photos'
+      ? `<div class="grid">${items.map(i => carteArticle(i, mode)).join('')}</div>`
+      : items.map(i => carteArticle(i, mode)).join('');
+  let body;
+  if (group) {
+    const g = GROUPES.map(([k, l]) => [l, list.filter(i => etatArticle(i) === k)]).filter(
+      x => x[1].length,
+    );
+    body = g
+      .map(
+        ([l, items]) =>
+          `<div class="grp"><div class="ghd"><span>${l}</span><span>${items.length}</span></div>${wrap(items)}</div>`,
+      )
+      .join('');
+  } else body = wrap(list);
+  return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
+}
+const barreSelection = () =>
+  `<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">article sélectionné</span></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div></div>`;
+function brancherArticles(r, open) {
+  const box = r.querySelector('#pcs'),
+    pq = r.querySelector('#pq');
+  if (!box || !pq) return;
+  const list = articlesAffiches,
+    byId = new Map(list.map(i => [i.id, i]));
+  const picked = () => [...selection.ids].map(id => byId.get(id)).filter(Boolean);
+  const apply = () => {
+    selection.q = pq.value;
+    const f = filtrerArticles(list, pq.value);
+    let n = 0;
+    box.querySelectorAll('[data-it]').forEach(b => {
+      const ok = !f || f.has(b.dataset.it);
+      b.style.display = ok ? '' : 'none';
+      if (ok) n++;
+    });
+    box.querySelectorAll('.grp').forEach(g => {
+      g.style.display = [...g.querySelectorAll('[data-it]')].some(b => b.style.display !== 'none')
+        ? ''
+        : 'none';
+    });
+    r.querySelector('#pnone').hidden = n > 0 || !list.length;
+  };
+  const upd = () => {
+    box.classList.toggle('selmode', selection.on);
+    box
+      .querySelectorAll('[data-it]')
+      .forEach(b => b.classList.toggle('picked', selection.ids.has(b.dataset.it)));
+    const k = picked().length;
+    r.querySelector('#selbar').style.display = selection.on ? '' : 'none';
+    r.querySelector('#selsp').style.display = selection.on ? '' : 'none';
+    r.querySelector('#seln').textContent = k;
+    r.querySelector('#sellbl').textContent =
+      k > 1 ? 'articles sélectionnés' : 'article sélectionné';
+    const g = r.querySelector('#selGo');
+    g.disabled = !k;
+    g.style.opacity = k ? '' : '.4';
+  };
+  pq.oninput = apply;
+  pq.onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      pq.blur();
+    }
+  };
+  r.querySelector('#selBtn').onclick = () => {
+    selection.on = !selection.on;
+    if (!selection.on) selection.ids.clear();
+    afficher();
+    if (selection.on) {
+      const p = $('#pq');
+      p && p.focus();
+    }
+  };
+  box.querySelectorAll('[data-it]').forEach(
+    b =>
+      (b.onclick = () => {
+        const id = b.dataset.it;
+        if (!selection.on) return open(id);
+        selection.ids.has(id) ? selection.ids.delete(id) : selection.ids.add(id);
+        upd();
+      }),
+  );
+  r.querySelector('#selGo').onclick = () => popupActions(picked());
+  r.querySelector('#selNo').onclick = () => {
+    selection.on = false;
+    selection.ids.clear();
+    afficher();
+  };
+  apply();
+  upd();
+}
+function popupActions(all) {
+  const l = all.filter(i => !i.vendu),
+    nSold = all.length - l.length;
+  if (!l.length) return messageBref('Ces pièces sont déjà vendues');
+  const pl = (k, a, b) => (k > 1 ? b : a),
+    n = l.length,
+    codes = x => x.map(i => echapperHtml(i.code)).join(', ');
+  ouvrirPopup(
+    `<h2>${n} ${pl(n, 'article sélectionné', 'articles sélectionnés')}</h2>
+  ${nSold ? `<p class="small mute" style="margin-top:-6px">${nSold} ${pl(nSold, 'pièce déjà vendue est laissée', 'pièces déjà vendues sont laissées')} de côté.</p>` : ''}
+  <div id="acts">
+    <button class="row" data-a="sold"><span class="grow"><b>${pl(n, 'Vendue', 'Vendues')} au prix affiché</b><br><span class="small mute">${formatShekels(l.reduce((s, i) => s + prixVente(i), 0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
+    <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
+    <button class="row" data-a="reserve"><span class="grow"><b>Mettre dans la réserve chez Eva</b></span><span class="mute">›</span></button>
+    <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
+    <p style="text-align:center;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:14px"><button class="lnk" id="lab">Imprimer les étiquettes</button><button class="lnk" id="selXL">Créer un tableau Excel</button></p>
+  </div>
+  <div id="step"></div>`,
+    (p, close) => {
+      const acts = p.querySelector('#acts'),
+        step = p.querySelector('#step');
+      const show = html => {
+        acts.style.display = 'none';
+        step.innerHTML =
+          '<p style="margin:0 0 10px"><button class="lnk" id="bk">‹ Retour</button></p>' + html;
+        step.querySelector('#bk').onclick = () => {
+          step.innerHTML = '';
+          acts.style.display = '';
+        };
+      };
+      const done = msg => {
+        enregistrerDonnees();
+        selection = { on: false, ids: new Set(), q: '' };
+        close();
+        afficher();
+        messageBref(msg);
+      };
+      p.querySelector('#lab').onclick = () => {
+        close();
+        popupEtiquettes(l);
+      };
+      p.querySelector('#selXL').onclick = () => {
+        close();
+        excelSelection(l);
+      };
+      p.querySelector('[data-a=sold]').onclick = () => {
+        show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i, k) => `<div class="kv" style="align-items:center"><span><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${prixVente(i)}" aria-label="Prix de ${echapperHtml(i.code)}" style="width:96px;min-height:44px;text-align:right"><span>₪</span></span></div>`).join('')}
+      <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700"><span>Total</span><span class="nw" id="tot"></span></div>
+      <p class="small mute">${pl(n, 'Vendue', 'Vendues')} aujourd'hui.</p>
+      <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${pl(n, 'Marquer vendue', 'Marquer les ' + n + ' vendues')}</button></div>`);
+        const ins = [...step.querySelectorAll('input[data-k]')];
+        const tot = () => {
+          step.querySelector('#tot').textContent = formatShekels(
+            ins.reduce((s, x) => s + (+x.value || 0), 0),
+          );
+        };
+        ins.forEach(x => (x.oninput = tot));
+        tot();
+        step.querySelector('#ok').onclick = () => {
+          l.forEach((i, k) => {
+            const pr = +ins[k].value || 0,
+              o = deposante(i.depId);
+            i.vendu = {
+              date: aujourdhui(),
+              prix: pr,
+              pct: o.pct,
+              part: partDeposante(i.prix, o.pct),
+              estime: i.prix,
+            };
+          });
+          done(n + ' ' + pl(n, 'pièce vendue', 'pièces vendues'));
+        };
+      };
+      p.querySelector('[data-a=out]').onclick = () => {
+        show(
+          `<p style="margin:0 0 12px">${pl(n, 'Cette pièce est', 'Ces ' + n + ' pièces sont')} :</p><div class="big2"><button class="btn" data-o="rendu">${pl(n, 'Rendue', 'Rendues')} à la déposante</button><button class="btn ghost" data-o="retire">Plus à vendre</button></div>`,
+        );
+        step.querySelectorAll('[data-o]').forEach(
+          b =>
+            (b.onclick = () => {
+              l.forEach(i => (i.etat = b.dataset.o));
+              done(n + ' ' + pl(n, 'pièce retirée', 'pièces retirées') + ' de la vente');
+            }),
+        );
+      };
+      const move = to => {
+        const deja = to === 'reserve' ? 'en réserve' : 'en boutique';
+        const already = l.filter(i => etatArticle(i) === to),
+          todo = l.filter(i => etatArticle(i) !== to);
+        const msg = k =>
+          k +
+          ' ' +
+          (to === 'reserve'
+            ? pl(k, 'pièce mise', 'pièces mises') + ' en réserve'
+            : pl(k, 'pièce remise', 'pièces remises') + ' en boutique');
+        const apply = () => {
+          todo.forEach(i => (i.etat = to === 'boutique' ? null : to));
+          done(msg(todo.length));
+        };
+        if (!already.length) return apply();
+        if (!todo.length) {
+          show(
+            `<p>${pl(n, 'Cette pièce est', 'Ces pièces sont')} déjà ${deja} : <b>${codes(already)}</b>.</p><div class="btnrow"><button class="btn" id="ok">D'accord</button></div>`,
+          );
+          step.querySelector('#ok').onclick = close;
+          return;
+        }
+        show(`<p><b>${already.length} ${pl(already.length, 'pièce était', 'pièces étaient')} déjà ${deja}</b> : ${codes(already)}.</p>
+      <p>${pl(todo.length, "L'autre pièce", 'Les ' + todo.length + ' autres')} : ${codes(todo)}.</p>
+      <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${to === 'reserve' ? 'Mettre' : 'Remettre'} ${pl(todo.length, "l'autre", 'les ' + todo.length + ' autres')} ${deja}</button></div>`);
+        step.querySelector('#ok').onclick = apply;
+      };
+      p.querySelector('[data-a=reserve]').onclick = () => move('reserve');
+      p.querySelector('[data-a=boutique]').onclick = () => move('boutique');
+    },
+  );
+}
+const FILTRES_ETAT = [
+  ['all', 'Tout', ''],
+  ['boutique', 'En boutique', 'en boutique'],
+  ['reserve', 'En réserve', 'en réserve'],
+  ['sold', 'Vendu', 'vendus'],
+  ['out', 'Retiré', 'retirés'],
+];
+/* type et marque reconnus tout seuls dans la description (13 déc.) : aucune case en plus à remplir */
+const sansAccents = t =>
+  String(t || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+const TYPES = [
+  ['Manteaux', ['manteau', 'trench', 'parka', 'doudoune', 'caban', 'duffle']],
+  ['Vestes', ['veste', 'blazer', 'blouson', 'perfecto', 'tailleur']],
+  ['Robes', ['robe']],
+  ['Jupes', ['jupe']],
+  ['Pantalons', ['pantalon', 'jean', 'short', 'legging', 'salopette']],
+  ['Pulls', ['pull', 'gilet', 'cardigan', 'sweat', 'chandail', 'maille']],
+  [
+    'Hauts',
+    [
+      'chemise',
+      'chemisier',
+      'top',
+      't-shirt',
+      'tee-shirt',
+      'tshirt',
+      'blouse',
+      'debardeur',
+      'body',
+      'polo',
+      'tunique',
+    ],
+  ],
+  ['Sacs', ['sac', 'pochette', 'cabas', 'besace', 'cartable']],
+  [
+    'Chaussures',
+    [
+      'chaussure',
+      'botte',
+      'bottine',
+      'escarpin',
+      'sandale',
+      'basket',
+      'mocassin',
+      'ballerine',
+      'mule',
+      'derby',
+      'espadrille',
+    ],
+  ],
+  [
+    'Accessoires',
+    [
+      'foulard',
+      'echarpe',
+      'ceinture',
+      'chapeau',
+      'bonnet',
+      'casquette',
+      'lunette',
+      'eyewear',
+      'bijou',
+      'collier',
+      'bracelet',
+      'montre',
+      'gant',
+      'carre',
+      'etole',
+      'portefeuille',
+      'boucle',
+    ],
+  ],
+];
+const MARQUES = [
+  'Hermès',
+  'Chanel',
+  'Louis Vuitton',
+  'Dior',
+  'Gucci',
+  'Prada',
+  'Saint Laurent',
+  'YSL',
+  'Céline',
+  'Chloé',
+  'Balenciaga',
+  'Burberry',
+  'Max Mara',
+  'Sandro',
+  'Maje',
+  'Zadig & Voltaire',
+  'Isabel Marant',
+  'Sézane',
+  'A.P.C.',
+  'Equipment',
+  'The Kooples',
+  'Ba&sh',
+  'Fendi',
+  'Givenchy',
+  'Valentino',
+  'Bottega Veneta',
+  'Loewe',
+  'Miu Miu',
+  'Jacquemus',
+  'Ganni',
+  'Acne Studios',
+  'Comptoir des Cotonniers',
+  'Claudie Pierlot',
+  'Kenzo',
+  'Lanvin',
+  'Moncler',
+  'Ralph Lauren',
+  'Tommy Hilfiger',
+  'Lacoste',
+  "Levi's",
+  'Zara',
+  'Mango',
+  'COS',
+  'Massimo Dutti',
+  'Vanessa Bruno',
+  'Paul & Joe',
+  'Armani',
+  'Versace',
+  'Dolce & Gabbana',
+  'Michael Kors',
+  'Longchamp',
+  'Furla',
+  "Tod's",
+  'Ferragamo',
+  'Ray-Ban',
+  'Le Specs',
+  'Dsquared2',
+  'Hugo Boss',
+  'Repetto',
+  'Golden Goose',
+  'Veja',
+  'Converse',
+  'Nike',
+  'Adidas',
+  'New Balance',
+  'Birkenstock',
+  'Rag & Bone',
+  'Alaïa',
+  'Courrèges',
+  'Marni',
+  'Proenza Schouler',
+  'Self-Portrait',
+  'Rouje',
+  'American Vintage',
+  'Bash',
+  'Maison Margiela',
+  'Off-White',
+  'Stella McCartney',
+  'Tory Burch',
+  'Kate Spade',
+  'Coach',
+  'Mulberry',
+  'Jimmy Choo',
+  'Manolo Blahnik',
+  'Christian Louboutin',
+  'Sergio Rossi',
+  'Stuart Weitzman',
+  'Uniqlo',
+  'H&M',
+];
+const MARQUES_TRIEES = MARQUES.map(b => [b, sansAccents(b)]).sort(
+  (a, b) => b[1].length - a[1].length,
+);
+function typeArticle(i) {
+  const t = ' ' + sansAccents(i.libelle).replace(/[^a-z0-9&'-]+/g, ' ') + ' ';
+  for (const [n, ks] of TYPES) if (ks.some(k => t.includes(' ' + k))) return n;
+  return 'Autre';
+}
+function marqueArticle(i) {
+  const t = sansAccents(i.libelle);
+  for (const [b, k] of MARQUES_TRIEES) {
+    const rx = new RegExp('(^|[^a-z])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])');
+    if (rx.test(t)) return b === 'YSL' ? 'Saint Laurent' : b === 'Bash' ? 'Ba&sh' : b;
+  }
+  return null;
+}
+const correspondEtat = (i, f) => {
+  const e = etatArticle(i);
+  return (
+    f === 'all' ||
+    (f === 'sold' ? e === 'vendu' : f === 'out' ? e === 'rendu' || e === 'retire' : e === f)
+  );
+};
+/* bloc des ventes en haut de la page Articles (maquette B, 13 déc.) */
+const MOIS_ABREGES = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+];
+const venduDansPeriode = (i, R) => i.vendu && i.vendu.date >= R.a && i.vendu.date < R.b;
+function bornesMois(ym) {
+  const [y, m] = ym.split('-').map(Number),
+    a = new Date(y, m - 1, 1),
+    b = new Date(y, m, 1),
+    p = new Date(y, m - 2, 1);
+  const iso = d => d.getFullYear() + '-' + deuxChiffres(d.getMonth() + 1) + '-01';
+  return {
+    a: iso(a),
+    b: iso(b),
+    pa: iso(p),
+    pb: iso(a),
+    lab: 'en ' + NOMS_MOIS[m - 1] + (y !== new Date().getFullYear() ? ' ' + y : ''),
+    cmp: MOIS_ABREGES[p.getMonth()],
+  };
+}
+function moisEnCours() {
+  const n = new Date();
+  return n.getFullYear() + '-' + deuxChiffres(n.getMonth() + 1);
+}
+function moisChoisiArticles() {
+  return donnees.settings.artMonth || moisEnCours();
+}
+function optionsMois() {
+  const n = new Date(),
+    first = donnees.items
+      .filter(i => i.vendu)
+      .map(i => i.vendu.date.slice(0, 7))
+      .sort()[0];
+  const out = [];
+  for (let k = 0; k < 24; k++) {
+    const d = new Date(n.getFullYear(), n.getMonth() - k, 1),
+      ym = d.getFullYear() + '-' + deuxChiffres(d.getMonth() + 1);
+    out.push(ym);
+    if (k >= 11 && (!first || ym <= first)) break;
+  }
+  return out;
+}
+function blocVentes() {
+  const ym = moisChoisiArticles(),
+    R = bornesMois(ym);
+  const cur = donnees.items.filter(i => venduDansPeriode(i, R)),
+    prev = donnees.items.filter(i => venduDansPeriode(i, { a: R.pa, b: R.pb }));
+  const tot = cur.reduce((t, i) => t + i.vendu.prix, 0),
+    ptot = prev.reduce((t, i) => t + i.vendu.prix, 0),
+    kept = cur.reduce((t, i) => t + i.vendu.prix - (i.vendu.part || 0), 0);
+  const pc = ptot ? Math.round(((tot - ptot) / ptot) * 100) : null,
+    yNow = new Date().getFullYear();
+  return `<div class="blk sblk"><div class="sttl"><select id="sm" class="ttl" data-prefix="Vendu en" aria-label="Choisir le mois">${optionsMois()
+    .map(v => {
+      const [y, m] = v.split('-').map(Number);
+      return `<option value="${v}"${v === ym ? ' selected' : ''}>${NOMS_MOIS[m - 1][0].toUpperCase() + NOMS_MOIS[m - 1].slice(1)} ${y}</option>`;
+    })
+    .join('')}</select>${boutonOeil()}</div>
+  <div class="money">${montantAffiche(tot)}${pc !== null && !donnees.hide ? `<span class="cmp ${pc < 0 ? 'down' : ''}">${pc >= 0 ? '+ ' : '− '}${Math.abs(pc)} % vs ${R.cmp}</span>` : ''}</div>
+  <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length > 1 ? 's' : ''}</span></div><div><b>${donnees.items.filter(i => etatArticle(i) === 'boutique').length}</b><span>en boutique</span></div><div><b>${montantAffiche(kept)}</b><span>gardé</span></div></div></div>`;
+}
+const ETATS_FILTRE = [
+  ['boutique', 'En boutique'],
+  ['reserve', 'En réserve'],
+  ['sold', 'Vendu'],
+  ['out', 'Retiré'],
+];
+function correspondFiltres(i, F, skip) {
+  return (
+    (skip === 'etat' || !F.etat.length || F.etat.some(k => correspondEtat(i, k))) &&
+    (skip === 'type' || !F.type.length || F.type.includes(typeArticle(i))) &&
+    (skip === 'marque' || !F.marque.length || F.marque.includes(marqueArticle(i) || 'Autre'))
+  );
+}
+function nombreFiltres() {
+  const F = filtresArticles.f;
+  return F.etat.length + F.type.length + F.marque.length;
+}
+function pageArticles() {
+  const R = bornesMois(moisChoisiArticles()),
+    F = filtresArticles.f,
+    onlySold = F.etat.length === 1 && F.etat[0] === 'sold';
+  const list = donnees.items
+    .filter(i => correspondFiltres(i, F) && (!onlySold || venduDansPeriode(i, R)))
+    .sort((a, b) => a.code.localeCompare(b.code, 'fr', { numeric: true }));
+  const n = list.length,
+    k = nombreFiltres(),
+    soldN = list.filter(i => i.vendu).length;
+  const chips = [
+    ...F.etat.map(v => ['etat', v, (ETATS_FILTRE.find(x => x[0] === v) || [, v])[1]]),
+    ...F.type.map(v => ['type', v, v]),
+    ...F.marque.map(v => ['marque', v, v]),
+  ];
+  return `<h1>Articles</h1>
+  ${blocVentes()}
+  <div class="atb"><label class="asearch">${ICONES.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button type="button" class="ffb" id="fBtn" aria-label="Filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${k ? `<b>${k}</b>` : ''}</button></label>
+    <button class="pill" id="selBtn">Select</button></div>
+  ${chips.length ? `<div class="fchips">${chips.map(([g, v, l]) => `<button class="fchip" data-g="${g}" data-v="${echapperHtml(v)}">${echapperHtml(l)} ×</button>`).join('')}</div>` : ''}
+  <div class="arow2">${selection.on ? '<span class="hint">Touchez les articles à sélectionner</span>' : `<span class="mute small">${n} article${n > 1 ? 's' : ''}${onlySold ? ' vendu' + (n > 1 ? 's' : '') + ' ' + R.lab : ''}${!onlySold && soldN && n !== soldN ? ' · ' + soldN + ' vendu' + (soldN > 1 ? 's' : '') : ''}</span>`}
+    <div class="vtog"><button data-v="photos" class="${filtresArticles.mode === 'photos' ? 'on' : ''}" aria-label="Mosaïque">${ICONES.grid}</button><button data-v="list" class="${filtresArticles.mode === 'list' ? 'on' : ''}" aria-label="Liste">${ICONES.list}</button></div></div>
+  ${n ? '' : '<p class="mute">Aucun article ici pour l\'instant.</p>'}
+  ${listeArticles(list, filtresArticles.mode, true, F.etat.length !== 1)}${barreSelection()}`;
+}
+function voletFiltres(onDone) {
+  const F = JSON.parse(JSON.stringify(filtresArticles.f));
+  const ov = document.createElement('div');
+  ov.className = 'ffvoile';
+  const v = document.createElement('div');
+  v.className = 'ffvolet';
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-label', 'Filtres');
+  const groups = () => [
+    ['etat', 'Où il est', ETATS_FILTRE.map(([k, l]) => [k, l])],
+    ['type', 'Type de vêtement', null],
+    ['marque', 'Marque', null],
+  ];
+  const paint = () => {
+    const html = groups()
+      .map(([g, t, fixed]) => {
+        const base = donnees.items.filter(i => correspondFiltres(i, F, g));
+        let vals;
+        if (fixed)
+          vals = fixed.map(([k, l]) => [k, l, base.filter(i => correspondEtat(i, k)).length]);
+        else {
+          const m = {},
+            kx = i => (g === 'type' ? typeArticle(i) : marqueArticle(i) || 'Autre');
+          donnees.items.forEach(i => {
+            m[kx(i)] = m[kx(i)] || 0;
+          });
+          base.forEach(i => {
+            m[kx(i)]++;
+          });
+          if (g === 'marque' && !('Autre' in m)) m['Autre'] = 0;
+          vals = Object.keys(m)
+            .sort(
+              (a, b) =>
+                (a === 'Autre') - (b === 'Autre') || m[b] - m[a] || a.localeCompare(b, 'fr'),
+            )
+            .map(x => [x, x, m[x]]);
+        }
+        if (!vals.length) return '';
+        return `<div class="ffg"><p class="fflab">${t}</p><div class="ffpp">${vals.map(([k, l, c]) => `<button type="button" class="ffp${F[g].includes(k) ? ' on' : ''}${c ? '' : ' zero'}" data-g="${g}" data-k="${echapperHtml(k)}" aria-pressed="${F[g].includes(k)}">${echapperHtml(l)}<i>${c}</i></button>`).join('')}</div></div>`;
+      })
+      .join('');
+    const nOk = donnees.items.filter(i => correspondFiltres(i, F)).length;
+    v.innerHTML = `<div class="ffpoig"></div><div class="fftete"><h2>Filtres</h2><button type="button" class="lnk" id="ffClr">Tout effacer</button></div><div class="ffcorps">${html}</div><button type="button" class="btn ffvoir" id="ffOk">${nOk ? 'Voir ' + (nOk > 1 ? 'les ' + nOk + ' articles' : "l'article") : 'Aucun article'}</button>`;
+    v.querySelectorAll('[data-k]').forEach(
+      b =>
+        (b.onclick = () => {
+          const g = b.dataset.g,
+            k = b.dataset.k,
+            a = F[g];
+          const ix = a.indexOf(k);
+          ix < 0 ? a.push(k) : a.splice(ix, 1);
+          paint();
+        }),
+    );
+    v.querySelector('#ffClr').onclick = () => {
+      F.etat = [];
+      F.type = [];
+      F.marque = [];
+      paint();
+    };
+    v.querySelector('#ffOk').onclick = () => {
+      filtresArticles.f = F;
+      filtresArticles.show = F.etat.length === 1 ? F.etat[0] : 'all';
+      close();
+      onDone();
+    };
+  };
+  const close = () => {
+    ov.remove();
+    v.remove();
+    document.body.classList.remove('ffopen');
+  };
+  ov.onclick = close;
+  document.body.append(ov, v);
+  document.body.classList.add('ffopen');
+  paint();
+  let y0 = null;
+  v.addEventListener(
+    'touchstart',
+    e => {
+      if (e.target.closest('.ffpoig,.fftete')) y0 = e.touches[0].clientY;
+    },
+    { passive: true },
+  );
+  v.addEventListener('touchend', e => {
+    if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) close();
+    y0 = null;
+  });
+}
+branchements.pieces = r => {
+  r.querySelector('#fBtn').onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    voletFiltres(afficher);
+  };
+  r.querySelectorAll('.fchip').forEach(
+    c =>
+      (c.onclick = () => {
+        const a = filtresArticles.f[c.dataset.g],
+          ix = a.indexOf(c.dataset.v);
+        if (ix >= 0) a.splice(ix, 1);
+        filtresArticles.show =
+          filtresArticles.f.etat.length === 1 ? filtresArticles.f.etat[0] : 'all';
+        afficher();
+      }),
+  );
+  r.querySelectorAll('.vtog [data-v]').forEach(
+    b =>
+      (b.onclick = () => {
+        filtresArticles.mode = b.dataset.v;
+        afficher();
+      }),
+  );
+  const sm = r.querySelector('#sm');
+  if (sm)
+    sm.addEventListener('change', () => {
+      donnees.settings.artMonth = sm.value;
+      enregistrerDonnees();
+      afficher();
+    });
+  brancherArticles(r, popupVendre);
+};

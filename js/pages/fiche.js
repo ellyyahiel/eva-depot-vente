@@ -1,0 +1,129 @@
+/*
+ * fiche.js
+ * Fiche d'une déposante : son argent, ses articles, modifier ses infos, récap après une valise, impression des étiquettes.
+ */
+
+/* ---------- Fiche déposante ---------- */
+let filtresFiche = { show: 'all', mode: 'photos' };
+function pageFiche(id) {
+  const d = deposante(id);
+  if (!d) return '<p>Introuvable.</p>';
+  const it = articlesDe(id),
+    sold = it.filter(i => i.vendu);
+  const shown = it.filter(
+    i => filtresFiche.show === 'all' || (filtresFiche.show === 'stock' ? estEnStock(i) : i.vendu),
+  );
+  const sp = totalAchats(id),
+    extra = donnees.achats.filter(a => a.buyerId === id).reduce((s, a) => s + a.extra, 0);
+  return `<h1>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</h1>
+  <p class="mute small ficheSub">${echapperHtml(d.code)} · ${echapperHtml(d.pays)} · ${{ fr: 'Français', en: 'English', he: 'עברית' }[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
+  <div class="blk moneyblk">
+    <div style="font-weight:600">À reverser à ${echapperHtml(d.prenom)} en <span class="nw" style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${NOMS_MOIS[new Date().getMonth()]} ${boutonOeil()}</span></div>
+    <div class="money">${montantAffiche(resteDu(id))}</div>
+    ${phraseResteDu(id) ? `<div class="small" style="color:var(--due);font-weight:600;margin-top:2px">${phraseResteDu(id)}</div>` : ''}
+    <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${montantAffiche(sold.reduce((s, i) => s + i.vendu.prix, 0))}</div>
+    <div style="margin-top:3px"><button class="lnk" id="achats">${sp || extra ? montantAffiche(sp + extra) + ' dépensés en boutique' : 'Aucun achat en boutique'}</button></div>
+  </div>
+  ${outilsArticles()}
+  <div class="filters">
+    <select id="fs" aria-label="Afficher"><option value="all">Tous</option><option value="stock">En stock</option><option value="sold">Vendus</option></select>
+    <button class="icobtn" id="pr" aria-label="Imprimer des étiquettes" style="color:var(--mute)">${ICONES.print}</button>
+    <button class="icobtn" id="xlOne" aria-label="Envoyer son Excel" style="color:var(--mute);margin-left:-22px">${ICONES.dl}</button>
+    <span style="flex:1"></span>
+    <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
+  </div>
+  ${shown.length ? '' : '<p class="mute">Aucun vêtement ici pour l\'instant.</p>'}
+  ${listeArticles(shown, filtresFiche.mode, false, (filtresFiche.show || 'all') === 'all')}
+  <div style="margin-top:22px"><button class="btn ghost" id="addHere">+ Ajouter une valise pour ${echapperHtml(d.prenom)}</button></div>${barreSelection()}`;
+}
+branchements.fiche = r => {
+  const id = vue.fiche,
+    d = deposante(id);
+  r.querySelector('#fs').value = filtresFiche.show;
+  r.querySelector('#fm').value = filtresFiche.mode;
+  r.querySelector('#fs').onchange = e => {
+    filtresFiche.show = e.target.value;
+    afficher();
+  };
+  r.querySelector('#fm').onchange = e => {
+    filtresFiche.mode = e.target.value;
+    afficher();
+  };
+  brancherArticles(r, popupVendre);
+  r.querySelector('#achats').onclick = () => popupAchats(id);
+  r.querySelector('#pr').onclick = () =>
+    popupEtiquettes(articlesDe(id).filter(i => etatArticle(i) === 'boutique'));
+  r.querySelector('#xlOne').onclick = () => partagerExcelDeposante(deposante(id));
+  r.querySelector('#addHere').onclick = () => {
+    etatAjout = { depId: id, step: 'start' };
+    allerA({ tab: 'add' });
+  };
+  r.querySelector('#edit').onclick = () => popupModifierDeposante(d);
+};
+function popupModifierDeposante(d) {
+  ouvrirPopup(
+    `<h2>Modifier ${echapperHtml(d.prenom)}</h2>
+  ${[
+    ['prenom', 'Prénom'],
+    ['nom', 'Nom'],
+    ['pays', 'Pays'],
+    ['tel', 'Téléphone'],
+    ['email', 'E-mail'],
+  ]
+    .map(
+      ([k, l]) =>
+        `<label for="e_${k}">${l}</label><input id="e_${k}" value="${echapperHtml(d[k])}">`,
+    )
+    .join('')}
+  <label for="e_l">Langue des e-mails</label><select id="e_l"><option value="fr">Français</option><option value="en">English</option><option value="he">עברית</option></select>
+  <label for="e_p">Part reversée (%)</label><input id="e_p" type="number" value="${d.pct}">
+  <p class="small mute">Le code ${echapperHtml(d.code)} ne change pas : il est déjà sur les étiquettes.</p>
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">Enregistrer</button></div>`,
+    (p, close) => {
+      p.querySelector('#e_l').value = d.langue;
+      p.querySelector('#ok').onclick = () => {
+        for (const k of ['prenom', 'nom', 'pays', 'tel', 'email'])
+          d[k] = p.querySelector('#e_' + k).value.trim();
+        d.langue = p.querySelector('#e_l').value;
+        d.pct = +p.querySelector('#e_p').value || d.pct;
+        enregistrerDonnees();
+        close();
+        afficher();
+      };
+    },
+  );
+}
+/* récap après enregistrement d'une valise (13 déc.) */
+function popupRecap(list, d) {
+  const n = list.length;
+  ouvrirPopup(
+    `<h2>${n} vêtement${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''} pour ${echapperHtml(d.prenom)}</h2>
+  ${list
+    .map(
+      i => `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+    ${i.photo ? `<img src="${i.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:5px;flex:none">` : ''}
+    <div style="flex:1"><b>${echapperHtml(i.libelle)}</b><div class="small mute">${echapperHtml(i.code)} · estimé ${formatShekels(i.prix)} · échange ${formatShekels(i.echange ?? partDeposante(i.prix, d.pct))}</div></div>
+    <b class="nw">${formatShekels(prixVente(i))}</b></div>`,
+    )
+    .join('')}
+  <div class="kv" style="font-weight:700;margin-top:8px"><span>Total des prix de vente</span><span class="nw">${formatShekels(list.reduce((s, i) => s + prixVente(i), 0))}</span></div>
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,
+    (p, close) => {
+      p.querySelector('#ok').onclick = close;
+    },
+  );
+}
+function popupEtiquettes(list) {
+  ouvrirPopup(
+    `<h2>Étiquettes à imprimer (${list.length})</h2>
+  <div class="ltab" role="table" aria-label="Étiquettes">
+    <div class="lrow lhead" role="row"><span role="columnheader">Code</span><span role="columnheader">Vêtement</span><span role="columnheader" class="r">Prix de vente</span></div>
+    ${list.map(i => `<div class="lrow" role="row"><b role="cell">${echapperHtml(i.code)}</b><span role="cell">${echapperHtml(i.libelle)}</span><b role="cell" class="r nw">${formatShekels(prixVente(i))}</b></div>`).join('')}
+  </div>
+  <p class="small mute" style="margin-top:14px">L'impression se branchera quand on aura le modèle de l'imprimante.</p>
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,
+    (p, close) => {
+      p.querySelector('#ok').onclick = close;
+    },
+  );
+}

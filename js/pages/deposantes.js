@@ -1,0 +1,143 @@
+/*
+ * deposantes.js
+ * Page d'accueil : la liste des déposantes, les chiffres du haut et la pop-up « Nouvelle déposante ».
+ */
+
+/* ---------- Déposantes ---------- */
+function pageDeposantes() {
+  const sort = donnees.settings.sort || 'pay';
+  const old = new Date();
+  old.setDate(old.getDate() - 90);
+  const oldIso =
+    old.getFullYear() + '-' + deuxChiffres(old.getMonth() + 1) + '-' + deuxChiffres(old.getDate());
+  const lastBag = id => articlesDe(id).reduce((m, i) => (i.ajoute > m ? i.ajoute : m), '');
+  const byName = (a, b) => a.prenom.localeCompare(b.prenom, 'fr');
+  const list = [...donnees.deps].sort(
+    sort === 'az'
+      ? byName
+      : sort === 'bag'
+        ? (a, b) => lastBag(b.id).localeCompare(lastBag(a.id)) || byName(a, b)
+        : (a, b) =>
+            (resteDu(b.id) > 0) - (resteDu(a.id) > 0) ||
+            resteDu(b.id) - resteDu(a.id) ||
+            byName(a, b),
+  );
+  const stock = donnees.items.length,
+    tot = donnees.deps.reduce((s, d) => s + resteDu(d.id), 0);
+  return `<h1>Déposantes</h1>
+  <div class="stats">
+    <div class="stat"><b>${donnees.deps.length}</b><span class="l">déposante${donnees.deps.length > 1 ? 's' : ''}</span></div>
+    <button class="stat" id="goPieces"><b>${stock.toLocaleString('fr-FR').replace(/\s/g, ' ')}</b><span class="l">article${stock > 1 ? 's' : ''} ›</span></button>
+    <button class="stat" id="goPay"><b>${montantAffiche(tot)}</b><span class="l">à reverser ›</span></button>
+  </div>
+  <input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
+  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div>
+  <div id="dl">${list
+    .map(d => {
+      const it = articlesDe(d.id),
+        o = resteDu(d.id),
+        nOld = it.filter(i => !i.vendu && i.ajoute && i.ajoute < oldIso).length;
+      return `<button class="row" data-dep="${echapperHtml(d.id)}" data-n="${echapperHtml(normaliser(d.prenom + ' ' + d.nom + ' ' + d.code))}">
+    <span class="grow"><b>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</b><br><span class="small mute">${echapperHtml(d.code)} · ${it.filter(i => etatArticle(i) === 'boutique').length} en boutique</span>${nOld ? `<br><span class="oldchip">${nOld} pièce${nOld > 1 ? 's' : ''} depuis + de 3 mois</span>` : ''}</span>
+    ${o ? `<span class="amt">${montantAffiche(o)}<span class="duelbl">à payer</span></span>` : ''}</button>`;
+    })
+    .join('')}</div>
+  <div style="height:120px" aria-hidden="true"></div>
+  <div class="depfoot"><div class="in"><button class="btn" id="newDep">+ Nouvelle déposante</button>
+  <div class="small"><button class="lnk" id="xl">⤓ Sauvegarder en Excel</button><span class="mute"> · ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais sauvegardé'}</span></div></div></div>`;
+}
+branchements.deps = r => {
+  r.querySelectorAll('[data-dep]').forEach(
+    b => (b.onclick = () => allerA({ tab: 'deps', fiche: b.dataset.dep })),
+  );
+  r.querySelector('#q').oninput = e => {
+    const q = normaliser(e.target.value);
+    r.querySelectorAll('[data-dep]').forEach(
+      b => (b.style.display = b.dataset.n.includes(q) ? '' : 'none'),
+    );
+  };
+  const srt = r.querySelector('#srt');
+  srt.value = donnees.settings.sort || 'pay';
+  srt.onchange = () => {
+    donnees.settings.sort = srt.value;
+    enregistrerDonnees();
+    afficher();
+  };
+  r.querySelector('#newDep').onclick = () => popupNouvelleDeposante();
+  r.querySelector('#goPieces').onclick = () => allerA({ tab: 'pieces' });
+  r.querySelector('#goPay').onclick = () => allerA({ tab: 'pay' });
+  r.querySelector('#xl').onclick = exporterExcel;
+};
+function popupNouvelleDeposante(after) {
+  ouvrirPopup(
+    `<h2>Nouvelle déposante</h2>
+  <label for="np">Prénom</label><input id="np" autocomplete="off">
+  <label for="nn">Nom</label><input id="nn" autocomplete="off">
+  <label for="npa">Pays</label><input id="npa" value="France">
+  <label for="nt">Téléphone</label><input id="nt" type="tel">
+  <label for="ne">E-mail</label><input id="ne" type="email">
+  <label>Langue des e-mails</label><div class="seg" id="nl"><button data-l="fr" class="on">Français</button><button data-l="en">English</button><button data-l="he">עברית</button></div>
+  <label for="npc">Part reversée (% du prix sans TVA)</label><input id="npc" type="number" inputmode="numeric" value="${donnees.settings.pct}">
+  <label for="nc">Code proposé</label><input id="nc" style="text-transform:uppercase;font-weight:700">
+  <p class="small mute" id="ncm"></p>
+  <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div>`,
+    (p, close) => {
+      let lang = 'fr';
+      p.querySelectorAll('#nl button').forEach(
+        b =>
+          (b.onclick = () => {
+            lang = b.dataset.l;
+            p.querySelectorAll('#nl button').forEach(x => x.classList.toggle('on', x === b));
+          }),
+      );
+      let touched = false;
+      const nc = p.querySelector('#nc');
+      const upd = () => {
+        if (!touched)
+          nc.value = proposerCode(p.querySelector('#np').value, p.querySelector('#nn').value);
+        chk();
+      };
+      const chk = () => {
+        const c = nc.value.toUpperCase().trim();
+        p.querySelector('#ncm').textContent = donnees.deps.some(d => d.code === c)
+          ? 'Ce code est déjà pris.'
+          : c
+            ? 'Ses étiquettes : ' + c + '1, ' + c + '2, ' + c + '3…'
+            : '';
+      };
+      p.querySelector('#np').oninput = upd;
+      p.querySelector('#nn').oninput = upd;
+      nc.oninput = () => {
+        touched = true;
+        chk();
+      };
+      p.querySelector('#np').focus();
+      p.querySelector('#ok').onclick = () => {
+        const prenom = p.querySelector('#np').value.trim(),
+          code = nc.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!prenom) {
+          p.querySelector('#np').focus();
+          return messageBref('Il manque le prénom');
+        }
+        if (!code || donnees.deps.some(d => d.code === code))
+          return messageBref('Choisissez un autre code');
+        const d = {
+          id: nouvelId(),
+          prenom,
+          nom: p.querySelector('#nn').value.trim(),
+          pays: p.querySelector('#npa').value.trim(),
+          tel: p.querySelector('#nt').value.trim(),
+          email: p.querySelector('#ne').value.trim(),
+          langue: lang,
+          pct: +p.querySelector('#npc').value || donnees.settings.pct,
+          code,
+        };
+        donnees.deps.push(d);
+        enregistrerDonnees();
+        close();
+        messageBref(prenom + ' est ajoutée');
+        after ? after(d) : allerA({ tab: 'deps', fiche: d.id });
+      };
+    },
+  );
+}

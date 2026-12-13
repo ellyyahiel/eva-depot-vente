@@ -1,4 +1,43 @@
 # Eva · Dépôt-vente
 
-Appli web (installable sur iPhone) pour référencer les vêtements en dépôt-vente.
+Appli web (installable sur iPhone et ordinateur) pour référencer les vêtements d'un dépôt-vente de seconde main.
 Aucune donnée personnelle n'est stockée dans ce dossier : seulement le code de l'appli.
+
+## Comment le dossier est rangé
+
+```
+index.html            la page de l'appli (la structure : en-tête, contenu, barre d'onglets)
+css/style.css         toute l'apparence : couleurs, polices, boutons, pop-ups
+images/logo.png       le logo Eva
+js/                   le fonctionnement, un fichier par sujet
+  outils.js             petits outils (dates, montants en ₪, texte)
+  icones.js             les icônes (même famille : trait brun fin)
+  donnees.js            où sont gardées les données (dans l'appareil) + exemples
+  calculs.js            les calculs d'argent (part = prix estimé ÷ 1,18 × 50 %)
+  navigation.js         passer d'une page à l'autre, pop-ups, listes déroulantes
+  excel.js              fabrication des fichiers Excel, identiques à ceux d'Eva
+  demarrage.js          lance l'appli (chargé en dernier)
+  pages/                une page ou une pop-up par fichier
+    deposantes.js         accueil : liste des déposantes
+    fiche.js              fiche d'une déposante
+    achats.js             achats en boutique
+    articles.js           onglet Articles, filtres, ventes du mois
+    vendre.js             pop-up Vendre
+    ajouter.js            onglet Ajouter (valise, relecture)
+    reverser.js           onglet À reverser
+    reglages.js           pop-up Réglages
+    copies-excel.js       Excel sauvegardés
+    email.js              e-mail mensuel
+sw.js                 permet à l'appli de marcher sans internet
+manifest.webmanifest  nom et icône quand on l'installe sur l'écran d'accueil
+docs/                 cahier des charges et ancienne maquette
+```
+
+## Pour modifier
+
+- Une couleur : en haut de `css/style.css` (variables `--ink`, `--terra`, `--saf`…).
+- Un calcul : `js/calculs.js`.
+- Un texte d'une page : le fichier de la page dans `js/pages/`.
+- Après chaque changement, augmenter le numéro dans `sw.js` (`eva-v62` → `eva-v63`) pour que les téléphones prennent la nouvelle version.
+
+Les fichiers `js/` sont chargés dans l'ordre écrit en bas de `index.html` : ils partagent les mêmes noms (par exemple `donnees`, `afficher()`), donc l'ordre compte.
