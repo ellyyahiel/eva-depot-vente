@@ -1149,6 +1149,48 @@ function xlSheet(wb,name,rows,o){
   for(let i=1;i<=rr;i++)ws.getRow(i).height=27;
   return ws;
 }
+/* Version pour la cliente (13 déc.) : même présentation, sans la colonne Code, sans la colonne Purchase, sans les onglets modèles.
+   Colonnes : A libellé · B prix estimé · C sa part (B/1,18×0,5) · D à O mois (sa part, dans le mois de la vente) · P total. */
+function xlClientSheet(wb,name,rows,o){
+  const ws=wb.addWorksheet(name,{views:[{state:'frozen',xSplit:1,ySplit:3}]});
+  const F={name:'Arial',size:14,color:{argb:'FF171616'}},C='center',M={style:'medium'},T={style:'thin'};
+  ws.columns=[30.33,15,12.91,...Array(12).fill(8.33),10.66].map(w=>({width:w}));
+  const L=c=>String.fromCharCode(64+c);
+  const set=(r,c,v,st)=>{const x=ws.getCell(r,c);if(v!==undefined&&v!==null)x.value=v;x.font=F;x.alignment={vertical:'middle',...(st.h?{horizontal:st.h}:{}),...(st.w?{wrapText:true}:{})};if(st.nf)x.numFmt=st.nf;if(st.b)x.border=st.b;if(st.fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF00'}};return x};
+  const bd=(l,r,t,b)=>({...(l?{left:l}:{}),...(r?{right:r}:{}),...(t?{top:t}:{}),...(b?{bottom:b}:{})});
+  set(1,1,'LIBELLE',{h:C,b:bd(M,0,M,M)});set(1,2,'Estimated Selling Price',{h:C,w:1,nf:'#,##0',b:bd(M,M,M,M)});set(1,3,'Estimated Exchange',{h:C,w:1,nf:'#,##0',b:bd(0,M,M,M)});
+  set(1,4,'CONSIGNMENT / PAYMENT / PRICE',{h:C,nf:'#,##0',b:bd(M,M,M,T)});for(let c=5;c<=15;c++)ws.getCell(1,c).border=bd(0,c===15?M:0,M,T);
+  [[1,bd(M,0,0,M)],[2,bd(M,M,0,M)],[3,bd(0,M,0,M)]].forEach(([c,b])=>ws.getCell(2,c).border=b);
+  XL_MO.forEach((m,k)=>set(2,4+k,m,{h:C,nf:'#,##0',b:bd(k?T:M,k===11?M:T,T,M)}));
+  for(let c=1;c<=15;c++)set(3,c,null,{b:bd(c===1?T:0,c===15?T:0,M,T)});
+  ws.mergeCells('A1:A2');ws.mergeCells('B1:B2');ws.mergeCells('C1:C2');ws.mergeCells('D1:O1');
+  let r=4;
+  for(const it of rows){const y=!!it.sold,b=bd(T,T,y?T:0,T);
+    set(r,1,it.lib,{b,fill:y});set(r,2,it.prix??null,{h:C,nf:'#,##0',b,fill:y});set(r,3,{formula:`B${r}/1.18*0.5`},{h:C,nf:'#,##0',b:bd(T,T,0,T),fill:y});
+    for(let k=0;k<12;k++)set(r,4+k,it.m?it.m[k]:null,{h:C,nf:'#,##0',b,fill:y});r++}
+  {const b=bd(T,T,T,T);set(r,1,o.solde,{b});set(r,2,null,{h:C,nf:'#,##0',b});set(r,3,null,{h:C,nf:'#,##0',b});for(let k=0;k<12;k++)set(r,4+k,null,{h:C,nf:'#,##0',b});r++}
+  const last=r-1,tr=r,pr=tr+1,er=tr+2,rr=tr+3;
+  set(tr,1,'TOTAL',{h:C,b:bd(M,M,M,M)});
+  for(let c=2;c<=15;c++)set(tr,c,{formula:`SUM(${L(c)}4:${L(c)}${last})`},{h:C,nf:'#,##0',b:bd(0,c>=3?M:0,M,c===3?M:0)});
+  set(tr,16,{formula:`SUM(D${tr}:O${tr})`},{h:C,nf:'#,##0',b:bd(M,M,M,M)});
+  set(pr,1,'PAYMENT  TRANSFER / BIT / ...',{h:C,b:bd(M,M,M,M)});
+  for(let k=0;k<12;k++)set(pr,4+k,o.pay[k]||null,{h:C,nf:'#,##0',b:k?bd(0,M,M,0):bd(M,M,M,M)});set(pr,16,{formula:`SUM(D${pr}:O${pr})`},{h:C,nf:'#,##0',b:bd(M,M,M,M)});
+  set(er,1,'EXCHANGE AMOUNT',{h:C,b:bd(M,M,0,M)});
+  for(let k=0;k<12;k++)set(er,4+k,o.ach[k]||null,{h:C,nf:'#,##0',b:bd(M,M,M,M)});set(er,16,{formula:`SUM(D${er}:O${er})`},{h:C,nf:'#,##0',b:bd(M,M,M,M)});
+  set(rr,13,'TOTAL RESTANT DU',{nf:'#,##0',b:bd(M,M,M,M)});ws.getCell(rr,14).border=bd(0,0,M,M);ws.getCell(rr,15).border=bd(0,M,M,M);ws.mergeCells(`M${rr}:O${rr}`);
+  set(rr,16,{formula:`P${tr}-P${pr}-P${er}`},{h:C,nf:'#,##0',b:bd(M,M,M,M)});
+  for(let i=1;i<=rr;i++)ws.getRow(i).height=27;
+}
+async function clientWorkbook(snap,d){
+  const y=new Date(snap.date).getFullYear(),yy=String(y-1).slice(2);
+  const wb=new ExcelJS.Workbook();wb.creator='Eva Circular Luxury';
+  const rows=snap.items.filter(x=>x.depId===d.id).map(i=>{const m=Array(12).fill(null);
+    if(i.vendu&&+i.vendu.date.slice(0,4)===y)m[+i.vendu.date.slice(5,7)-1]=i.vendu.part;
+    return{lib:(i.libelle||'').toUpperCase(),prix:i.prix,m,sold:!!i.vendu}});
+  const byMonth=list=>{const a=Array(12).fill(0);(list||[]).filter(x=>x.depId===d.id&&+String(x.date).slice(0,4)===y).forEach(x=>a[+x.date.slice(5,7)-1]+=Math.round(x.montant||0));return a};
+  xlClientSheet(wb,'stock au 31.12.'+yy,rows,{solde:'Solde 31.12.'+yy,pay:byMonth(snap.paiements),ach:byMonth(snap.achats)});
+  return wb.xlsx.writeBuffer();
+}
 function depFileName(d,y){return (d.prenom+' '+(d.nom||'')).trim().toUpperCase().replace(/[\\/:*?"<>|]/g,'')+' '+y+'.xlsx'}
 async function depWorkbook(snap,d){
   const y=new Date(snap.date).getFullYear(),yy=String(y-1).slice(2);
@@ -1166,7 +1208,7 @@ async function depWorkbook(snap,d){
 async function shareDepXL(d){
   if(!window.ExcelJS){toast('Excel pas encore prêt, réessayez dans un instant');return}
   const snap=snapshot(),y=new Date().getFullYear(),name=depFileName(d,y);
-  const blob=new Blob([await depWorkbook(snap,d)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const blob=new Blob([await clientWorkbook(snap,d)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
   if(dl){try{await dl.save({filename:name,data:blob})}catch(e){return toast('Téléchargement annulé')}}
