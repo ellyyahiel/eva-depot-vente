@@ -1890,3 +1890,41 @@ div.rgr {
     padding-top: 32px;
   }
 }
+
+/* ---------- Écran de connexion (14 déc.) ---------- */
+.sans-onglets nav.tabs,
+.sans-onglets .top .left {
+  visibility: hidden;
+}
+.connexion {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.connexion .mute {
+  margin: 0 0 8px;
+}
+.connexion .mdp {
+  position: relative;
+}
+.connexion .mdp input {
+  padding-right: 52px;
+}
+.connexion .mdp .icobtn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.connexion .btn {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 26px;
+}
+.connexion .btn:disabled {
+  opacity: 0.6;
+}
+.cnxErr {
+  color: var(--red);
+  margin: 12px 0 0;
+}

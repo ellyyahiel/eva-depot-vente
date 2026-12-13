@@ -3,7 +3,7 @@
  * Où sont gardées les données : dans l'appareil (IndexedDB, clé « eva-v1 »). Contient aussi les données d'exemple.
  */
 
-/* ---------- données (gardées dans l'appareil pour cette version d'essai) ---------- */
+/* ---------- données (toujours gardées dans l'appareil ; partagées par synchro.js) ---------- */
 const CLE_STOCKAGE = 'eva-v1';
 let donnees = null;
 const ouvrirBase = () =>
@@ -29,7 +29,12 @@ async function chargerDonnees() {
     return null;
   }
 }
+/* enregistre dans l'appareil, puis envoie les changements à la base partagée (synchro.js) */
 async function enregistrerDonnees() {
+  await enregistrerDonneesSansSynchro();
+  if (typeof planifierSynchro === 'function') planifierSynchro();
+}
+async function enregistrerDonneesSansSynchro() {
   try {
     const db = await ouvrirBase();
     db.transaction('kv', 'readwrite').objectStore('kv').put(donnees, CLE_STOCKAGE);

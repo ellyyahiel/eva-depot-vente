@@ -30,6 +30,15 @@ function popupReglages() {
     <button class="rgr" id="em">${ICONES.mail}<span class="grow">E-mail mensuel et signature</span>${ICONES.chr}</button>
     <div class="rgr">${ICONES.print}<span class="grow"><span>Imprimante et étiquettes</span><span class="rgs">bientôt</span></span></div>
   </div>
+  ${
+    estConnectee()
+      ? `<div class="rgt">Compte</div>
+  <div class="rgb">
+    <div class="rgr">${ICONES.compte}<span class="grow"><span>${echapperHtml(emailConnecte())}</span><span class="rgs" id="syncTxt">${echapperHtml(phraseSynchro())}</span></span></div>
+    <button class="rgr" id="logout">${ICONES.sortie}<span class="grow">Se déconnecter</span></button>
+  </div>`
+      : ''
+  }
   ${donnees.exemple ? `<button class="lnk rgwipe" id="wipe">${ICONES.undo}<span>Effacer les données d'exemple</span></button>` : ''}`,
     (p, close) => {
       p.querySelectorAll('#fsz button').forEach(
@@ -53,6 +62,23 @@ function popupReglages() {
         close();
         allerA({ tab: vue.tab, page: 'email' });
       };
+      const lo = p.querySelector('#logout');
+      if (lo)
+        lo.onclick = () => {
+          close();
+          ouvrirPopup(
+            `<h2>Se déconnecter ?</h2><p>Sur cet appareil, il faudra retaper l'e-mail et le mot de passe pour revenir. Les données restent enregistrées.</p>
+            <div class="big2"><button class="btn" id="no">Non, je reste connectée</button><button class="btn ghost" id="yes">Oui, me déconnecter</button></div>`,
+            (q, fermer) => {
+              q.querySelector('#no').onclick = fermer;
+              q.querySelector('#yes').onclick = async () => {
+                fermer();
+                await seDeconnecter();
+                pageConnexion();
+              };
+            },
+          );
+        };
       const w = p.querySelector('#wipe');
       if (w)
         w.onclick = () => {

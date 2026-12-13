@@ -69,7 +69,11 @@ new MutationObserver(() => dessinerToutesListes()).observe(document.documentElem
     donnees.settings.v = 4;
     enregistrerDonnees();
   }
+  /* base partagée : si l'appareil n'est pas encore connecté, on montre l'écran de connexion */
+  const synchroOk = await preparerSynchro();
+  if (synchroOk && !estConnectee()) return pageConnexion();
   afficher();
+  if (estConnectee()) lancerSynchroAutomatique();
 })();
 try {
   if (
