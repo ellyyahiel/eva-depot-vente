@@ -359,6 +359,17 @@ function editDep(d){
     p.querySelector('#ok').onclick=()=>{for(const k of['prenom','nom','pays','tel','email'])d[k]=p.querySelector('#e_'+k).value.trim();d.langue=p.querySelector('#e_l').value;d.pct=+p.querySelector('#e_p').value||d.pct;save();close();render()};
   });
 }
+/* récap après enregistrement d'une valise (13 déc.) */
+function recapPopup(list,d){
+  const n=list.length;
+  modal(`<h2>${n} vêtement${n>1?'s':''} enregistré${n>1?'s':''} pour ${esc(d.prenom)}</h2>
+  ${list.map(i=>`<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+    ${i.photo?`<img src="${i.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:5px;flex:none">`:''}
+    <div style="flex:1"><b>${esc(i.libelle)}</b><div class="small mute">${esc(i.code)}</div></div>
+    <b class="nw">${fmt(i.prix)}</b></div>`).join('')}
+  <div class="kv" style="font-weight:700;margin-top:8px"><span>Total</span><span class="nw">${fmt(list.reduce((s,i)=>s+i.prix,0))}</span></div>
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,(p,close)=>{p.querySelector('#ok').onclick=close});
+}
 function labelsPopup(list){
   modal(`<h2>Étiquettes (${list.length})</h2>
   <div class="labels">${list.map(i=>`<div class="lab">${esc(i.code)}<b class="nw">${fmt(i.prix)}</b></div>`).join('')}</div>
@@ -668,7 +679,7 @@ binders.add=r=>{
     if(clash.length)return toast('Code déjà utilisé : '+clash[0]+'. Changez les codes.');
     L.forEach((l,k)=>S.items.push({id:uid(),depId:d.id,code:codes[k],libelle:l.lib.trim(),prix:l.prix,photo:l.photo,ajoute:today(),vendu:null}));
     save();addState={depId:null,step:'start'};toast(L.length+' vêtements enregistrés');
-    go({tab:'deps',fiche:d.id});labelsPopup(S.items.filter(i=>codes.includes(i.code)));
+    go({tab:'deps',fiche:d.id});recapPopup(S.items.filter(i=>codes.includes(i.code)),d);
   };
 };
 
