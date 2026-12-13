@@ -197,8 +197,8 @@ input,select,textarea{border-radius:20px}
 #dchip{border-radius:30px;border-width:1px;padding:4px 13px}
 .ltab{box-shadow:0 1px 1px rgba(0,0,0,.25)}
 .asearch{border-radius:20px}
-.sortrow{margin:16px 0 4px;height:28px;padding-right:7px}
-.sortrow .ddb.link{width:44px;height:44px;min-height:44px;margin:-8px 0;padding:6px;justify-content:center;border-radius:22px}
+.sortrow{margin:16px 0 0;height:24px;padding-right:7px}
+.sortrow .ddb.link{width:44px;height:44px;min-height:44px;margin:-10px 0;padding:6px;justify-content:center;border-radius:22px}
 .sortrow svg.sorti{width:32px;height:32px;flex:none}
 .sortrow .ddm{top:calc(100% + 2px)}
 .depfoot{border-top:0;padding-bottom:0}
@@ -344,7 +344,7 @@ function ddEnhance(sel){
   const lab=sel.getAttribute('aria-label')||(sel.id&&document.querySelector('label[for="'+sel.id+'"]')||{}).textContent||'';if(lab)b.setAttribute('aria-label',lab.trim());
   const m=document.createElement('div');m.className='ddm';m.setAttribute('role','menu');m.hidden=true;
   const cur=()=>{const o=sel.options[sel.selectedIndex];return o?o.text:''};
-  const paint=()=>{b.innerHTML=inSort?'<svg class="sorti" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#873D24"/><path d="M9.3 11h9.4M10.8 14h6.4M12.4 17h3.2" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/></svg>':'<span>'+esc(cur())+'</span>'+ico.chev};
+  const paint=()=>{b.innerHTML=inSort?'<svg class="sorti" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#EFEDEA"/><path d="M8.8 10.8h10.4M10.5 14h7M12.2 17.2h3.6" fill="none" stroke="#3B2416" stroke-width=".9" stroke-linecap="round"/></svg>':'<span>'+esc(cur())+'</span>'+ico.chev};
   const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('click',out,true)};
   const out=e=>{if(!w.contains(e.target))close()};
   b.onclick=()=>{if(!m.hidden)return close();
