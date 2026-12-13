@@ -27,10 +27,11 @@ Seules exceptions, imposées par les téléphones pour des raisons de sécurité
 - Tant qu'Eva n'a rien enregistré, l'appli montre les mêmes exemples que Figma (Caroline Sportes, Aurélie Martin, Martine Cohen, Sarah Lévy et leurs articles), pour qu'on s'y retrouve.
 - Les étiquettes à imprimer s'affichent en liste, une par ligne (code, vêtement, prix de vente), comme un tableau. Plus d'étiquettes kraft.
 
-## 4. Figma suit l'appli
+## 4. Figma est le modèle (depuis le 13 décembre, 17 h 40)
 
-- Le fichier Figma « Eva · Squelette de l'appli » montre exactement ce qui existe dans l'appli.
-- On ne change pas l'appli d'après Figma : on change Figma d'après l'appli.
+- Le fichier Figma « Eva · Squelette de l'appli » est le modèle de l'appli.
+- On dessine et on modifie d'abord dans Figma ; quand on le demande, Claude met l'appli à jour d'après Figma.
+- Si quelque chose change directement dans l'appli, Figma est mis à jour aussi, pour que les deux restent identiques.
 - Chaque écran est construit en frames imbriquées (pas de rectangles), avec mise en page automatique quand c'est possible, pour pouvoir déplacer et ajouter des cases.
 - Les menus ouverts (Trier, filtres, calendrier…) ont aussi leur écran dans Figma.
 - Les propositions non retenues sont rangées à part, loin des écrans de l'appli.

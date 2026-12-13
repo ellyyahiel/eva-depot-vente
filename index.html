@@ -179,6 +179,21 @@ button.stat{border:0;text-align:center;cursor:pointer;font:inherit;color:inherit
 #selbar .in{flex-direction:row;justify-content:space-between;align-items:center}
 .card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .card .ph{width:100%}
+/* d'après la maquette Figma (13 déc., Figma = modèle) */
+input,select,textarea{border-radius:20px}
+.line input{border-radius:5px}
+.moneyblk{padding:10px 18px}
+.estblk{background:#fff;border:1px solid var(--line);box-shadow:0 1px 1px rgba(0,0,0,.25)}
+#sp{background:var(--blk);border:1px solid var(--line);border-radius:5px;box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.recapblk{box-shadow:0 2px 2px rgba(0,0,0,.25)}
+#dchip{border-radius:30px;border-width:1px;padding:4px 13px}
+.ltab{box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.asearch{border-radius:20px}
+.depfoot{padding-bottom:19px}
+.depfoot .in{padding-top:10px}
+.pill:not(.grey){height:auto;min-height:0;padding:5px 12px;position:relative}
+.pill:not(.grey)::after{content:"";position:absolute;inset:-7px -2px}
+.pqrow .pill{min-height:0}
 @media(max-width:420px){nav.tabs button{font-size:11.5px}}
 @media(max-width:420px){.line{grid-template-columns:auto 1fr 44px 32px;gap:6px}.line .prices{gap:6px}.line .del{width:32px}.money{font-size:1.9rem}}
 @media(min-width:900px){main{padding-top:32px}}
@@ -412,7 +427,7 @@ function fiche(id){
   const sp=spent(id),extra=S.achats.filter(a=>a.buyerId===id).reduce((s,a)=>s+a.extra,0);
   return `<h1>${esc(d.prenom)} ${esc(d.nom)}</h1>
   <p class="mute small" style="margin-top:-10px">${esc(d.code)} · ${esc(d.pays)} · ${{fr:'Français',en:'English',he:'עברית'}[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
-  <div class="blk">
+  <div class="blk moneyblk">
     <div style="font-weight:600">À reverser à ${esc(d.prenom)} ${eyeBtn()}</div>
     <div class="money">${money(owed(id))}</div>
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${money(sold.reduce((s,i)=>s+i.vendu.prix,0))}</div>
@@ -693,11 +708,11 @@ function sellPopup(itemId,edit){
   modal(`<h2>${esc(i.libelle)}</h2>
   ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">`:''}
   <p><b>${esc(i.code)}</b> · ${esc(d.prenom)} ${esc(d.nom)}</p>
-  <div class="blk" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px"><div><div class="small mute">Prix estimé avec ${esc(d.prenom)}</div><b class="nw" id="estv" style="font-size:1.2rem">${fmt(est)}</b></div><button class="lnk small" id="estEdit">Modifier</button></div>
+  <div class="blk estblk" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px"><div><div class="small mute">Prix estimé avec ${esc(d.prenom)}</div><b class="nw" id="estv" style="font-size:1.2rem">${fmt(est)}</b></div><button class="lnk small" id="estEdit">Modifier</button></div>
   <label for="sp">Prix de vente (₪)</label><input id="sp" type="number" inputmode="numeric" value="${prix}">
   <label>Part de ${esc(d.prenom)} <span class="small mute" style="font-weight:400">· sur le prix estimé</span></label>
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:6px"><input id="spc" type="number" inputmode="numeric" value="${pct}"><span>%</span></div><div style="display:flex;align-items:center;gap:6px"><input id="spa" type="number" inputmode="numeric" value="${part}"><span>₪</span></div></div>
-  <div class="blk" style="margin-top:14px;padding:12px 14px">
+  <div class="blk recapblk" style="margin-top:14px;padding:12px 14px">
     <div class="kv"><span>Prix de vente</span><b class="nw" id="rv"></b></div>
     <div class="kv"><span>Part de ${esc(d.prenom)}</span><b class="nw" id="rp"></b></div>
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
