@@ -579,9 +579,9 @@ binders.sell=r=>{
   q.oninput=()=>{const res=search(q.value);r.querySelector('#sr').innerHTML=res.length||!q.value.trim()?res.map(i=>resultRow(i)).join(''):'<p class="mute">Rien trouvé. Essayez un autre mot.</p>';
     r.querySelectorAll('#sr [data-it]').forEach(b=>b.onclick=()=>sellPopup(b.dataset.it))};
 };
-function sellPopup(itemId){
+function sellPopup(itemId,edit){
   const i=S.items.find(x=>x.id===itemId),d=dep(i.depId);
-  if(i.vendu){
+  if(i.vendu&&!edit){
     const a=S.achats.find(x=>x.itemId===i.id);
     return modal(`<h2>${esc(i.libelle)}</h2>
     ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover">`:''}
@@ -590,12 +590,13 @@ function sellPopup(itemId){
     <div class="kv"><span>Vendu le</span><b>${dCourt(i.vendu.date)}</b></div>
     <div class="kv"><span>Prix estimé</span><b>${fmt(i.vendu.estime??i.prix)}</b></div>
     <div class="kv"><span>Prix de vente</span><b>${fmt(i.vendu.prix)}</b></div>
-    <div class="kv"><span>Part de ${esc(d.prenom)} (${i.vendu.pct} %)</span><b>${money(i.vendu.part)}</b></div>
     <div class="kv"><span>Vous avez touché</span><b>${money(i.vendu.prix-i.vendu.part)}</b></div>
-    ${a?`<p class="small mute">Acheté en boutique par ${esc(dep(a.buyerId).prenom)}.</p>`:`<p style="margin-top:14px"><button class="lnk" id="undo">Annuler cette vente</button></p>`}`,(p,close)=>{
-      const u=p.querySelector('#undo');if(u)u.onclick=()=>{i.vendu=null;save();close();render();toast('Vente annulée')}});
+    ${a?`<p class="small mute">Acheté en boutique par ${esc(dep(a.buyerId).prenom)}.</p>`:`<div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:20px"><button class="lnk" id="undo">Annuler cette vente</button><button class="lnk" id="mod">Modifier cette vente</button></div>`}`,(p,close)=>{
+      const u=p.querySelector('#undo');if(u)u.onclick=()=>{i.vendu=null;save();close();render();toast('Vente annulée')};
+      const m=p.querySelector('#mod');if(m)m.onclick=()=>{close();sellPopup(i.id,true)}});
   }
-  let prix=pv(i),est=i.prix,pct=d.pct,part=Math.round(est*pct/100),date=today();
+  const V=edit&&i.vendu;
+  let prix=V?V.prix:pv(i),est=V?(V.estime??i.prix):i.prix,pct=V?V.pct:d.pct,part=V?V.part:Math.round(est*pct/100),date=V?V.date:today();
   modal(`<h2>${esc(i.libelle)}</h2>
   ${i.photo?`<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">`:''}
   <p><b>${esc(i.code)}</b> · ${esc(d.prenom)} ${esc(d.nom)}</p>
@@ -609,8 +610,8 @@ function sellPopup(itemId){
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
   <label>Date de la vente</label>
-  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">✓ Aujourd'hui</span><label class="icobtn" style="margin:0;position:relative" aria-label="Choisir une autre date">${ico.cal}<input id="sd" type="date" value="${date}" style="position:absolute;inset:0;opacity:0;min-height:0"></label></div>
-  <div class="btnrow" style="margin-top:20px"><button class="btn" id="sv">Marquer comme vendu</button></div>`,(p,close)=>{
+  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">${date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)}</span><label class="icobtn" style="margin:0;position:relative" aria-label="Choisir une autre date">${ico.cal}<input id="sd" type="date" value="${date}" style="position:absolute;inset:0;opacity:0;min-height:0"></label></div>
+  <div class="btnrow" style="margin-top:20px"><button class="btn" id="sv">${V?'Enregistrer les changements':'Marquer comme vendu'}</button></div>`,(p,close)=>{
     const sp=p.querySelector('#sp'),spc=p.querySelector('#spc'),spa=p.querySelector('#spa');
     const upd=()=>{p.querySelector('#rv').textContent=fmt(prix);p.querySelector('#rp').textContent='− '+fmt(part);p.querySelector('#rt').textContent=fmt(prix-part)};
     sp.oninput=()=>{prix=+sp.value||0;upd()};
