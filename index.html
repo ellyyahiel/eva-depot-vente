@@ -727,8 +727,19 @@ function sellPopup(itemId,edit){
     <div class="kv"><span>Prix estimé</span><b>${fmt(i.vendu.estime??i.prix)}</b></div>
     <div class="kv"><span>Prix de vente</span><b>${fmt(i.vendu.prix)}</b></div>
     <div class="kv"><span>Vous avez touché</span><b>${money(i.vendu.prix-i.vendu.part)}</b></div>
-    ${a?`<p class="small mute">Acheté en boutique par ${esc(dep(a.buyerId).prenom)}.</p>`:`<div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:20px"><button class="lnk" id="undo">Annuler cette vente</button><button class="lnk" id="mod">Modifier cette vente</button></div>`}`,(p,close)=>{
-      const u=p.querySelector('#undo');if(u)u.onclick=()=>{i.vendu=null;save();close();render();toast('Vente annulée')};
+    ${a?`<p class="small mute" style="margin-top:14px">Acheté en boutique par ${esc(dep(a.buyerId).prenom)}.</p>`:''}<div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:20px"><button class="lnk" id="undo">Annuler cette vente</button><button class="lnk" id="mod">Modifier cette vente</button></div>`,(p,close)=>{
+      const u=p.querySelector('#undo');if(u)u.onclick=()=>{
+        if(!a){i.vendu=null;save();close();render();toast('Vente annulée');return}
+        const b=dep(a.buyerId);close();
+        modal(`<h2>Voulez-vous vraiment annuler cette vente ?</h2>
+        <p><b>${esc(i.libelle)}</b> · ${esc(i.code)} · ${fmt(a.prix)}</p>
+        <p>Cet article a été acheté en boutique par ${esc(b.prenom)}. L'achat sera supprimé : le solde de ${esc(b.prenom)} repassera à <b class="nw">${fmt(Math.max(0,parts(b.id)-(spent(b.id)-a.used)-paidTo(b.id)))}</b>.</p>
+        <p class="mute small">L'article revient en boutique.</p>
+        <div class="big2"><button class="btn" id="keep">Non, garder la vente</button><button class="btn ghost" id="del">Oui, annuler la vente</button></div>`,(p2,close2)=>{
+          p2.querySelector('#keep').onclick=()=>{close2();sellPopup(i.id)};
+          p2.querySelector('#del').onclick=()=>{S.achats=S.achats.filter(x=>x.id!==a.id);i.vendu=null;save();close2();render();toast('Vente annulée')};
+        });
+      };
       const m=p.querySelector('#mod');if(m)m.onclick=()=>{close();sellPopup(i.id,true)}});
   }
   const V=edit&&i.vendu;
@@ -756,7 +767,9 @@ function sellPopup(itemId,edit){
     p.querySelector('#estEdit').onclick=()=>editEstimate(i,d,v=>{est=v;p.querySelector('#partBox').hidden=false;p.querySelector('#rvRow').hidden=false;p.querySelector('#estv').textContent=fmt(est);part=Math.round(est*pct/100);spa.value=part;upd()});
     p.querySelector('#sdBtn').onclick=()=>calToggle(p.querySelector('#sdCal'),p.querySelector('#sdBtn'),date,v=>{date=v;p.querySelector('#dchip').textContent=date===today()?"✓ Aujourd'hui":'✓ '+dCourt(date)});
     p.querySelector('#sv').onclick=()=>{
-      i.vendu={date,prix,pct,part,estime:est};save();
+      i.vendu={date,prix,pct,part,estime:est};
+      const ach=S.achats.find(x=>x.itemId===i.id);if(ach){const budget=ach.used;ach.prix=prix;ach.used=Math.min(budget,prix);ach.extra=prix-ach.used;ach.date=date}
+      save();
       p.innerHTML=`<p style="text-align:center;margin:26px 0 10px"><span class="stamp">Vendu</span></p><p style="text-align:center"><b>${esc(i.code)}</b> · ${esc(i.libelle)}<br><span class="mute">${fmt(prix)} · part de ${esc(d.prenom)} ${money(part)}<br>Vous touchez ${money(prix-part)}</span></p>`;
       setTimeout(()=>{close();render()},1800);
     };
