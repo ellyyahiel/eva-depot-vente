@@ -523,6 +523,7 @@ function fiche(id){
   <div class="filters">
     <select id="fs" aria-label="Afficher"><option value="all">Tous</option><option value="stock">En stock</option><option value="sold">Vendus</option></select>
     <button class="icobtn" id="pr" aria-label="Imprimer des étiquettes" style="color:var(--mute)">${ico.print}</button>
+    <button class="icobtn" id="xlOne" aria-label="Envoyer son Excel" style="color:var(--mute)">${ico.dl}</button>
     <span style="flex:1"></span>
     <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
   </div>
@@ -538,6 +539,7 @@ binders.fiche=r=>{
   bindPieces(r,sellPopup);
   r.querySelector('#achats').onclick=()=>achatsPopup(id);
   r.querySelector('#pr').onclick=()=>labelsPopup(itemsOf(id).filter(i=>etat(i)==='boutique'));
+  r.querySelector('#xlOne').onclick=()=>shareDepXL(dep(id));
   r.querySelector('#addHere').onclick=()=>{addState={depId:id,step:'start'};go({tab:'add'})};
   r.querySelector('#edit').onclick=()=>editDep(d);
 };
@@ -1159,6 +1161,17 @@ async function depWorkbook(snap,d){
   xlSheet(wb,'stock au 31.12.'+yy,rows,{solde:'Solde 31.12.'+yy,pay:byMonth(snap.paiements),ach:byMonth(snap.achats)});
   for(const n of ['onglet 2 ','onglet 3','onglet 4'])xlSheet(wb,n,Array.from({length:50},(_,k)=>({code:'VAL'+(k+1),lib:null,prix:null})),{});
   return wb.xlsx.writeBuffer();
+}
+/* Excel d'une seule déposante, depuis sa fiche : partage direct (Mail, WhatsApp…) sur le téléphone, sinon téléchargement */
+async function shareDepXL(d){
+  if(!window.ExcelJS){toast('Excel pas encore prêt, réessayez dans un instant');return}
+  const snap=snapshot(),y=new Date().getFullYear(),name=depFileName(d,y);
+  const blob=new Blob([await depWorkbook(snap,d)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let dl=null;try{dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){return toast('Téléchargement annulé')}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  toast('Excel de '+d.prenom+' téléchargé');
 }
 async function downloadXL(snap){
   if(!window.ExcelJS||!window.JSZip){toast('Excel pas encore prêt, réessayez dans un instant');return false}
