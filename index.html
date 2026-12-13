@@ -385,7 +385,7 @@ function newDep(after){
   <label for="npc">Part reversée (% du prix de vente)</label><input id="npc" type="number" inputmode="numeric" value="${S.settings.pct}">
   <label for="nc">Code proposé</label><input id="nc" style="text-transform:uppercase;font-weight:700">
   <p class="small mute" id="ncm"></p>
-  <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Créer la déposante</button></div>`,(p,close)=>{
+  <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div>`,(p,close)=>{
     let lang='fr';
     p.querySelectorAll('#nl button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;p.querySelectorAll('#nl button').forEach(x=>x.classList.toggle('on',x===b))});
     let touched=false;const nc=p.querySelector('#nc');
