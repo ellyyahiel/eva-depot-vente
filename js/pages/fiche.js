@@ -93,7 +93,7 @@ function popupModifierDeposante(d) {
   );
 }
 /* récap après enregistrement d'une valise (13 déc.) */
-function popupRecap(list, d) {
+function popupRecap(list, d, modifier) {
   const n = list.length;
   ouvrirPopup(
     `<h2>${n} vêtement${n > 1 ? 's' : ''} enregistré${n > 1 ? 's' : ''} pour ${echapperHtml(d.prenom)}</h2>
@@ -106,9 +106,15 @@ function popupRecap(list, d) {
     )
     .join('')}
   <div class="kv" style="font-weight:700;margin-top:8px"><span>Total des prix de vente</span><span class="nw">${formatShekels(list.reduce((s, i) => s + prixVente(i), 0))}</span></div>
-  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,
+  <div class="big2" style="margin-top:16px"><button class="btn" id="ok">OK</button>${modifier ? '<button class="btn ghost" id="modV">Modifier la valise</button>' : ''}</div>`,
     (p, close) => {
       p.querySelector('#ok').onclick = close;
+      const m = p.querySelector('#modV');
+      if (m)
+        m.onclick = () => {
+          close();
+          modifier();
+        };
     },
   );
 }
@@ -120,9 +126,15 @@ function popupEtiquettes(list) {
     ${list.map(i => `<div class="lrow" role="row"><b role="cell">${echapperHtml(i.code)}</b><span role="cell">${echapperHtml(i.libelle)}</span><b role="cell" class="r nw">${formatShekels(prixVente(i))}</b></div>`).join('')}
   </div>
   <p class="small mute" style="margin-top:14px">L'impression se branchera quand on aura le modèle de l'imprimante.</p>
-  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">OK</button></div>`,
+  <div class="big2" style="margin-top:16px"><button class="btn" id="ok">OK</button>${modifier ? '<button class="btn ghost" id="modV">Modifier la valise</button>' : ''}</div>`,
     (p, close) => {
       p.querySelector('#ok').onclick = close;
+      const m = p.querySelector('#modV');
+      if (m)
+        m.onclick = () => {
+          close();
+          modifier();
+        };
     },
   );
 }

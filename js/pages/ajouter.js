@@ -101,6 +101,14 @@ function menuPhotos(onFiles) {
     },
   );
 }
+/* enlève les virgules et les hésitations qu'ajoute la dictée de l'iPhone (14 déc.) */
+function nettoyerDictee(t) {
+  return String(t || '')
+    .replace(/\s*,\s*/g, ' ')
+    .replace(/(^|\s)(euh+|heu+|hum+)(?=\s|$)/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 function lireDictee(t) {
   t = t
     .replace(
@@ -238,6 +246,11 @@ branchements.add = r => {
   r.querySelectorAll('.line').forEach(row => {
     const l = etatAjout.lines[+row.dataset.k];
     row.querySelector('[data-f=lib]').oninput = e => (l.lib = e.target.value);
+    /* les virgules et « euh » de la dictée disparaissent quand on quitte la case (14 déc.) */
+    row.querySelector('[data-f=lib]').onblur = e => {
+      const v = nettoyerDictee(e.target.value);
+      if (v !== e.target.value) e.target.value = l.lib = v;
+    };
     row.querySelector('[data-f=vente]').oninput = e => {
       l.vente = e.target.value === '' ? null : +e.target.value;
       totalValise(r);
@@ -315,12 +328,18 @@ branchements.add = r => {
       }),
     );
     enregistrerDonnees();
+    const relecture = JSON.parse(JSON.stringify(etatAjout)); /* pour pouvoir revenir en arrière */
     etatAjout = { depId: null, step: 'start' };
     messageBref(L.length + ' vêtements enregistrés');
     allerA({ tab: 'deps', fiche: d.id });
-    popupRecap(
-      donnees.items.filter(i => codes.includes(i.code)),
-      d,
-    );
+    const enregistres = donnees.items.filter(i => i.depId === d.id && codes.includes(i.code));
+    popupRecap(enregistres, d, () => {
+      /* « Modifier la valise » : on retire ces vêtements et on revient à la relecture, telle quelle */
+      const ids = new Set(enregistres.map(i => i.id));
+      donnees.items = donnees.items.filter(i => !ids.has(i.id));
+      enregistrerDonnees();
+      etatAjout = relecture;
+      allerA({ tab: 'add' });
+    });
   };
 };
