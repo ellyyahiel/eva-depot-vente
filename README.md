@@ -43,6 +43,6 @@ docs/                 cahier des charges, ancienne maquette, création de la bas
 - Un calcul : `js/calculs.js`.
 - La base partagée : `js/synchro.js` (adresse et clé publique en haut du fichier).
 - Un texte d'une page : le fichier de la page dans `js/pages/`.
-- Après chaque changement, augmenter le numéro dans `sw.js` (`eva-v76` → `eva-v77`) pour que les téléphones prennent la nouvelle version.
+- Après chaque changement, augmenter le numéro dans `sw.js` (`eva-v77` → `eva-v78`) pour que les téléphones prennent la nouvelle version.
 
 Les fichiers `js/` sont chargés dans l'ordre écrit en bas de `index.html` : ils partagent les mêmes noms (par exemple `donnees`, `afficher()`), donc l'ordre compte.

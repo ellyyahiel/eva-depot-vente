@@ -94,7 +94,7 @@ function listeArticles(list, mode, showDep, group) {
     body = g
       .map(
         ([l, items]) =>
-          `<div class="grp"><div class="ghd"><span>${l}</span><span>${items.length}</span></div>${wrap(items)}</div>`,
+          `<div class="grp"><div class="ghd"><span>${l}</span></div>${wrap(items)}</div>`,
       )
       .join('');
   } else body = wrap(list);
