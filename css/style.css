@@ -1978,3 +1978,20 @@ body {
 .qsort .sortrow .ddb.link {
   margin: 0;
 }
+
+/* ---------- Importer des Excel : un bloc gris par fichier (14 déc.) ---------- */
+label.rgr {
+  cursor: pointer;
+  margin: 0;
+  font-weight: inherit;
+}
+.impf {
+  background: var(--blk);
+  border-radius: 5px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+.impf .small {
+  margin: 2px 0;
+}

@@ -10,8 +10,9 @@ function popupReglages() {
     `<h2>Réglages</h2>
   <div class="rgt">Mes données</div>
   <div class="rgb">
-    <button class="rgr" id="sx">${ICONES.dl}<span class="grow"><span>Sauvegarder en Excel</span><span class="rgs">dernière copie : ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais'}</span></span></button>
+    <button class="rgr" id="sx">${ICONES.dl}<span class="grow"><span>Sauvegarder en Excel ou PDF</span><span class="rgs">dernière copie : ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais'}</span></span></button>
     <button class="rgr" id="vx">${ICONES.xlf}<span class="grow"><span>Voir les Excel sauvegardés</span><span class="rgs">${nC ? nC + (nC > 1 ? ' copies' : ' copie') : 'aucune copie'}</span></span>${ICONES.chr}</button>
+    <label class="rgr" id="ix">${ICONES.importer}<span class="grow"><span>Importer des Excel</span><span class="rgs">les fichiers déjà faits pour ses déposantes</span></span>${ICONES.chr}<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
   </div>
   <div class="rgt">Affichage</div>
   <div class="rgb"><div class="rgr">${ICONES.aa}<span class="grow">Taille du texte</span></div>
@@ -52,7 +53,13 @@ function popupReglages() {
       );
       p.querySelector('#sx').onclick = () => {
         close();
-        exporterExcel();
+        popupSauvegarder();
+      };
+      const ix = p.querySelector('#ix input');
+      ix.onchange = () => {
+        const f = [...ix.files];
+        close();
+        if (f.length) importerExcel(f);
       };
       p.querySelector('#vx').onclick = () => {
         close();
@@ -105,5 +112,26 @@ function popupReglages() {
         };
     },
     true,
+  );
+}
+
+/* « Sauvegarder » : Excel (comme ses fichiers) ou PDF (toutes les fiches, non modifiable) */
+function popupSauvegarder() {
+  preparerPdf().catch(() => {});
+  const b = 'class="btn" style="margin:0;width:100%;max-width:320px"',
+    g = 'class="btn ghost" style="margin:0;width:100%;max-width:320px"';
+  ouvrirPopup(
+    `<h2>Sauvegarder</h2>
+  <div class="big2"><button ${b} id="svXl">Excel</button><button ${g} id="svPdf">PDF (non modifiable)</button></div>`,
+    (p, close) => {
+      p.querySelector('#svXl').onclick = () => {
+        close();
+        exporterExcel();
+      };
+      p.querySelector('#svPdf').onclick = () => {
+        close();
+        sauvegarderPdf();
+      };
+    },
   );
 }

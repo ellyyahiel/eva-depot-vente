@@ -40,9 +40,25 @@ const nombrePdf = v =>
     : Math.round(v).toLocaleString('fr-FR').replace(/\s/g, ' ');
 
 function pdfCliente(snap, d) {
-  const c = donneesCliente(snap, d);
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  dessinerFichePdf(doc, snap, d);
+  return doc.output('blob');
+}
+/* sauvegarde en PDF : toutes les fiches, une page (ou plus) par déposante */
+function pdfToutesFiches(snap) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  [...snap.deps]
+    .sort((a, b) => a.prenom.localeCompare(b.prenom, 'fr'))
+    .forEach((d, k) => {
+      if (k) doc.addPage();
+      dessinerFichePdf(doc, snap, d);
+    });
+  return doc.output('blob');
+}
+function dessinerFichePdf(doc, snap, d) {
+  const c = donneesCliente(snap, d);
   const nom = (d.prenom + ' ' + (d.nom || '')).trim();
   const jour = new Date(snap.date);
 
@@ -76,12 +92,22 @@ function pdfCliente(snap, d) {
     ];
   });
   const sommeMois = k => c.rows.reduce((s, r) => s + (r.m[k] || 0), 0);
-  const totMois = Array.from({ length: 12 }, (_, k) => sommeMois(k));
+  const totMois = Array.from(
+    { length: 12 },
+    (_, k) => sommeMois(k) + (k === 0 ? c.soldeVal || 0 : 0),
+  );
   const total = totMois.reduce((s, v) => s + v, 0),
     paye = c.pay.reduce((s, v) => s + v, 0),
     achats = c.ach.reduce((s, v) => s + v, 0);
   const lignesFin = [
-    ['Solde 31.12.' + c.yy, '', '', ...Array(12).fill(''), ''],
+    [
+      'Solde 31.12.' + c.yy,
+      '',
+      '',
+      nombrePdf(c.soldeVal),
+      ...Array(11).fill(''),
+      nombrePdf(c.soldeVal),
+    ],
     [
       'TOTAL',
       nombrePdf(c.rows.reduce((s, r) => s + (+r.prix || 0), 0)),
@@ -143,7 +169,6 @@ function pdfCliente(snap, d) {
       if (h.row.index === corps.length + 1) h.cell.styles.fontStyle = 'bold';
     },
   });
-  return doc.output('blob');
 }
 
 async function partagerPdfDeposante(d) {
@@ -156,4 +181,16 @@ async function partagerPdfDeposante(d) {
   const snap = photographierDonnees(),
     nom = nomFichierDeposante(d, new Date().getFullYear()).replace(/\.xlsx$/, '.pdf');
   await partagerFichier(pdfCliente(snap, d), nom);
+}
+
+/* bouton « Sauvegarder en PDF » des Réglages */
+async function sauvegarderPdf() {
+  try {
+    await preparerPdf();
+  } catch (e) {
+    messageBref("Le PDF n'a pas pu se préparer. Vérifiez internet et réessayez.");
+    return;
+  }
+  const snap = photographierDonnees();
+  await partagerFichier(pdfToutesFiches(snap), 'EVA SAUVEGARDE ' + aujourdhui() + '.pdf');
 }

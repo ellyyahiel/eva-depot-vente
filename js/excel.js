@@ -230,7 +230,8 @@ function feuilleExcelCliente(wb, name, rows, o) {
     set(r, 1, o.solde, { b });
     set(r, 2, null, { h: C, nf: '#,##0', b });
     set(r, 3, null, { h: C, nf: '#,##0', b });
-    for (let k = 0; k < 12; k++) set(r, 4 + k, null, { h: C, nf: '#,##0', b });
+    for (let k = 0; k < 12; k++)
+      set(r, 4 + k, k === 0 && o.soldeVal ? o.soldeVal : null, { h: C, nf: '#,##0', b });
     set(r, 16, null, { b: bd(M, M, 0, T) });
     r++;
   }
@@ -291,7 +292,12 @@ function donneesCliente(snap, d) {
       .forEach(x => (a[+x.date.slice(5, 7) - 1] += Math.round(x.montant || 0)));
     return a;
   };
-  return { y, yy, rows, pay: byMonth(snap.paiements), ach: byMonth(snap.achats) };
+  const dep = (snap.deps || []).find(x => x.id === d.id) || d;
+  const soldeVal =
+    dep.solde && +String(dep.solde.date || '').slice(0, 4) === y
+      ? +dep.solde.montant || null
+      : null;
+  return { y, yy, rows, soldeVal, pay: byMonth(snap.paiements), ach: byMonth(snap.achats) };
 }
 async function classeurCliente(snap, d) {
   const c = donneesCliente(snap, d);
@@ -300,6 +306,7 @@ async function classeurCliente(snap, d) {
   feuilleExcelCliente(wb, 'stock au 31.12.' + c.yy, c.rows, {
     titre: ((d.prenom || '') + ' ' + (d.nom || '')).trim().toUpperCase() + ' · ' + c.y,
     solde: 'Solde 31.12.' + c.yy,
+    soldeVal: c.soldeVal,
     pay: c.pay,
     ach: c.ach,
   });
@@ -344,8 +351,13 @@ async function classeurDeposante(snap, d) {
       .forEach(x => (a[+x.date.slice(5, 7) - 1] += Math.round(x.montant || 0)));
     return a;
   };
+  const dep = (snap.deps || []).find(x => x.id === d.id) || d;
   feuilleExcel(wb, 'stock au 31.12.' + yy, rows, {
     solde: 'Solde 31.12.' + yy,
+    soldeVal:
+      dep.solde && +String(dep.solde.date || '').slice(0, 4) === y
+        ? +dep.solde.montant || null
+        : null,
     pay: byMonth(snap.paiements),
     ach: byMonth(snap.achats),
   });

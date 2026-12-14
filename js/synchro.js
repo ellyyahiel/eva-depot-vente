@@ -40,7 +40,19 @@ function synchroPossible() {
   );
 }
 
+const SUPABASE_OUTIL =
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+
 async function preparerSynchro() {
+  /* l'outil Supabase est chargé à part, sans bloquer l'ouverture de l'appli (5 s au plus) */
+  if (typeof supabase === 'undefined' && !/claude\.ai|claudeusercontent/.test(location.hostname)) {
+    try {
+      await Promise.race([
+        chargerScript(SUPABASE_OUTIL),
+        new Promise((_, ko) => setTimeout(() => ko(new Error('trop long')), 5000)),
+      ]);
+    } catch (e) {}
+  }
   if (!synchroPossible()) return false;
   try {
     clientSupabase = supabase.createClient(SUPABASE_ADRESSE, SUPABASE_CLE, {
@@ -230,7 +242,10 @@ async function synchroniser() {
         if (etatSynchro.dernierTirage) {
           const marge = tour === 0 ? 60000 : 0;
           const depuis = new Date(lireDate(etatSynchro.dernierTirage).getTime() - marge);
-          q = tour === 0 ? q.gt('maj', depuis.toISOString()) : q.gte('maj', etatSynchro.dernierTirage);
+          q =
+            tour === 0
+              ? q.gt('maj', depuis.toISOString())
+              : q.gte('maj', etatSynchro.dernierTirage);
         }
         const { data, error } = await q;
         if (error) throw error;

@@ -22,6 +22,8 @@ const ICONES = {
   aa: '<svg class="i" viewBox="0 0 24 24"><path d="M3 18l4-11 4 11M4.5 14h5M14 18l3-7 3 7M15 16h4"/></svg>',
   mail: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13"/><path d="M3 7l9 6 9-6"/></svg>',
   undo: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>',
+  importer:
+    '<svg class="i" viewBox="0 0 24 24"><path d="M12 15V5M8 9l4-4 4 4M4 17v3h16v-3"/></svg>',
   compte:
     '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
   sortie: '<svg class="i" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 9l3 3-3 3"/></svg>',

@@ -42,7 +42,13 @@ function photographierDonnees(when) {
     id: nouvelId(),
     date: (when || new Date()).toISOString(),
     exemple: !!donnees.exemple,
-    deps: donnees.deps.map(d => ({ id: d.id, prenom: d.prenom, nom: d.nom, pct: d.pct })),
+    deps: donnees.deps.map(d => ({
+      id: d.id,
+      prenom: d.prenom,
+      nom: d.nom,
+      pct: d.pct,
+      solde: d.solde || null,
+    })),
     items: donnees.items.map(i => ({
       depId: i.depId,
       code: i.code,

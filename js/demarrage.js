@@ -73,10 +73,11 @@ new MutationObserver(() => {
     donnees.settings.v = 4;
     enregistrerDonnees();
   }
-  /* base partagée : si l'appareil n'est pas encore connecté, on montre l'écran de connexion */
+  /* l'appli s'affiche tout de suite ; ensuite la base partagée :
+     si l'appareil n'est pas encore connecté, on montre l'écran de connexion */
+  afficher();
   const synchroOk = await preparerSynchro();
   if (synchroOk && !estConnectee()) return pageConnexion();
-  afficher();
   if (estConnectee()) lancerSynchroAutomatique();
 })();
 try {
@@ -85,6 +86,19 @@ try {
     location.protocol === 'https:' &&
     !location.hostname.endsWith('claude.ai') &&
     !location.hostname.includes('claudeusercontent')
-  )
-    navigator.serviceWorker.register('sw.js');
+  ) {
+    /* nouvelle version installée en arrière-plan : on recharge une fois pour l'afficher */
+    const avait = !!navigator.serviceWorker.controller;
+    let recharge = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (avait && !recharge && !saisieEnCours()) {
+        recharge = true;
+        location.reload();
+      }
+    });
+    navigator.serviceWorker
+      .register('sw.js')
+      .then(r => r.update())
+      .catch(() => {});
+  }
 } catch (e) {}

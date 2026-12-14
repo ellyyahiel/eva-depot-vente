@@ -9,10 +9,12 @@ const articlesDe = id => donnees.items.filter(i => i.depId === id);
 /* part de la déposante = prix estimé sans la TVA (÷ 1,18) × son % (50 %), comme dans ses Excel (13 déc.) */
 const TVA = 1.18;
 const partDeposante = (est, pct) => Math.round((((+est || 0) / TVA) * (pct ?? 50)) / 100);
+/* solde repris de ses anciens Excel (ligne « Solde 31.12.AA ») : ce qu'on lui devait déjà */
+const soldeDe = id => +(deposante(id)?.solde?.montant || 0);
 const totalParts = id =>
   articlesDe(id)
     .filter(i => i.vendu)
-    .reduce((s, i) => s + i.vendu.part, 0);
+    .reduce((s, i) => s + i.vendu.part, 0) + soldeDe(id);
 const totalAchats = id =>
   donnees.achats.filter(a => a.buyerId === id).reduce((s, a) => s + a.used, 0);
 const totalPaye = id =>
@@ -28,6 +30,13 @@ function resteDuParMois(id) {
       const k = i.vendu.date.slice(0, 7);
       m[k] = (m[k] || 0) + i.vendu.part;
     });
+  {
+    const so = deposante(id)?.solde;
+    if (so && so.montant) {
+      const k = String(so.date || '').slice(0, 7);
+      m[k] = (m[k] || 0) + +so.montant;
+    }
+  }
   donnees.achats
     .filter(a => a.buyerId === id)
     .forEach(a => {

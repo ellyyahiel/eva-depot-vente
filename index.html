@@ -12,7 +12,8 @@
 <title>Eva · Dépôt-vente</title>
 <meta name="claude:search" content="Application de gestion d'un dépôt-vente de vêtements de seconde main : liste des déposantes, ajout d'une valise par dictée ou au clavier avec codes automatiques, vente par code d'étiquette, montants à reverser et sauvegarde Excel. Fond blanc, bandeau noir, boutons terracotta, gros texte lisible, sur téléphone comme sur ordinateur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- police Inter : chargée sans bloquer l'affichage (si internet est lent, l'appli s'ouvre quand même) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -38,8 +39,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-<!-- base partagée Supabase (connexion et synchronisation) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <!-- Le code de l'appli, chargé dans cet ordre (démarrage en dernier) -->
 <script src="js/outils.js"></script>
 <script src="js/icones.js"></script>
@@ -58,6 +57,7 @@
 <script src="js/pages/email.js"></script>
 <script src="js/excel.js"></script>
 <script src="js/pdf.js"></script>
+<script src="js/import.js"></script>
 <script src="js/synchro.js"></script>
 <script src="js/pages/connexion.js"></script>
 <script src="js/demarrage.js"></script>
