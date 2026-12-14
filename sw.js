@@ -3,7 +3,7 @@
  * Les fichiers de l'appli sont gardés dans le téléphone (cache) et mis à jour en arrière-plan.
  * À chaque nouvelle version : augmenter le numéro ci-dessous (eva-v75 → eva-v76).
  */
-const C = 'eva-v75';
+const C = 'eva-v76';
 const FICHIERS = [
   './',
   'index.html',

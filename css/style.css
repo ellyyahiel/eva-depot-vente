@@ -1995,3 +1995,44 @@ label.rgr {
 .impf .small {
   margin: 2px 0;
 }
+
+/* ---------- Sélection : « Tout sélectionner » en haut de la barre, boutons en dessous (14 déc.) ---------- */
+#selbar .in {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.selcount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.selall {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+.selall .pickmark {
+  display: grid;
+  position: static;
+}
+.selall.on .pickmark {
+  background: var(--terra);
+  border-color: var(--terra);
+}
+.seltxt {
+  color: var(--ink);
+  white-space: nowrap;
+}
+#selbar .selbtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}

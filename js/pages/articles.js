@@ -101,7 +101,8 @@ function listeArticles(list, mode, showDep, group) {
   return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
 const barreSelection = () =>
-  `<div id="selsp" style="height:130px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div><b id="seln">0</b> <span id="sellbl">article sélectionné</span></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div></div>`;
+  `<div id="selsp" style="height:170px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div class="selcount"><button type="button" class="selall" id="selAll" aria-pressed="false"><span class="pickmark" aria-hidden="true">✓</span><span>Tout sélectionner</span></button><div class="seltxt"><b id="seln">0</b> <span id="sellbl">sélectionné</span></div></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div></div>`;
+
 function brancherArticles(r, open) {
   const box = r.querySelector('#pcs'),
     pq = r.querySelector('#pq');
@@ -135,11 +136,21 @@ function brancherArticles(r, open) {
     r.querySelector('#selsp').style.display = selection.on ? '' : 'none';
     r.querySelector('#seln').textContent = k;
     r.querySelector('#sellbl').textContent =
-      k > 1 ? 'articles sélectionnés' : 'article sélectionné';
+      k > 1 ? 'sélectionnés' : 'sélectionné';
     const g = r.querySelector('#selGo');
     g.disabled = !k;
     g.style.opacity = k ? '' : '.4';
+    const vis = visibles(),
+      tous = vis.length > 0 && vis.every(id => selection.ids.has(id));
+    const sa = r.querySelector('#selAll');
+    sa.classList.toggle('on', tous);
+    sa.setAttribute('aria-pressed', tous ? 'true' : 'false');
   };
+  /* les articles visibles (avec la recherche en cours) */
+  const visibles = () =>
+    [...box.querySelectorAll('[data-it]')]
+      .filter(b => b.style.display !== 'none')
+      .map(b => b.dataset.it);
   pq.oninput = apply;
   pq.onkeydown = e => {
     if (e.key === 'Enter') {
@@ -166,6 +177,13 @@ function brancherArticles(r, open) {
       }),
   );
   r.querySelector('#selGo').onclick = () => popupActions(picked());
+  /* « Tout » : coche tous les articles visibles, ou les décoche s'ils l'étaient déjà (14 déc.) */
+  r.querySelector('#selAll').onclick = () => {
+    const vis = visibles();
+    const tous = vis.length > 0 && vis.every(id => selection.ids.has(id));
+    vis.forEach(id => (tous ? selection.ids.delete(id) : selection.ids.add(id)));
+    upd();
+  };
   r.querySelector('#selNo').onclick = () => {
     selection.on = false;
     selection.ids.clear();
@@ -189,6 +207,7 @@ function popupActions(all) {
     <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
     <button class="row" data-a="reserve"><span class="grow"><b>Mettre dans la réserve chez Eva</b></span><span class="mute">›</span></button>
     <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
+    <button class="row" data-a="del"><span class="grow"><b style="color:var(--red)">Supprimer de l'appli</b><br><span class="small mute">Pour un article entré par erreur</span></span><span class="mute">›</span></button>
     <p style="text-align:center;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:14px"><button class="lnk" id="lab">Imprimer les étiquettes</button><button class="lnk" id="selXL">Créer un tableau Excel</button></p>
   </div>
   <div id="step"></div>`,
@@ -254,8 +273,20 @@ function popupActions(all) {
         step.querySelectorAll('[data-o]').forEach(
           b =>
             (b.onclick = () => {
-              l.forEach(i => (i.etat = b.dataset.o));
-              done(n + ' ' + pl(n, 'pièce retirée', 'pièces retirées') + ' de la vente');
+              const etat = b.dataset.o;
+              const msg = n + ' ' + pl(n, 'pièce retirée', 'pièces retirées') + ' de la vente';
+              /* on propose aussi de les supprimer (ex. articles entrés pour s'entraîner) — 14 déc. */
+              demanderSuppression(
+                pl(
+                  n,
+                  "Retiré de la vente. Voulez-vous aussi le supprimer de l'appli ?",
+                  "Retirés de la vente. Voulez-vous aussi les supprimer de l'appli ?",
+                ),
+                () => {
+                  l.forEach(i => (i.etat = etat));
+                  done(msg);
+                },
+              );
             }),
         );
       };
@@ -286,6 +317,23 @@ function popupActions(all) {
       <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${to === 'reserve' ? 'Mettre' : 'Remettre'} ${pl(todo.length, "l'autre", 'les ' + todo.length + ' autres')} ${deja}</button></div>`);
         step.querySelector('#ok').onclick = apply;
       };
+      /* supprimer pour de bon (après confirmation) */
+      const supprimer = () => {
+        const ids = new Set(l.map(i => i.id));
+        donnees.items = donnees.items.filter(i => !ids.has(i.id));
+      };
+      const demanderSuppression = (titre, sinon) => {
+        show(`<p style="font-weight:600;margin:0 0 6px">${titre}</p>
+      <p class="small mute" style="margin:0 0 14px">${codes(l)} · ${pl(n, 'il disparaîtra', 'ils disparaîtront')} de l'appli et des prochains Excel. On ne pourra pas revenir en arrière.</p>
+      <div class="big2"><button class="btn" id="keepIt">${sinon ? 'Non, ' + pl(n, 'le garder', 'les garder') : 'Non, annuler'}</button><button class="btn ghost" id="delIt" style="color:var(--red);border-color:var(--red)">Oui, ${pl(n, 'le supprimer', 'les supprimer')}</button></div>`);
+        step.querySelector('#keepIt').onclick = sinon || close;
+        step.querySelector('#delIt').onclick = () => {
+          supprimer();
+          done(n + ' ' + pl(n, 'article supprimé', 'articles supprimés'));
+        };
+      };
+      p.querySelector('[data-a=del]').onclick = () =>
+        demanderSuppression(pl(n, 'Supprimer cet article ?', 'Supprimer ces ' + n + ' articles ?'));
       p.querySelector('[data-a=reserve]').onclick = () => move('reserve');
       p.querySelector('[data-a=boutique]').onclick = () => move('boutique');
     },
