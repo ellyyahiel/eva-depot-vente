@@ -41,11 +41,12 @@ const texteCase = c => {
   return v === null ? '' : String(v).trim();
 };
 
-/* « ALEXANDRA A. 2026 (1).xlsx » → prénom Alexandra, nom A., année 2026 */
+/* « ALEXANDRA A. 2026 (1).xlsx » ou « ALEXANDRA A. 2026 - appli.xlsx » → prénom Alexandra, nom A., année 2026 */
 function lireNomFichier(nom) {
   let base = nom
     .replace(/\.xlsx?$/i, '')
     .replace(/\(\d+\)/g, '')
+    .replace(/\s*-\s*appli\b/i, '')
     .trim();
   const an = (base.match(/\b(20\d\d)\b/) || [])[1];
   base = base

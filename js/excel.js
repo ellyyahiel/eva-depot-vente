@@ -313,6 +313,8 @@ async function classeurCliente(snap, d) {
   calculerFormules(wb);
   return wb.xlsx.writeBuffer();
 }
+/* « CAROLINE SPORTES 2026 - appli.xlsx » : « - appli » montre que le fichier vient de l'appli,
+   pour ne jamais le confondre avec (ni écraser) les Excel d'Eva du même nom (19 déc.) */
 function nomFichierDeposante(d, y) {
   return (
     (d.prenom + ' ' + (d.nom || ''))
@@ -321,7 +323,7 @@ function nomFichierDeposante(d, y) {
       .replace(/[\\/:*?"<>|]/g, '') +
     ' ' +
     y +
-    '.xlsx'
+    ' - appli.xlsx'
   );
 }
 async function classeurDeposante(snap, d) {
