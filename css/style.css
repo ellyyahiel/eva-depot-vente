@@ -2146,22 +2146,30 @@ label.rgr {
   cursor: pointer;
 }
 
-/* relecture : la description s'ouvre en grande case (maquette C, 20 déc.) */
-.vds input[data-f="lib"] {
-  text-overflow: ellipsis;
-  cursor: pointer;
+/* relecture : la case de la description grandit avec le texte (maquette A, 20 déc.) */
+.line.vr {
+  align-items: start;
 }
-.bigdesc {
+.vr .vph,
+.vr input[data-f="prix"],
+.vr input[data-f="vente"] {
+  margin-top: 21px;
+}
+.vr textarea[data-f="lib"] {
   display: block;
   width: 100%;
-  min-height: 150px;
-  margin-top: 4px;
-  padding: 14px 16px;
-  border: 1.5px solid #d1ccc7;
-  border-radius: 14px;
+  min-height: 38px;
+  padding: 7px 10px;
   font: inherit;
-  font-size: 19px;
+  font-size: 16px;
   line-height: 1.4;
   color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
   resize: none;
+  overflow: hidden;
+}
+.vr textarea[data-f="lib"]::placeholder {
+  color: #a99b91;
 }
