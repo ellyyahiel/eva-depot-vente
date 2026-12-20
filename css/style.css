@@ -2036,3 +2036,112 @@ label.rgr {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
+
+/* ---------- Cases à cocher carrées partout (20 déc.) : carré gris clair ; cochée = contour terracotta + petit V ---------- */
+.pickmark {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1.5px solid #d1ccc7;
+  background: #fff;
+  color: transparent;
+  font-size: 0.8rem;
+}
+.selmode .picked .pickmark,
+.selall.on .pickmark {
+  background: #fff;
+  border-color: var(--terra);
+  color: var(--terra);
+}
+
+/* ---------- Corbeille (20 déc.) ---------- */
+.ctop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 6px;
+}
+.crow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.crow {
+  text-align: left !important;
+}
+.crow .grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.crow .grow b {
+  font-weight: 600;
+}
+.crow .pickmark {
+  position: static;
+  flex: none;
+}
+.cthumb {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+.crow .cback {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.selmode .crow .cback {
+  display: none;
+}
+.selmode .crow.picked {
+  background: var(--dueBg);
+}
+.cvider {
+  margin-top: 24px;
+  text-align: left !important;
+}
+.btn.ghost.cred,
+.lnk.delDep {
+  color: var(--red);
+  border-color: var(--red);
+}
+.btn.ghost.cred {
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+.lnk.delDep {
+  font-weight: 600;
+}
+.cvide {
+  margin-top: 20px;
+}
+#cGo:disabled {
+  opacity: 0.45;
+}
+
+/* message bref avec « Annuler » (quelques secondes) */
+.toastx {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+}
+.toastx .tundo {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  min-height: 44px;
+  color: var(--saf);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

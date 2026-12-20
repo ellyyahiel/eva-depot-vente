@@ -73,6 +73,9 @@ new MutationObserver(() => {
     donnees.settings.v = 4;
     enregistrerDonnees();
   }
+  /* Corbeille (20 déc.) : la liste existe toujours ; ce qui y est depuis plus de 30 jours s'efface */
+  donnees.corbeille = donnees.corbeille || [];
+  if (nettoyerCorbeille()) enregistrerDonnees();
   /* l'appli s'affiche tout de suite ; ensuite la base partagée :
      si l'appareil n'est pas encore connecté, on montre l'écran de connexion */
   afficher();

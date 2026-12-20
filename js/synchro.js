@@ -19,7 +19,7 @@ const SUPABASE_CLE = 'sb_publishable_hz5IvS_QeU6Fm7oD2ya2FA_5XV-60pM';
 const CLE_SYNCHRO = 'eva-synchro';
 
 /* les listes partagées (chaque élément a un « id ») */
-const LISTES_PARTAGEES = ['deps', 'items', 'achats', 'paiements'];
+const LISTES_PARTAGEES = ['deps', 'items', 'achats', 'paiements', 'corbeille'];
 /* réglages propres à chaque appareil, jamais partagés */
 const REGLAGES_DE_L_APPAREIL = ['fs', 'artMonth', 'v', 'sort'];
 
@@ -202,6 +202,7 @@ async function synchroniser() {
         items: [],
         achats: [],
         paiements: [],
+        corbeille: [],
         settings: st,
         hide: donnees.hide,
         lastSave: donnees.lastSave,

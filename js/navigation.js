@@ -230,6 +230,8 @@ function afficher() {
   app.innerHTML =
     vue.page === 'email'
       ? pageEmail()
+      : vue.page === 'corbeille'
+        ? pageCorbeille()
       : vue.page === 'copies'
         ? pageCopies()
         : vue.page === 'copie'

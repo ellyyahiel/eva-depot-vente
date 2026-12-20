@@ -77,9 +77,14 @@ function popupModifierDeposante(d) {
   <label for="e_l">Langue des e-mails</label><select id="e_l"><option value="fr">Français</option><option value="en">English</option><option value="he">עברית</option></select>
   <label for="e_p">Part reversée (%)</label><input id="e_p" type="number" value="${d.pct}">
   <p class="small mute">Le code ${echapperHtml(d.code)} ne change pas : il est déjà sur les étiquettes.</p>
-  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">Enregistrer</button></div>`,
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">Enregistrer</button></div>
+  <p style="text-align:center;margin:18px 0 4px"><button class="lnk delDep" id="delDep">Supprimer ${echapperHtml(d.prenom)}</button></p>`,
     (p, close) => {
       p.querySelector('#e_l').value = d.langue;
+      p.querySelector('#delDep').onclick = () => {
+        close();
+        popupSupprimerDeposante(d);
+      };
       p.querySelector('#ok').onclick = () => {
         for (const k of ['prenom', 'nom', 'pays', 'tel', 'email'])
           d[k] = p.querySelector('#e_' + k).value.trim();

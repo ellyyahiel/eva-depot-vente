@@ -310,7 +310,8 @@ branchements.add = r => {
     if (L.some(l => l.prix == null || !l.lib.trim()))
       return messageBref('Il manque une description ou un prix');
     const codes = L.map((l, k) => d.code + (etatAjout.first + k));
-    const clash = codes.filter(c => donnees.items.some(i => i.code === c));
+    const reserves = new Set(codesEnCorbeille());
+    const clash = codes.filter(c => donnees.items.some(i => i.code === c) || reserves.has(c));
     if (clash.length)
       return messageBref('Code déjà utilisé : ' + clash[0] + '. Changez les codes.');
     L.forEach((l, k) =>

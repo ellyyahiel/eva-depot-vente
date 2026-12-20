@@ -106,8 +106,10 @@ const montantAffiche = v =>
   donnees.hide ? '<span class="hidden-num">•••• ₪</span>' : formatShekels(v);
 function prochainNumero(code) {
   let mx = 0;
-  for (const i of donnees.items) {
-    const m = i.code.match(/^(\d*[A-Z]+?)(\d+)$/);
+  /* les codes des articles en corbeille restent réservés (20 déc.) */
+  const codes = donnees.items.map(i => i.code).concat(codesEnCorbeille());
+  for (const c of codes) {
+    const m = c.match(/^(\d*[A-Z]+?)(\d+)$/);
     if (m && m[1] === code) mx = Math.max(mx, +m[2]);
   }
   return mx + 1;
@@ -119,7 +121,7 @@ function proposerCode(prenom, nom) {
     N = normaliser(nom)
       .replace(/[^a-z]/g, '')
       .toUpperCase();
-  const taken = new Set(donnees.deps.map(d => d.code));
+  const taken = new Set(donnees.deps.map(d => d.code).concat(codesDeposantesEnCorbeille()));
   let c = P.slice(0, 3);
   if (c.length < 3) c = (P + N).slice(0, 3);
   if (taken.has(c) && N) c = P.slice(0, 3) + N[0];

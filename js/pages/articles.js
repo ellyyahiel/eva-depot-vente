@@ -286,6 +286,7 @@ function popupActions(all) {
                   l.forEach(i => (i.etat = etat));
                   done(msg);
                 },
+                etat,
               );
             }),
         );
@@ -317,19 +318,27 @@ function popupActions(all) {
       <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${to === 'reserve' ? 'Mettre' : 'Remettre'} ${pl(todo.length, "l'autre", 'les ' + todo.length + ' autres')} ${deja}</button></div>`);
         step.querySelector('#ok').onclick = apply;
       };
-      /* supprimer pour de bon (après confirmation) */
-      const supprimer = () => {
-        const ids = new Set(l.map(i => i.id));
-        donnees.items = donnees.items.filter(i => !ids.has(i.id));
-      };
-      const demanderSuppression = (titre, sinon) => {
+      /* supprimer = mettre dans la corbeille pendant 30 jours (20 déc.) */
+      const demanderSuppression = (titre, sinon, etatAvant) => {
         show(`<p style="font-weight:600;margin:0 0 6px">${titre}</p>
-      <p class="small mute" style="margin:0 0 14px">${codes(l)} · ${pl(n, 'il disparaîtra', 'ils disparaîtront')} de l'appli et des prochains Excel. On ne pourra pas revenir en arrière.</p>
+      <p class="small mute" style="margin:0 0 14px">${codes(l)} · ${pl(n, 'Cet article ira', 'Ces articles iront')} dans la corbeille pendant 30 jours.</p>
       <div class="big2"><button class="btn" id="keepIt">${sinon ? 'Non, ' + pl(n, 'le garder', 'les garder') : 'Non, annuler'}</button><button class="btn ghost" id="delIt" style="color:var(--red);border-color:var(--red)">Oui, ${pl(n, 'le supprimer', 'les supprimer')}</button></div>`);
         step.querySelector('#keepIt').onclick = sinon || close;
         step.querySelector('#delIt').onclick = () => {
-          supprimer();
-          done(n + ' ' + pl(n, 'article supprimé', 'articles supprimés'));
+          if (etatAvant) l.forEach(i => (i.etat = etatAvant)); /* retirées puis supprimées */
+          const entrees = corbeilleArticles(l);
+          enregistrerDonnees();
+          selection = { on: false, ids: new Set(), q: '' };
+          close();
+          afficher();
+          messageAvecAnnuler(
+            n + ' ' + pl(n, 'article mis', 'articles mis') + ' dans la corbeille',
+            () => {
+              entrees.forEach(remettreEntree);
+              enregistrerDonnees();
+              afficher();
+            },
+          );
         };
       };
       p.querySelector('[data-a=del]').onclick = () =>

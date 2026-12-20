@@ -27,5 +27,7 @@ const ICONES = {
   compte:
     '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
   sortie: '<svg class="i" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 9l3 3-3 3"/></svg>',
+  corbeille:
+    '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.2c0-.66.54-1.2 1.2-1.2h2.6c.66 0 1.2.54 1.2 1.2V7M6.2 7l.85 11.6c.06.8.73 1.4 1.53 1.4h6.84c.8 0 1.47-.6 1.53-1.4L17.8 7M10 11v5.5M14 11v5.5"/></svg>',
   chr: '<svg class="i chr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
 };

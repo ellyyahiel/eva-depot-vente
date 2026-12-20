@@ -128,6 +128,7 @@ function donneesExemple() {
     items,
     achats: [],
     paiements: [],
+    corbeille: [],
     settings: { fs: 16, pct: 50, sign: 'Eva', v: 4 },
     hide: false,
     lastSave: null,
