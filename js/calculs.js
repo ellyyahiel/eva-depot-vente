@@ -95,12 +95,11 @@ const resteDuMoisPrecedents = id => {
 const resteDu = id => Math.max(0, totalParts(id) - totalAchats(id) - totalPaye(id));
 const NOMS_ETATS = {
   boutique: 'En boutique',
-  reserve: 'En réserve',
   rendu: 'Rendue',
   retire: 'Plus à vendre',
 };
 const etatArticle = i => (i.vendu ? 'vendu' : i.etat || 'boutique');
-const estEnStock = i => !i.vendu && (!i.etat || i.etat === 'boutique' || i.etat === 'reserve');
+const estEnStock = i => !i.vendu && (!i.etat || i.etat === 'boutique');
 const prixVente = i => i.vente ?? i.prix;
 const montantAffiche = v =>
   donnees.hide ? '<span class="hidden-num">•••• ₪</span>' : formatShekels(v);

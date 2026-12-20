@@ -79,6 +79,13 @@ new MutationObserver(() => {
     donnees.settings.v = 4;
     enregistrerDonnees();
   }
+  /* plus de réserve (20 déc.) : les articles « en réserve » reviennent simplement en boutique */
+  if (donnees.items.some(i => i.etat === 'reserve')) {
+    donnees.items.forEach(i => {
+      if (i.etat === 'reserve') i.etat = null;
+    });
+    enregistrerDonnees();
+  }
   /* Corbeille (20 déc.) : la liste existe toujours ; ce qui y est depuis plus de 30 jours s'efface */
   donnees.corbeille = donnees.corbeille || [];
   if (nettoyerCorbeille()) enregistrerDonnees();

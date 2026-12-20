@@ -61,7 +61,6 @@ const outilsArticles = () =>
 /* liste des articles : code à la ligne, sans prénom ; avec « Tout », rangée par groupes (En boutique, …, Vendus) avec un tampon sur les vendus (maquette C, 13 déc.) */
 const GROUPES = [
   ['boutique', 'En boutique'],
-  ['reserve', 'En réserve'],
   ['rendu', 'Rendus à la déposante'],
   ['retire', 'Plus à vendre'],
   ['vendu', 'Vendus'],
@@ -205,7 +204,6 @@ function popupActions(all) {
   <div id="acts">
     <button class="row" data-a="sold"><span class="grow"><b>${pl(n, 'Vendue', 'Vendues')} au prix affiché</b><br><span class="small mute">${formatShekels(l.reduce((s, i) => s + prixVente(i), 0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
     <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
-    <button class="row" data-a="reserve"><span class="grow"><b>Mettre dans la réserve chez Eva</b></span><span class="mute">›</span></button>
     <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
     <button class="row" data-a="del"><span class="grow"><b style="color:var(--red)">Supprimer de l'appli</b><br><span class="small mute">Pour un article entré par erreur</span></span><span class="mute">›</span></button>
     <p style="text-align:center;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:14px"><button class="lnk" id="lab">Imprimer les étiquettes</button><button class="lnk" id="selXL">Créer un tableau Excel</button></p>
@@ -292,17 +290,16 @@ function popupActions(all) {
         );
       };
       const move = to => {
-        const deja = to === 'reserve' ? 'en réserve' : 'en boutique';
+        const deja = 'en boutique';
         const already = l.filter(i => etatArticle(i) === to),
           todo = l.filter(i => etatArticle(i) !== to);
         const msg = k =>
           k +
           ' ' +
-          (to === 'reserve'
-            ? pl(k, 'pièce mise', 'pièces mises') + ' en réserve'
-            : pl(k, 'pièce remise', 'pièces remises') + ' en boutique');
+          pl(k, 'pièce remise', 'pièces remises') +
+          ' en boutique';
         const apply = () => {
-          todo.forEach(i => (i.etat = to === 'boutique' ? null : to));
+          todo.forEach(i => (i.etat = null));
           done(msg(todo.length));
         };
         if (!already.length) return apply();
@@ -315,7 +312,7 @@ function popupActions(all) {
         }
         show(`<p><b>${already.length} ${pl(already.length, 'pièce était', 'pièces étaient')} déjà ${deja}</b> : ${codes(already)}.</p>
       <p>${pl(todo.length, "L'autre pièce", 'Les ' + todo.length + ' autres')} : ${codes(todo)}.</p>
-      <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${to === 'reserve' ? 'Mettre' : 'Remettre'} ${pl(todo.length, "l'autre", 'les ' + todo.length + ' autres')} ${deja}</button></div>`);
+      <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">Remettre ${pl(todo.length, "l'autre", 'les ' + todo.length + ' autres')} ${deja}</button></div>`);
         step.querySelector('#ok').onclick = apply;
       };
       /* supprimer = mettre dans la corbeille pendant 30 jours (20 déc.) */
@@ -343,7 +340,6 @@ function popupActions(all) {
       };
       p.querySelector('[data-a=del]').onclick = () =>
         demanderSuppression(pl(n, 'Supprimer cet article ?', 'Supprimer ces ' + n + ' articles ?'));
-      p.querySelector('[data-a=reserve]').onclick = () => move('reserve');
       p.querySelector('[data-a=boutique]').onclick = () => move('boutique');
     },
   );
@@ -351,7 +347,6 @@ function popupActions(all) {
 const FILTRES_ETAT = [
   ['all', 'Tout', ''],
   ['boutique', 'En boutique', 'en boutique'],
-  ['reserve', 'En réserve', 'en réserve'],
   ['sold', 'Vendu', 'vendus'],
   ['out', 'Retiré', 'retirés'],
 ];
@@ -612,7 +607,6 @@ function blocVentes() {
 }
 const ETATS_FILTRE = [
   ['boutique', 'En boutique'],
-  ['reserve', 'En réserve'],
   ['sold', 'Vendu'],
   ['out', 'Retiré'],
 ];
