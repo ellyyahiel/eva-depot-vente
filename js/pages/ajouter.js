@@ -33,7 +33,7 @@ function pageAjouter() {
   <div id="ll">${L.map(
     (l, k) => `<div class="line vr" data-k="${k}">
     <div class="vph"><label class="thumb" style="${l.photo ? `background-image:url('${l.photo}')` : ''}" aria-label="Photo">${l.photo ? '' : ICONES.cam}<input type="file" accept="image/*" hidden data-f="photo"></label><button class="vdel" data-del aria-label="Supprimer cette ligne">${ICONES.x}</button></div>
-    <div class="vds"><span class="code">${echapperHtml(d.code)}${first + k}</span><input data-f="lib" value="${echapperHtml(l.lib)}" placeholder="Décrire…" aria-label="Description"></div>
+    <div class="vds"><span class="code">${echapperHtml(d.code)}${first + k}</span><input data-f="lib" value="${echapperHtml(l.lib)}" placeholder="Décrire…" aria-label="Description" readonly></div>
     <input data-f="prix" type="number" inputmode="numeric" value="${l.prix ?? ''}" placeholder="–" aria-label="Prix estimé" class="${l.prix == null && (l.lib || l.photo) ? 'miss' : ''}">
     <input data-f="vente" type="number" inputmode="numeric" value="${l.vente ?? ''}" placeholder="${l.prix ?? '–'}" aria-label="Prix de vente">
   </div>`,
@@ -245,11 +245,36 @@ branchements.add = r => {
   if (etatAjout.step !== 'review') return;
   r.querySelectorAll('.line').forEach(row => {
     const l = etatAjout.lines[+row.dataset.k];
-    row.querySelector('[data-f=lib]').oninput = e => (l.lib = e.target.value);
-    /* les virgules et « euh » de la dictée disparaissent quand on quitte la case (14 déc.) */
-    row.querySelector('[data-f=lib]').onblur = e => {
-      const v = nettoyerDictee(e.target.value);
-      if (v !== e.target.value) e.target.value = l.lib = v;
+    /* toucher la description ouvre une grande case avec tout le texte (maquette C, 20 déc.) ;
+       « OK » ou toucher à côté : le texte est gardé */
+    const lib = row.querySelector('[data-f=lib]');
+    lib.onclick = () => {
+      lib.blur();
+      const code = row.querySelector('.code').textContent;
+      ouvrirPopup(
+        `<h2>${echapperHtml(code)} · Décrire le vêtement</h2>
+        <textarea class="bigdesc" placeholder="Décrire…" aria-label="Description">${echapperHtml(l.lib)}</textarea>
+        <div class="btnrow" style="margin-top:16px"><button class="btn" id="okd">OK</button></div>`,
+        (p, close) => {
+          const ta = p.querySelector('textarea');
+          const garder = () => {
+            /* les virgules et « euh » de la dictée disparaissent (14 déc.) */
+            l.lib = nettoyerDictee(ta.value);
+            lib.value = l.lib;
+          };
+          ta.oninput = () => {
+            l.lib = ta.value;
+            lib.value = ta.value;
+          };
+          ta.onblur = garder;
+          p.querySelector('#okd').onclick = () => {
+            garder();
+            close();
+          };
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+        },
+      );
     };
     row.querySelector('[data-f=vente]').oninput = e => {
       l.vente = e.target.value === '' ? null : +e.target.value;

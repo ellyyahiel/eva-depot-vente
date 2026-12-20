@@ -2145,3 +2145,23 @@ label.rgr {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* relecture : la description s'ouvre en grande case (maquette C, 20 déc.) */
+.vds input[data-f="lib"] {
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.bigdesc {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1.5px solid #d1ccc7;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--ink);
+  resize: none;
+}
