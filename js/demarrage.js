@@ -6,7 +6,13 @@
 /* Boutons toujours présents à l'écran (onglets, retour, menu) et listes déroulantes */
 document
   .querySelectorAll('nav.tabs button')
-  .forEach(b => (b.onclick = () => allerA({ tab: b.dataset.tab })));
+  .forEach(
+    b =>
+      (b.onclick = () => {
+        if (b.dataset.tab === vue.tab && !vue.fiche && !vue.page) return;
+        quitterValise(() => allerA({ tab: b.dataset.tab }));
+      }),
+  );
 $('#backBtn').onclick = () => {
   if (vue.tab === 'add' && !vue.fiche && etatAjout.step !== 'start') {
     const back = () => {
@@ -24,7 +30,7 @@ $('#backBtn').onclick = () => {
   if (historique.length) return allerA(historique.pop(), true);
   if (vue.fiche) allerA({ tab: vue.tab }, true);
 };
-$('#menuBtn').onclick = popupReglages;
+$('#menuBtn').onclick = () => quitterValise(popupReglages);
 new MutationObserver(() => {
   dessinerToutesListes();
   /* tant qu'une pop-up est ouverte, la page derrière ne bouge plus (14 déc.) */

@@ -171,15 +171,15 @@ function dessinerFichePdf(doc, snap, d) {
   });
 }
 
-async function partagerPdfDeposante(d) {
+async function partagerPdfDeposante(d, o) {
   try {
     await preparerPdf();
   } catch (e) {
     messageBref("Le PDF n'a pas pu se préparer. Vérifiez internet et réessayez.");
     return;
   }
-  const snap = photographierDonnees(),
-    nom = nomFichierDeposante(d, new Date().getFullYear()).replace(/\.xlsx$/, '.pdf');
+  const snap = photoFiche(d, o),
+    nom = nomFiche(d, o, 'pdf');
   await partagerFichier(pdfCliente(snap, d), nom);
 }
 

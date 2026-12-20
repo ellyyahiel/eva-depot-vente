@@ -25,7 +25,7 @@ function messageBref(t) {
   document.body.appendChild(e);
   setTimeout(() => e.remove(), 2600);
 }
-function ouvrirPopup(html, mount, top) {
+function ouvrirPopup(html, mount, top, bloquee) {
   if (top) {
     const old = document.querySelector('.ov.topsheet');
     if (old) {
@@ -42,10 +42,14 @@ function ouvrirPopup(html, mount, top) {
     html +
     '</div>';
   const close = () => ov.remove();
-  ov.addEventListener('click', e => {
-    if (e.target === ov) close();
-  });
-  ov.querySelector('.x').onclick = close;
+  /* pop-up « bloquée » : sans croix, toucher à côté ne la ferme pas ; il faut choisir (20 déc.) */
+  if (bloquee) ov.querySelector('.x').remove();
+  else {
+    ov.addEventListener('click', e => {
+      if (e.target === ov) close();
+    });
+    ov.querySelector('.x').onclick = close;
+  }
   /* sur iPhone : glisser sur le fond grisé ne fait pas défiler la page derrière */
   ov.addEventListener(
     'touchmove',

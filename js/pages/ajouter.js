@@ -75,6 +75,24 @@ function confirmerPerte(fn, titre, texte) {
     },
   );
 }
+/* quitter une valise pas encore enregistrée (onglets, Réglages) : on prévient d'abord (20 déc.) */
+function quitterValise(partir) {
+  if (vue.tab !== 'add' || vue.fiche || vue.page || etatAjout.step === 'start' || !valiseRemplie())
+    return partir();
+  ouvrirPopup(
+    `<h2>Valise non enregistrée</h2>
+  <p>Si vous quittez cette page, tout ce que vous avez écrit pour cette valise (descriptions, prix, photos) sera perdu.</p>
+  <div class="big2"><button class="btn" id="stay">Rester sur la valise</button><button class="btn ghost" id="go">Partir sans enregistrer</button></div>`,
+    (p, close) => {
+      p.querySelector('#stay').onclick = close;
+      p.querySelector('#go').onclick = () => {
+        close();
+        etatAjout = { depId: etatAjout.depId, step: 'start' };
+        partir();
+      };
+    },
+  );
+}
 /* menu Photos : prendre, importer des photos, importer un dossier (13 déc.) */
 function menuPhotos(onFiles) {
   const b = 'class="btn" style="margin:0;cursor:pointer;width:100%;max-width:320px"',

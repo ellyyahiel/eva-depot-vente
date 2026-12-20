@@ -2173,3 +2173,12 @@ label.rgr {
 .vr textarea[data-f="lib"]::placeholder {
   color: #a99b91;
 }
+
+/* « Télécharger la fiche » : la case « Avec les codes » (20 déc.) */
+.ficheCodes {
+  margin-top: 14px;
+  font-weight: 400;
+}
+.ficheCodes[hidden] {
+  display: none;
+}

@@ -121,6 +121,8 @@ function popupRecap(list, d, modifier) {
           modifier();
         };
     },
+    false,
+    true /* sans croix : on choisit OK ou « Modifier la valise » (20 déc.) */,
   );
 }
 function popupEtiquettes(list) {
@@ -144,25 +146,74 @@ function popupEtiquettes(list) {
   );
 }
 
-/* bouton « télécharger » de la fiche : choisir Excel ou PDF (14 déc.) */
+/* bouton « télécharger » de la fiche : quels vêtements + format, deux menus (maquette 3, 20 déc.) */
 function popupEnvoyerFiche(d) {
   preparerPdf().catch(
     () => {},
   ); /* on prépare le PDF tout de suite, pour qu'il parte sans attendre */
-  const b = 'class="btn" style="margin:0;width:100%;max-width:320px"',
-    g = 'class="btn ghost" style="margin:0;width:100%;max-width:320px"';
+  const tous = articlesDe(d.id),
+    vendus = tous.filter(i => i.vendu);
+  const derniere = tous.reduce((m, i) => (i.ajoute && i.ajoute > m ? i.ajoute : m), '');
+  const valise = derniere ? tous.filter(i => i.ajoute === derniere) : [];
+  const nb = n => n + ' article' + (n > 1 ? 's' : '');
+  const choix = [['tout', 'Toute la fiche · ' + nb(tous.length), tous]];
+  if (valise.length && valise.length < tous.length)
+    choix.push(['valise', 'Dernière valise · ' + dateCourte(derniere) + ' · ' + nb(valise.length), valise]);
+  choix.push(['vendus', 'Vendus · ' + nb(vendus.length), vendus]);
   ouvrirPopup(
-    `<h2>Envoyer la fiche de ${echapperHtml(d.prenom)}</h2>
-  <div class="big2"><button ${b} id="envXl">Excel</button><button ${g} id="envPdf">PDF (non modifiable)</button></div>`,
+    `<h2>Télécharger la fiche de ${echapperHtml(d.prenom)}</h2>
+  <label for="ficheQuoi">Quels vêtements ?</label>
+  <select id="ficheQuoi">${choix.map(([k, l]) => `<option value="${k}">${echapperHtml(l)}</option>`).join('')}</select>
+  <label for="ficheFormat">Format</label>
+  <select id="ficheFormat"><option value="xl">Excel (modifiable)</option><option value="pdf">PDF (non modifiable)</option></select>
+  <button type="button" class="selall ficheCodes" id="ficheCodes" aria-pressed="false"><span class="pickmark" aria-hidden="true">✓</span><span>Avec les codes, pour mes Excel</span></button>
+  <div class="btnrow" style="margin-top:18px"><button class="btn" id="ficheGo">Télécharger</button></div>`,
     (p, close) => {
-      p.querySelector('#envXl').onclick = () => {
-        close();
-        partagerExcelDeposante(d);
+      const fmt = p.querySelector('#ficheFormat'),
+        quoi = p.querySelector('#ficheQuoi'),
+        codes = p.querySelector('#ficheCodes');
+      const maj = () => (codes.hidden = fmt.value !== 'xl');
+      fmt.addEventListener('change', maj);
+      codes.onclick = () => {
+        const on = !codes.classList.contains('on');
+        codes.classList.toggle('on', on);
+        codes.setAttribute('aria-pressed', on ? 'true' : 'false');
       };
-      p.querySelector('#envPdf').onclick = () => {
+      p.querySelector('#ficheGo').onclick = () => {
+        const c = choix.find(x => x[0] === quoi.value) || choix[0];
+        if (!c[2].length) return messageBref('Aucun article à mettre dans la fiche');
+        const o = {
+          items: c[0] === 'tout' ? null : c[2],
+          suffixe: { valise: 'derniere valise', vendus: 'vendus' }[c[0]] || '',
+          codes: fmt.value === 'xl' && codes.classList.contains('on'),
+        };
         close();
-        partagerPdfDeposante(d);
+        if (fmt.value === 'xl') partagerExcelDeposante(d, o);
+        else partagerPdfDeposante(d, o);
       };
+      maj();
     },
   );
+}
+/* une partie seulement de la fiche (dernière valise, vendus) : seulement ces vêtements,
+   sans les paiements, achats et solde (qui concernent toute la fiche) */
+function photoFiche(d, o) {
+  const snap = photographierDonnees();
+  if (!o || !o.items) return snap;
+  const ids = new Set(o.items.map(i => i.id)),
+    codes = new Set(o.items.map(i => i.code));
+  return {
+    ...snap,
+    items: snap.items.filter(i => i.depId !== d.id || codes.has(i.code)),
+    paiements: [],
+    achats: [],
+    deps: snap.deps.map(x => (x.id === d.id ? { ...x, solde: null } : x)),
+    _ids: ids,
+  };
+}
+function nomFiche(d, o, ext) {
+  let n = nomFichierDeposante(d, new Date().getFullYear());
+  if (o && o.suffixe) n = n.replace(' - appli.xlsx', ' - ' + o.suffixe + ' - appli.xlsx');
+  if (o && o.codes) n = n.replace(' - appli.xlsx', ' - avec codes - appli.xlsx');
+  return ext === 'pdf' ? n.replace(/\.xlsx$/, '.pdf') : n;
 }

@@ -466,15 +466,16 @@ async function excelSelection(list) {
       'Tableau Excel de ' + list.length + ' article' + (list.length > 1 ? 's' : '') + ' prêt',
     );
 }
-async function partagerExcelDeposante(d) {
+async function partagerExcelDeposante(d, o) {
   if (!window.ExcelJS) {
     messageBref('Excel pas encore prêt, réessayez dans un instant');
     return;
   }
-  const snap = photographierDonnees(),
-    y = new Date().getFullYear(),
-    name = nomFichierDeposante(d, y);
-  const blob = new Blob([await classeurCliente(snap, d)], {
+  /* o (20 déc.) : quels vêtements, et « avec les codes » = même présentation que les Excel d'Eva */
+  const snap = photoFiche(d, o),
+    name = nomFiche(d, o, 'xlsx');
+  const fichier = o && o.codes ? await classeurDeposante(snap, d) : await classeurCliente(snap, d);
+  const blob = new Blob([fichier], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
   await partagerFichier(blob, name);
