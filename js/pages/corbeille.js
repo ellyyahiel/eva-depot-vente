@@ -91,7 +91,7 @@ function messageAvecAnnuler(texte, annuler) {
   e.className = 'toast toastx';
   e.innerHTML = `<span>${echapperHtml(texte)}</span><button type="button" class="tundo">Annuler</button>`;
   document.body.appendChild(e);
-  const t = setTimeout(() => e.remove(), 6000);
+  const t = setTimeout(() => e.remove(), 4000);
   e.querySelector('.tundo').onclick = () => {
     clearTimeout(t);
     e.remove();
