@@ -326,11 +326,11 @@ function nomFichierDeposante(d, y) {
     ' - appli.xlsx'
   );
 }
-async function classeurDeposante(snap, d) {
+/* ajoute dans le classeur wb la feuille d'une déposante, construite comme ses Excel :
+   articles (code, libellé, prix estimé, part, mois de la vente, jaune = vendu), solde, TOTAL, paiements, achats, reste dû */
+function feuilleDeposante(wb, snap, d, nomFeuille) {
   const y = new Date(snap.date).getFullYear(),
     yy = String(y - 1).slice(2);
-  const wb = new ExcelJS.Workbook();
-  wb.creator = 'Eva';
   const rows = snap.items
     .filter(x => x.depId === d.id)
     .map(i => {
@@ -354,7 +354,7 @@ async function classeurDeposante(snap, d) {
     return a;
   };
   const dep = (snap.deps || []).find(x => x.id === d.id) || d;
-  feuilleExcel(wb, 'stock au 31.12.' + yy, rows, {
+  feuilleExcel(wb, nomFeuille || 'stock au 31.12.' + yy, rows, {
     solde: 'Solde 31.12.' + yy,
     soldeVal:
       dep.solde && +String(dep.solde.date || '').slice(0, 4) === y
@@ -363,6 +363,12 @@ async function classeurDeposante(snap, d) {
     pay: byMonth(snap.paiements),
     ach: byMonth(snap.achats),
   });
+}
+/* fichier d'une seule déposante, avec codes (comme ses Excel, + onglets modèles) */
+async function classeurDeposante(snap, d) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Eva';
+  feuilleDeposante(wb, snap, d);
   for (const n of ['onglet 2 ', 'onglet 3', 'onglet 4'])
     feuilleExcel(
       wb,
@@ -370,6 +376,39 @@ async function classeurDeposante(snap, d) {
       Array.from({ length: 50 }, (_, k) => ({ code: 'VAL' + (k + 1), lib: null, prix: null })),
       {},
     );
+  calculerFormules(wb);
+  return wb.xlsx.writeBuffer();
+}
+/* nom d'onglet Excel : 31 caractères au plus, sans : \ / ? * [ ], jamais deux fois le même */
+function nomOnglet(d, dejaPris) {
+  let base =
+    ((d.prenom || '') + ' ' + (d.nom || ''))
+      .trim()
+      .toUpperCase()
+      .replace(/[:\\/?*\[\]]/g, '')
+      .replace(/^'+|'+$/g, '')
+      .slice(0, 31)
+      .trim() || 'DEPOSANTE';
+  let nom = base,
+    k = 2;
+  while (dejaPris.has(nom.toLowerCase())) {
+    const suffixe = ' (' + k++ + ')';
+    nom = base.slice(0, 31 - suffixe.length).trim() + suffixe;
+  }
+  dejaPris.add(nom.toLowerCase());
+  return nom;
+}
+/* sauvegarde complète (24 déc.) : UN seul fichier, un onglet par déposante (A → Z),
+   chaque onglet construit comme ses Excel ; plus de zip, plus d'onglets VAL vides */
+async function classeurToutesClientes(snap) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Eva';
+  const pris = new Set();
+  const deps = [...snap.deps].sort((a, b) =>
+    ((a.prenom || '') + ' ' + (a.nom || '')).localeCompare((b.prenom || '') + ' ' + (b.nom || ''), 'fr'),
+  );
+  for (const d of deps) feuilleDeposante(wb, snap, d, nomOnglet(d, pris));
+  if (!deps.length) feuilleExcel(wb, 'Aucune déposante', [], {});
   calculerFormules(wb);
   return wb.xlsx.writeBuffer();
 }
@@ -481,17 +520,14 @@ async function partagerExcelDeposante(d, o) {
   await partagerFichier(blob, name);
 }
 async function telechargerExcel(snap) {
-  if (!window.ExcelJS || !window.JSZip) {
+  if (!window.ExcelJS) {
     messageBref('Excel pas encore prêt, réessayez dans un instant');
     return false;
   }
-  const y = new Date(snap.date).getFullYear(),
-    zip = new JSZip(),
-    dir = zip.folder('EVA SAUVEGARDE ' + snap.date.slice(0, 10));
-  for (const d of [...snap.deps].sort((a, b) => a.prenom.localeCompare(b.prenom, 'fr')))
-    dir.file(nomFichierDeposante(d, y), await classeurDeposante(snap, d));
-  const blob = await zip.generateAsync({ type: 'blob' }),
-    name = 'EVA SAUVEGARDE ' + snap.date.slice(0, 10) + '.zip';
+  const blob = new Blob([await classeurToutesClientes(snap)], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
+    name = 'EVA TOUTES LES CLIENTES ' + snap.date.slice(0, 10) + ' - appli.xlsx';
   let dl = null;
   try {
     dl =
