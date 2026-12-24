@@ -527,7 +527,7 @@ async function telechargerExcel(snap) {
   const blob = new Blob([await classeurToutesClientes(snap)], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     }),
-    name = 'EVA TOUTES LES CLIENTES ' + snap.date.slice(0, 10) + ' - appli.xlsx';
+    name = 'Toutes les clientes - ' + snap.date.slice(0, 10) + ' - appli.xlsx';
   let dl = null;
   try {
     dl =
