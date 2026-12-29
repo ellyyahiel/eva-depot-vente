@@ -43,20 +43,26 @@ function changerPaiementMois(d, mois, montant, date) {
     vus.add(p.id);
   };
   r.mois.forEach(x => {
-    if (x.mois !== mois) x.lignes.forEach(l => morceau(l.p, l.montant, x.mois));
+    if (x.mois !== mois) x.lignes.filter(l => l.p).forEach(l => morceau(l.p, l.montant, x.mois));
   });
   r.enPlus.forEach(l => morceau(l.p, l.montant, undefined));
   if (montant > 0) siens.push({ id: nouvelId(), depId: d.id, montant, date, mois });
   donnees.paiements = [...autres, ...siens];
+  /* ses achats en boutique restent sur les mois qu'ils ont déjà réglés */
+  donnees.achats = donnees.achats.map(a => {
+    const repart = r.mois.flatMap(x => x.lignes.filter(l => l.a === a).map(l => [x.mois, l.montant]));
+    return repart.length ? { ...a, repart } : a;
+  });
 }
 
 function etatDuMois(x) {
   if (x.reste <= 0) {
-    const dates = x.lignes.map(l => l.p.date).sort();
-    return ['ok', dates.length ? 'Payée le ' + dateCourte(dates[dates.length - 1]) : 'Payée'];
+    const dates = x.lignes.filter(l => l.p).map(l => l.p.date).sort();
+    return ['ok', dates.length ? 'Payée le ' + dateCourte(dates[dates.length - 1]) : 'Réglée par ses achats en boutique'];
   }
   if (x.paye > 0) return ['du', 'Payée en partie · reste ' + formatShekels(x.reste)];
-  return x.mois === moisActuel() ? ['cours', 'Mois en cours'] : ['du', 'Pas payée'];
+  const reste = x.achats > 0 ? ' · reste ' + formatShekels(x.reste) : '';
+  return x.mois === moisActuel() ? ['cours', 'Mois en cours' + reste] : ['du', 'Pas payée' + reste];
 }
 
 function popupPaiementsMois(id) {
@@ -90,10 +96,16 @@ function popupUnMois(id, mois) {
   const d = deposante(id),
     x = repartitionPaiements(id).mois.find(m => m.mois === mois);
   let etat = x.reste <= 0 ? 'tout' : x.paye > 0 ? 'partie' : 'non',
-    date = x.lignes.map(l => l.p.date).sort().pop() || aujourdhui();
+    date = x.lignes.filter(l => l.p).map(l => l.p.date).sort().pop() || aujourdhui();
+  const aPayer = x.du - x.achats,
+    solde = deposante(id).solde,
+    avecSolde = solde && solde.montant && String(solde.date).slice(0, 7) === mois;
   ouvrirPopup(
     `<h2>${majuscule(nomDuMois(mois, true))}</h2>
-    <div class="kv"><span>À payer à ${echapperHtml(d.prenom)}</span><b class="nw">${formatShekels(x.du)}</b></div>
+    ${avecSolde ? `<p class="small mute">Avec le solde de l'année d'avant : ${formatShekels(solde.montant)}</p>` : ''}
+    ${x.achats ? `<div class="kv"><span>Sa part sur les ventes</span><span class="nw">${formatShekels(x.du)}</span></div><div class="kv"><span>Achats en boutique</span><span class="nw">− ${formatShekels(x.achats)}</span></div>` : ''}
+    <div class="kv"><span>À payer à ${echapperHtml(d.prenom)}</span><b class="nw">${formatShekels(aPayer)}</b></div>
+    <div ${aPayer > 0 ? '' : 'hidden'}>
     <div class="pmchoix" role="radiogroup" aria-label="Paiement">
       ${[
         ['tout', 'Payée en entier'],
@@ -110,11 +122,11 @@ function popupUnMois(id, mois) {
       <p class="small mute" id="pmReste"></p></div>
     <div id="pmDate"><p class="pmlab">Payée le</p>
       <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip"></span><button type="button" class="icobtn rond" id="sdBtn" aria-label="Choisir une autre date" aria-expanded="false">${ICONES.cal}</button></div><div id="sdCal"></div></div>
-    <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div>`,
+    <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div></div>`,
     (p, close) => {
       const $ = s => p.querySelector(s),
         champ = $('#pmMontant');
-      const montant = () => (etat === 'tout' ? x.du : etat === 'non' ? 0 : Math.round(+champ.value || 0));
+      const montant = () => (etat === 'tout' ? aPayer : etat === 'non' ? 0 : Math.round(+champ.value || 0));
       const peindre = () => {
         p.querySelectorAll('[data-e]').forEach(b => {
           const on = b.dataset.e === etat;
@@ -125,9 +137,9 @@ function popupUnMois(id, mois) {
         $('#pmDate').hidden = etat === 'non';
         $('#dchip').textContent = date === aujourdhui() ? "Aujourd'hui" : dateCourte(date);
         const m = montant(),
-          bon = etat !== 'partie' || (m > 0 && m < x.du);
+          bon = etat !== 'partie' || (m > 0 && m < aPayer);
         $('#pmReste').textContent =
-          etat !== 'partie' || !m ? '' : bon ? 'Reste à payer : ' + formatShekels(x.du - m) : 'Le montant doit être plus petit que ' + formatShekels(x.du) + '.';
+          etat !== 'partie' || !m ? '' : bon ? 'Reste à payer : ' + formatShekels(aPayer - m) : 'Le montant doit être plus petit que ' + formatShekels(aPayer) + '.';
         $('#ok').disabled = !bon;
         $('#ok').style.opacity = bon ? '' : '.4';
       };
@@ -145,7 +157,8 @@ function popupUnMois(id, mois) {
           peindre();
         });
       $('#ok').onclick = () => {
-        const avant = donnees.paiements.slice();
+        const avant = donnees.paiements.slice(),
+          achatsAvant = donnees.achats.slice();
         changerPaiementMois(d, mois, montant(), date);
         enregistrerDonnees();
         close();
@@ -153,6 +166,7 @@ function popupUnMois(id, mois) {
         popupPaiementsMois(id);
         messageAvecAnnuler(majuscule(nomDuMois(mois)) + ' corrigé', () => {
           donnees.paiements = avant;
+          donnees.achats = achatsAvant;
           enregistrerDonnees();
           document.querySelectorAll('.pop .x').forEach(b => b.click());
           afficher();

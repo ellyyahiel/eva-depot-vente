@@ -21,63 +21,55 @@ const totalPaye = id =>
   donnees.paiements.filter(p => p.depId === id).reduce((s, p) => s + p.montant, 0);
 /* ce qui reste dû des mois d'avant (le règlement se fait au mois) */
 const moisActuel = () => aujourdhui().slice(0, 7);
-/* mois par mois : ce qui est dû, payé, et par quels paiements (29 déc.).
-   Un paiement noté pour un mois précis (p.mois) règle ce mois-là ; les autres (anciens paiements,
-   Excel importés) règlent d'abord les mois les plus anciens. enPlus = payé au-delà de ce qui est dû. */
+/* mois par mois : ce qui est dû, réglé par des achats en boutique, payé, et ce qui reste (29 déc.).
+   Paiements et achats sont pris dans l'ordre des dates et règlent d'abord les mois les plus anciens,
+   comme dans ses Excel (ex. Alexandra : paiement de mai = janvier + février, achat de novembre = mai à
+   septembre, donc il reste novembre). Un paiement noté pour un mois précis (p.mois), ou un achat déjà
+   réparti (a.repart), va d'abord à son mois. enPlus = payé au-delà de ce qui est dû. */
 function repartitionPaiements(id) {
   const m = {};
+  const du = (date, montant) => {
+    const k = String(date || '').slice(0, 7);
+    m[k] = (m[k] || 0) + montant;
+  };
   articlesDe(id)
     .filter(i => i.vendu)
-    .forEach(i => {
-      const k = i.vendu.date.slice(0, 7);
-      m[k] = (m[k] || 0) + i.vendu.part;
-    });
-  {
-    const so = deposante(id)?.solde;
-    if (so && so.montant) {
-      const k = String(so.date || '').slice(0, 7);
-      m[k] = (m[k] || 0) + +so.montant;
-    }
-  }
-  donnees.achats
-    .filter(a => a.buyerId === id)
-    .forEach(a => {
-      const k = a.date.slice(0, 7);
-      m[k] = (m[k] || 0) - a.used;
-    });
-  const ks = Object.keys(m).sort();
-  for (const k of ks) {
-    if (m[k] < 0) {
-      let n = -m[k];
-      m[k] = 0;
-      for (const j of ks) {
-        if (!m[j] || j === k) continue;
-        const t = Math.min(n, m[j]);
-        m[j] -= t;
-        n -= t;
-      }
-    }
-  }
-  const mois = ks.map(k => ({ mois: k, du: Math.max(0, m[k]), paye: 0, reste: Math.max(0, m[k]), lignes: [] }));
-  const regler = (x, l) => {
-    const t = Math.min(l.reste, x.reste);
+    .forEach(i => du(i.vendu.date, i.vendu.part));
+  const so = deposante(id)?.solde;
+  if (so && so.montant) du(so.date, +so.montant);
+  const mois = Object.keys(m)
+    .sort()
+    .map(k => ({ mois: k, du: m[k], achats: 0, paye: 0, reste: m[k], lignes: [] }));
+  const regler = (x, l, max = Infinity) => {
+    const t = Math.min(l.reste, x.reste, max);
     if (t <= 0) return;
     x.reste -= t;
-    x.paye += t;
+    x[l.p ? 'paye' : 'achats'] += t;
     l.reste -= t;
-    const deja = x.lignes.find(y => y.p === l.p);
-    deja ? (deja.montant += t) : x.lignes.push({ p: l.p, montant: t });
+    const deja = x.lignes.find(y => (l.p ? y.p === l.p : y.a === l.a));
+    deja ? (deja.montant += t) : x.lignes.push({ p: l.p, a: l.a, montant: t });
   };
-  const pays = donnees.paiements
-    .filter(p => p.depId === id)
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
-    .map(p => ({ p, reste: +p.montant || 0 }));
-  pays.forEach(l => {
-    const x = l.p.mois && mois.find(y => y.mois === l.p.mois);
-    if (x) regler(x, l);
-  });
-  pays.forEach(l => mois.forEach(x => regler(x, l)));
-  return { mois, enPlus: pays.filter(l => l.reste > 0).map(l => ({ p: l.p, montant: l.reste })) };
+  const credits = [
+    ...donnees.paiements
+      .filter(p => p.depId === id)
+      .map(p => ({ p, date: p.date, reste: +p.montant || 0, vers: p.mois && [[p.mois, Infinity]] })),
+    ...donnees.achats
+      .filter(a => a.buyerId === id)
+      .map(a => ({ a, date: a.date, reste: +a.used || 0, vers: a.repart })),
+  ].sort((x, y) => String(x.date).localeCompare(String(y.date)));
+  credits.forEach(l =>
+    l.vers
+      ? l.vers.forEach(([k, max]) => {
+          const x = mois.find(y => y.mois === k);
+          if (x) regler(x, l, max);
+        })
+      : mois.forEach(x => regler(x, l)),
+  );
+  credits.forEach(l => mois.forEach(x => regler(x, l)));
+  return {
+    mois,
+    enPlus: credits.filter(l => l.p && l.reste > 0).map(l => ({ p: l.p, montant: l.reste })),
+  };
 }
 /* ce qui reste dû, mois par mois */
 const resteDuParMois = id =>
