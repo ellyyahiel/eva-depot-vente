@@ -268,6 +268,8 @@ function afficher() {
         ? pageCopies()
         : vue.page === 'copie'
           ? pageCopie()
+          : vue.page === 'paiements'
+            ? pagePaiements()
           : vue.page === 'pieces'
             ? pageArticles()
             : vue.fiche
@@ -277,7 +279,7 @@ function afficher() {
                   pieces: pageArticles,
                   add: pageAjouter,
                   sell: pageVendu,
-                  pay: pageReverser,
+                  pay: pageFinDeMois,
                 }[vue.tab]();
   brancherOeil(app);
   (branchements[vue.page || (vue.fiche ? 'fiche' : vue.tab)] || (() => {}))(app);

@@ -2369,3 +2369,31 @@ label.rgr {
   border-radius: 8px;
   text-align: right;
 }
+
+/* ---------- Fin de mois : une ligne par catégorie (29 déc.) ---------- */
+.fdmois {
+  font-weight: 600;
+  margin: 6px 0 18px;
+}
+.fdm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 68px;
+  margin-bottom: 12px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--blk);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.12rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.fdm svg.i {
+  flex: none;
+  color: var(--mute);
+}

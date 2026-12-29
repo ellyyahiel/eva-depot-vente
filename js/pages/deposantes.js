@@ -62,7 +62,7 @@ branchements.deps = r => {
   };
   r.querySelector('#newDep').onclick = () => popupNouvelleDeposante();
   r.querySelector('#goPieces').onclick = () => allerA({ tab: 'pieces' });
-  r.querySelector('#goPay').onclick = () => allerA({ tab: 'pay' });
+  r.querySelector('#goPay').onclick = () => allerA({ tab: 'pay', page: 'paiements' });
 };
 function popupNouvelleDeposante(after) {
   ouvrirPopup(

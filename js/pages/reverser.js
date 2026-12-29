@@ -1,10 +1,10 @@
 /*
  * reverser.js
- * Onglet À reverser : ce qu'on doit à chaque déposante.
+ * Page Paiements (dans « Fin de mois », 29 déc. ; s'appelait « À reverser ») : ce qu'on doit à chaque déposante.
  */
 
-/* ---------- À reverser ---------- */
-function pageReverser() {
+/* ---------- Paiements ---------- */
+function pagePaiements() {
   const m = new Date().getMonth();
   const list = donnees.deps
     .map(d => ({
@@ -17,8 +17,8 @@ function pageReverser() {
     .filter(x => x.o > 0 || x.paid.length)
     .sort((a, b) => b.o - a.o);
   const tot = list.reduce((s, x) => s + x.o, 0);
-  return `<h1>À reverser</h1>
-  <div class="blk"><div style="font-weight:600">Total à reverser en ${NOMS_MOIS[m]} ${boutonOeil()}</div><div class="money">${montantAffiche(tot)}</div>
+  return `<h1>Paiements</h1>
+  <div class="blk"><div style="font-weight:600">Total à payer en ${NOMS_MOIS[m]} ${boutonOeil()}</div><div class="money">${montantAffiche(tot)}</div>
   <p style="margin:10px 0 0"><button class="lnk" id="recap">Envoyer les récapitulatifs</button></p></div>
   ${
     list.length
@@ -28,10 +28,10 @@ function pageReverser() {
     <span class="amt">${x.o ? montantAffiche(x.o) : ''}</span>${x.o ? `<button class="due" data-pay="${echapperHtml(x.d.id)}">À payer</button>` : '<span class="paid" aria-label="Payé">✓</span>'}</div>`,
           )
           .join('')
-      : '<p class="mute" style="margin-top:16px">Rien à reverser pour l\'instant.</p>'
+      : '<p class="mute" style="margin-top:16px">Rien à payer pour l\'instant.</p>'
   }`;
 }
-branchements.pay = r => {
+branchements.paiements = r => {
   r.querySelectorAll('[data-dep]').forEach(
     b => (b.onclick = () => allerA({ tab: 'pay', fiche: b.dataset.dep })),
   );
