@@ -282,7 +282,10 @@ function afficher() {
   document.documentElement.style.setProperty('--fs', donnees.settings.fs + 'px');
   document
     .querySelectorAll('nav.tabs button')
-    .forEach(b => b.classList.toggle('on', b.dataset.tab === vue.tab));
+    .forEach(b =>
+      /* « Ajouter des articles » fait partie de l'onglet Articles (30 déc.) */
+      b.classList.toggle('on', b.dataset.tab === (vue.tab === 'add' ? 'pieces' : vue.tab)),
+    );
   {
     const can = !!(
       vue.fiche ||

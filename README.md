@@ -28,7 +28,7 @@ js/                   le fonctionnement, un fichier par sujet
     achats.js             achats en boutique
     articles.js           onglet Articles, filtres, ventes du mois
     vendre.js             pop-up Vendre
-    ajouter.js            onglet Ajouter (valise, relecture)
+    ajouter.js            « Ajouter des articles » (valise, relecture), ouvert depuis Articles
     reverser.js           page Paiements (dans Fin de mois)
     bilan.js              Bilan du mois (dans Fin de mois)
     paiements-mois.js     paiements d'une déposante, mois par mois

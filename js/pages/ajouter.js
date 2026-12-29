@@ -9,8 +9,8 @@ function pageAjouter() {
   const d = etatAjout.depId && deposante(etatAjout.depId);
   if (!d || etatAjout.step === 'start') {
     const opts = [...donnees.deps].sort((a, b) => a.prenom.localeCompare(b.prenom, 'fr'));
-    return `<h1>Ajouter une valise</h1>
-    <label for="ad" style="margin-top:0">À qui est la valise ?</label>
+    return `<h1>Ajouter des articles</h1>
+    <label for="ad" style="margin-top:0">À qui sont les articles ?</label>
     <div style="display:flex;gap:8px;align-items:center"><select id="ad" style="flex:1"><option value="">Choisir une déposante</option>${opts.map(o => `<option value="${echapperHtml(o.id)}" ${d && d.id === o.id ? 'selected' : ''}>${echapperHtml(o.prenom)} ${echapperHtml(o.nom)} · ${echapperHtml(o.code)}</option>`).join('')}</select><button class="btn" id="adNew" aria-label="Nouvelle déposante" title="Nouvelle déposante" style="min-height:52px;min-width:52px;padding:0 14px;font-size:1.6rem;line-height:1">+</button></div>
     ${d ? `<p>Premier code : <b>${echapperHtml(d.code)}${prochainNumero(d.code)}</b> ✓</p>` : '<p class="mute small">Choisissez d\'abord la déposante, puis :</p>'}
     <div class="big2"><button class="btn" id="voice">Écrire</button>

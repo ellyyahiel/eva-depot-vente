@@ -732,7 +732,11 @@ function pageArticles() {
     <button type="button" class="icobtn" id="vueBtn" aria-label="${photos ? 'Voir en liste' : 'Voir en photos'}">${photos ? ICONES.list : ICONES.grid}</button></div>
   ${selection.on ? '<p class="hint arthint">Touchez les articles à sélectionner</p>' : ''}
   ${n ? '' : '<p class="mute">Aucun article ici pour l\'instant.</p>'}
-  ${listeOnglets(list, filtresArticles.mode)}${barreSelection()}`;
+  ${listeOnglets(list, filtresArticles.mode)}${
+    selection.on
+      ? ''
+      : '<div style="height:90px" aria-hidden="true"></div><div class="depfoot"><div class="in"><button class="btn" id="ajArt">Ajouter des articles</button></div></div>'
+  }${barreSelection()}`;
 }
 /* Panneau « Filtres » (Figma, section 6 · Articles) : chaque choix agit tout de suite sur la liste derrière.
    Fermer avec la croix ou « Voir les N articles » revient donc au même : ce qui est coché est ce qui est appliqué (29 déc.) */
@@ -899,6 +903,14 @@ branchements.pieces = r => {
     filtresArticles.mode = filtresArticles.mode === 'photos' ? 'list' : 'photos';
     afficher();
   };
+  /* une seule déposante choisie dans les filtres : on la propose directement */
+  const aj = r.querySelector('#ajArt');
+  if (aj)
+    aj.onclick = () => {
+      const dep = filtresArticles.f.dep;
+      etatAjout = { depId: dep.length === 1 ? dep[0] : '', step: 'start' };
+      allerA({ tab: 'add' });
+    };
   const per = r.querySelector('#perBtn');
   per.onclick = () =>
     ouvrirChoixPeriode(per, moisChoisiArticles(), v => {

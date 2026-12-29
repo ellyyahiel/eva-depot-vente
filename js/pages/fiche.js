@@ -31,7 +31,7 @@ function pageFiche(id) {
   </div>
   ${shown.length ? '' : '<p class="mute">Aucun vêtement ici pour l\'instant.</p>'}
   ${listeArticles(shown, filtresFiche.mode, false, (filtresFiche.show || 'all') === 'all')}
-  <div style="margin-top:22px"><button class="btn ghost" id="addHere">Ajouter une valise pour ${echapperHtml(d.prenom)}</button></div>${barreSelection()}`;
+  <div style="margin-top:22px"><button class="btn ghost" id="addHere">Ajouter des articles pour ${echapperHtml(d.prenom)}</button></div>${barreSelection()}`;
 }
 /* « À reverser à Alexandra en décembre » reste sur une seule ligne : si le prénom est long, le texte
    rétrécit un peu, mais jamais sous 15 px. Au-delà (prénom très long), il passe sur deux lignes (29 déc.) */
