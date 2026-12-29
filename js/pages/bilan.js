@@ -72,7 +72,7 @@ function typesQuiMarchent() {
   return { plus: L.slice(0, n), moins: L.slice(n).reverse().slice(0, 3), assez: L.length > 1 };
 }
 const vignettesTypes = L =>
-  `<div class="bty">${L.map(x => `<div><span class="btyp" style="${x.photo ? `background-image:url('${x.photo}')` : ''}"></span><b>${x.type}</b><span class="small mute">${x.vendus} sur ${x.recus}</span></div>`).join('')}</div>`;
+  `<div class="bty">${L.map(x => `<div><span class="btyp" style="${x.photo ? `background-image:url('${x.photo}')` : ''}"></span><b>${x.type}</b><span class="small mute">${x.vendus} vendu${x.vendus > 1 ? 's' : ''} sur ${x.recus}</span></div>`).join('')}</div>`;
 
 function pageBilan() {
   const per = periodeBilan || moisActuel(),
@@ -105,7 +105,7 @@ function pageBilan() {
   <h2 class="bh">Ce qui marche le plus</h2>
   ${
     T.assez
-      ? `<p class="mute bsous">Vendus sur reçus, depuis le début</p>${vignettesTypes(T.plus)}<h2 class="bh">Ce qui marche le moins</h2>${vignettesTypes(T.moins)}`
+      ? `<p class="mute bsous">Tous les mois ensemble</p>${vignettesTypes(T.plus)}<h2 class="bh">Ce qui marche le moins</h2>${vignettesTypes(T.moins)}`
       : '<p class="mute bsous">Pas encore assez d\'articles pour comparer.</p>'
   }`;
 }
