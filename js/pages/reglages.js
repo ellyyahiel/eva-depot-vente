@@ -44,7 +44,7 @@ function popupReglages() {
   </div>`
       : ''
   }
-  ${donnees.exemple ? `<button class="lnk rgwipe" id="wipe">${ICONES.undo}<span>Effacer les données d'exemple</span></button>` : ''}`,
+  ${donnees.exemple ? `<button class="lnk rgwipe" id="wipe"><span>Effacer les données d'exemple</span></button>` : ''}`,
     (p, close) => {
       p.querySelectorAll('#fsz button').forEach(
         b =>

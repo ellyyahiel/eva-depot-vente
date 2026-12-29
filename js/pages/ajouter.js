@@ -39,7 +39,7 @@ function pageAjouter() {
   </div>`,
   ).join('')}</div>
   <div class="vtot"><span>Total</span><b id="tE">${tE ? formatShekels(tE) : '–'}</b><b id="tV">${tV ? formatShekels(tV) : '–'}</b></div>
-  <p style="margin:14px 0 18px"><button class="lnk" id="more">+ Ajouter une ligne</button></p>
+  <p style="margin:14px 0 18px"><button class="lnk" id="more">Ajouter une ligne</button></p>
   <div class="btnrow"><button class="btn" id="saveV">Enregistrer ${L.length} vêtement${L.length > 1 ? 's' : ''}</button></div>
   <p style="text-align:center"><button class="lnk" id="cancel">Annuler</button></p>`;
 }

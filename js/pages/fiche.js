@@ -33,7 +33,7 @@ function pageFiche(id) {
   </div>
   ${shown.length ? '' : '<p class="mute">Aucun vêtement ici pour l\'instant.</p>'}
   ${listeArticles(shown, filtresFiche.mode, false, (filtresFiche.show || 'all') === 'all')}
-  <div style="margin-top:22px"><button class="btn ghost" id="addHere">+ Ajouter une valise pour ${echapperHtml(d.prenom)}</button></div>${barreSelection()}`;
+  <div style="margin-top:22px"><button class="btn ghost" id="addHere">Ajouter une valise pour ${echapperHtml(d.prenom)}</button></div>${barreSelection()}`;
 }
 branchements.fiche = r => {
   const id = vue.fiche,

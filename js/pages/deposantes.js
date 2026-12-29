@@ -24,8 +24,8 @@ function pageDeposantes() {
   return `<h1>Déposantes</h1>
   <div class="stats">
     <div class="stat"><b>${donnees.deps.length}</b><span class="l">déposante${donnees.deps.length > 1 ? 's' : ''}</span></div>
-    <button class="stat" id="goPieces"><b>${stock.toLocaleString('fr-FR').replace(/\s/g, ' ')}</b><span class="l">article${stock > 1 ? 's' : ''} ›</span></button>
-    <button class="stat" id="goPay"><b>${montantAffiche(tot)}</b><span class="l">à reverser ›</span></button>
+    <button class="stat" id="goPieces"><b>${stock.toLocaleString('fr-FR').replace(/\s/g, ' ')}</b><span class="l">article${stock > 1 ? 's' : ''}</span></button>
+    <button class="stat" id="goPay"><b>${montantAffiche(tot)}</b><span class="l">à reverser</span></button>
   </div>
   <div class="qsort"><input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
   <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="bag">Dernier arrivage</option></select></div></div>
@@ -40,8 +40,8 @@ function pageDeposantes() {
     })
     .join('')}</div>
   <div style="height:120px" aria-hidden="true"></div>
-  <div class="depfoot"><div class="in"><button class="btn" id="newDep">+ Nouvelle déposante</button>
-  <div class="small"><button class="lnk" id="xl">⤓ Sauvegarder en Excel</button><span class="mute"> · ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais sauvegardé'}</span></div></div></div>`;
+  <div class="depfoot"><div class="in"><button class="btn" id="newDep">Nouvelle déposante</button>
+  <div class="small"><button class="lnk" id="xl">Sauvegarder en Excel</button><span class="mute"> · ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais sauvegardé'}</span></div></div></div>`;
 }
 branchements.deps = r => {
   r.querySelectorAll('[data-dep]').forEach(

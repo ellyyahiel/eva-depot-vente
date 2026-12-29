@@ -173,7 +173,7 @@ function pageCopie() {
   <tr class="tot"><td class="c">TOTAL</td><td></td><td class="n">${n(sum(r => r.i.prix))}</td><td class="n">${n(sum(r => r.ech))}</td>${ms.map(k => `<td class="n m">${n(sum(r => r.m[k]) || null)}</td>`).join('')}</tr></tbody></table></div>
   ${all ? '<p class="small mute xlhint">Glissez le tableau pour voir tous les mois ›</p>' : ''}
   <p class="small mute xlnote">${ICONES.eye}<span>C'est une image du fichier : on ne peut rien modifier ici.</span></p>
-  <p style="text-align:center;margin:0"><button class="btn" id="xdl">${ICONES.dl}Télécharger pour ouvrir dans Excel</button></p>`;
+  <p style="text-align:center;margin:0"><button class="btn" id="xdl">Télécharger pour ouvrir dans Excel</button></p>`;
 }
 branchements.copie = r => {
   r.querySelector('#xd')?.addEventListener('change', e => {

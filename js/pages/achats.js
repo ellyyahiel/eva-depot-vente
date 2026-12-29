@@ -22,7 +22,7 @@ function popupAchats(id) {
         `<div class="kv" style="font-weight:700;margin-top:6px"><span>Total dépensé</span><span>${montantAffiche(list.reduce((s, a) => s + a.prix, 0))}</span></div>`
       : '<p class="mute">Aucun achat pour l\'instant.</p>'
   }
-  <div class="btnrow" style="margin-top:16px"><button class="btn" id="add">+ Ajouter un achat</button></div>`,
+  <div class="btnrow" style="margin-top:16px"><button class="btn" id="add">Ajouter un achat</button></div>`,
     (p, close) => {
       p.querySelector('#add').onclick = () => {
         close();

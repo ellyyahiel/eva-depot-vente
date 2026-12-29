@@ -19,7 +19,7 @@ function pageReverser() {
   const tot = list.reduce((s, x) => s + x.o, 0);
   return `<h1>À reverser</h1>
   <div class="blk"><div style="font-weight:600">Total à reverser en ${NOMS_MOIS[m]} ${boutonOeil()}</div><div class="money">${montantAffiche(tot)}</div>
-  <p style="margin:10px 0 0"><button class="lnk" id="recap">✉ Envoyer les récapitulatifs</button></p></div>
+  <p style="margin:10px 0 0"><button class="lnk" id="recap">Envoyer les récapitulatifs</button></p></div>
   ${
     list.length
       ? list

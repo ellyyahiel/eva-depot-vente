@@ -101,7 +101,7 @@ function listeArticles(list, mode, showDep, group) {
   return `<div id="pcs">${body}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
 const barreSelection = () =>
-  `<div id="selsp" style="height:170px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div class="selcount"><button type="button" class="selall" id="selAll" aria-pressed="false"><span class="pickmark" aria-hidden="true">✓</span><span>Tout sélectionner</span></button><div class="seltxt"><b id="seln">0</b> <span id="sellbl">sélectionné</span></div></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer ›</button></div></div></div>`;
+  `<div id="selsp" style="height:170px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div class="selcount"><button type="button" class="selall" id="selAll" aria-pressed="false"><span class="pickmark" aria-hidden="true">✓</span><span>Tout sélectionner</span></button><div class="seltxt"><b id="seln">0</b> <span id="sellbl">sélectionné</span></div></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer</button></div></div></div>`;
 
 function brancherArticles(r, open) {
   const box = r.querySelector('#pcs'),
@@ -216,7 +216,7 @@ function popupActions(all) {
       const show = html => {
         acts.style.display = 'none';
         step.innerHTML =
-          '<p style="margin:0 0 10px"><button class="lnk" id="bk">‹ Retour</button></p>' + html;
+          '<p style="margin:0 0 10px"><button class="lnk" id="bk">Retour</button></p>' + html;
         step.querySelector('#bk').onclick = () => {
           step.innerHTML = '';
           acts.style.display = '';
