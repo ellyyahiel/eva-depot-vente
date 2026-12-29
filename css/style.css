@@ -2340,3 +2340,20 @@ label.rgr {
   opacity: 0.35;
   cursor: default;
 }
+
+/* fiche : « À reverser à … en décembre » et l'œil, toujours sur une seule ligne (29 déc.) */
+.duTitre {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.duTitre span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duTitre button {
+  flex: none;
+}

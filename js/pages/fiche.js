@@ -18,7 +18,7 @@ function pageFiche(id) {
   return `<h1>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</h1>
   <p class="mute small ficheSub">${echapperHtml(d.code)} · ${echapperHtml(d.pays)} · ${{ fr: 'Français', en: 'English', he: 'עברית' }[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
   <div class="blk moneyblk">
-    <div style="font-weight:600">À reverser à ${echapperHtml(d.prenom)} en <span class="nw" style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${NOMS_MOIS[new Date().getMonth()]} ${boutonOeil()}</span></div>
+    <div class="duTitre"><span>À reverser à ${echapperHtml(d.prenom)} en ${NOMS_MOIS[new Date().getMonth()]}</span>${boutonOeil()}</div>
     <div class="money">${montantAffiche(resteDu(id))}</div>
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${montantAffiche(sold.reduce((s, i) => s + i.vendu.prix, 0))}</div>
     <div style="margin-top:3px"><button class="lnk" id="achats">${sp || extra ? montantAffiche(sp + extra) + ' dépensés en boutique' : 'Aucun achat en boutique'}</button></div>
@@ -35,9 +35,19 @@ function pageFiche(id) {
   ${listeArticles(shown, filtresFiche.mode, false, (filtresFiche.show || 'all') === 'all')}
   <div style="margin-top:22px"><button class="btn ghost" id="addHere">Ajouter une valise pour ${echapperHtml(d.prenom)}</button></div>${barreSelection()}`;
 }
+/* « À reverser à Alexandra en décembre » reste sur une seule ligne : si le prénom est long, le texte
+   rétrécit un peu, mais jamais sous 15 px. Au-delà (prénom très long), il passe sur deux lignes (29 déc.) */
+function tenirSurUneLigne(t) {
+  const px = parseFloat(getComputedStyle(t).fontSize),
+    taille = Math.floor(((px * t.clientWidth) / t.scrollWidth) * 10) / 10;
+  if (t.scrollWidth <= t.clientWidth) return;
+  if (taille >= 15) t.style.fontSize = taille + 'px';
+  else t.style.whiteSpace = 'normal';
+}
 branchements.fiche = r => {
   const id = vue.fiche,
     d = deposante(id);
+  tenirSurUneLigne(r.querySelector('.duTitre span'));
   r.querySelector('#fs').value = filtresFiche.show;
   r.querySelector('#fm').value = filtresFiche.mode;
   r.querySelector('#fs').onchange = e => {
