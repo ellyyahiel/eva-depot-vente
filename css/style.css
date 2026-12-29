@@ -2229,24 +2229,25 @@ label.rgr {
   -webkit-user-select: none;
   user-select: none;
 }
-.glisse {
+#dl,
+#pcs,
+#pcs .grp {
   position: relative;
-  overflow: hidden;
 }
-.glisse .row {
+.row.glligne {
   position: relative;
+  z-index: 1;
   background: #fff;
   transition: transform 0.2s ease-out;
 }
-.glisse .row.gldoigt {
+.row.gldoigt {
   transition: none;
 }
 .glsup {
   position: absolute;
-  top: 0;
   right: 0;
-  bottom: 1px;
   width: 112px;
+  padding: 0;
   border: 0;
   background: var(--red);
   color: #fff;

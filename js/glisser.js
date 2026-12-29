@@ -16,28 +16,35 @@ function ligneSupprimable(cible) {
   }
   return l;
 }
-/* pose la case rouge derrière la ligne, la première fois qu'on la glisse */
-function preparerLigne(l) {
-  if (l.parentNode.classList.contains('glisse')) return;
-  const boite = document.createElement('div');
-  boite.className = 'glisse';
-  l.replaceWith(boite);
+/* pose la case rouge derrière la ligne. La ligne elle-même ne change pas de place dans la page :
+   sur iPhone, déplacer l'élément sous le doigt interrompt le geste. */
+function poserCase(l) {
+  document.querySelectorAll('.glsup').forEach(b => b.remove());
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'glsup';
   b.textContent = 'Supprimer';
+  b.style.top = l.offsetTop + 'px';
+  b.style.height = l.offsetHeight - 1 + 'px';
   b.onclick = () => {
     fermerLigne();
     if (l.dataset.dep) popupSupprimerDeposante(deposante(l.dataset.dep));
     else popupSupprimerArticle(donnees.items.find(i => i.id === l.dataset.it));
   };
-  boite.append(b, l);
+  l.parentNode.insertBefore(b, l);
+  l.classList.add('glligne');
 }
 function placerLigne(l, x) {
   l.style.transform = x ? `translateX(${x}px)` : '';
 }
+/* referme la ligne, puis enlève la case rouge une fois la ligne revenue */
+function refermer(l) {
+  placerLigne(l, 0);
+  const b = l.previousElementSibling;
+  if (b && b.classList.contains('glsup')) setTimeout(() => b.remove(), 220);
+}
 function fermerLigne() {
-  if (ligneGlissee) placerLigne(ligneGlissee, 0);
+  if (ligneGlissee) refermer(ligneGlissee);
   ligneGlissee = null;
 }
 
@@ -65,7 +72,7 @@ function fermerLigne() {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (g = null); /* elle fait défiler */
       if (Math.abs(dx) < 10 || (dx > 0 && !g.depart)) return;
       g.actif = true;
-      preparerLigne(g.l);
+      if (!g.depart) poserCase(g.l);
       g.l.classList.add('gldoigt');
       try {
         g.l.setPointerCapture(e.pointerId);
@@ -88,7 +95,8 @@ function fermerLigne() {
     ignorerClic = true;
     l.classList.remove('gldoigt');
     const ouvrir = e.type === 'pointerup' && pos < -LARGEUR_SUPPRIMER / 2;
-    placerLigne(l, ouvrir ? -LARGEUR_SUPPRIMER : 0);
+    if (ouvrir) placerLigne(l, -LARGEUR_SUPPRIMER);
+    else refermer(l);
     ligneGlissee = ouvrir ? l : null;
   };
   document.addEventListener('pointerup', fin);

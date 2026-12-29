@@ -48,6 +48,7 @@ branchements.deps = r => {
     b => (b.onclick = () => allerA({ tab: 'deps', fiche: b.dataset.dep })),
   );
   r.querySelector('#q').oninput = e => {
+    fermerLigne();
     const q = normaliser(e.target.value);
     r.querySelectorAll('[data-dep]').forEach(
       b => (b.style.display = b.dataset.n.includes(q) ? '' : 'none'),

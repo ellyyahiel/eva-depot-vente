@@ -111,6 +111,7 @@ function brancherArticles(r, open) {
     byId = new Map(list.map(i => [i.id, i]));
   const picked = () => [...selection.ids].map(id => byId.get(id)).filter(Boolean);
   const apply = () => {
+    fermerLigne();
     selection.q = pq.value;
     const f = filtrerArticles(list, pq.value);
     let n = 0;
