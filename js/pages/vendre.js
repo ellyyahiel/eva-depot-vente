@@ -119,7 +119,7 @@ function popupVendre(itemId, edit) {
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:6px"><input id="spc" type="number" inputmode="numeric" value="${pct}"><span>%</span></div><div style="display:flex;align-items:center;gap:6px"><input id="spa" type="number" inputmode="numeric" value="${part}"><span>₪</span></div></div></div>
   <div class="blk recapblk" style="margin-top:14px;padding:12px 14px">
     <div class="kv" id="rvRow" ${V ? '' : 'hidden'}><span>Prix de vente</span><b class="nw" id="rv"></b></div>
-    <div class="kv"><span>Part ${dePrenom(d.prenom)}<br><span class="small mute" id="rpq"></span></span><b class="nw" id="rp"></b></div>
+    <div class="kv"><span>Part ${dePrenom(d.prenom)}</span><b class="nw" id="rp"></b></div>
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
   ${ligneDate('Date de la vente', date)}
@@ -132,10 +132,6 @@ function popupVendre(itemId, edit) {
       const upd = () => {
         p.querySelector('#rv').textContent = formatShekels(prix);
         p.querySelector('#rp').textContent = '− ' + formatShekels(part);
-        /* d'où vient ce montant ; rien si la part a été changée à la main ou reprise d'un ancien Excel (29 déc.) */
-        const q = p.querySelector('#rpq');
-        q.textContent = `${String(pct).replace('.', ',')} % du prix estimé, TVA déduite`;
-        q.hidden = part !== partDeposante(est, pct);
         p.querySelector('#rt').textContent = formatShekels(prix - part);
       };
       sp.oninput = () => {
