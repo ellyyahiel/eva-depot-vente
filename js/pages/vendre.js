@@ -167,8 +167,11 @@ function popupVendre(itemId, edit) {
             date === aujourdhui() ? "Aujourd'hui" : dateCourte(date);
         });
       p.querySelector('#sv').onclick = () => {
-        i.vendu = { date, prix, pct, part, estime: est };
         const ach = donnees.achats.find(x => x.itemId === i.id);
+        /* gardé pour « Annuler » : la vente (et l'achat en boutique) tels qu'ils étaient avant */
+        const venteAvant = i.vendu || null,
+          achatAvant = ach && { ...ach };
+        i.vendu = { date, prix, pct, part, estime: est };
         if (ach) {
           const budget = ach.used;
           ach.prix = prix;
@@ -177,11 +180,19 @@ function popupVendre(itemId, edit) {
           ach.date = date;
         }
         enregistrerDonnees();
-        p.innerHTML = `<p style="text-align:center;margin:26px 0 10px"><span class="stamp">Vendu</span></p><p style="text-align:center"><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}<br><span class="mute">${formatShekels(prix)} · part de ${echapperHtml(d.prenom)} ${montantAffiche(part)}<br>Vous touchez ${montantAffiche(prix - part)}</span></p>`;
-        setTimeout(() => {
+        p.innerHTML = `<p style="text-align:center;margin:26px 0 10px"><span class="stamp">Vendu</span></p><p style="text-align:center"><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}<br><span class="mute">${formatShekels(prix)} · part de ${echapperHtml(d.prenom)} ${montantAffiche(part)}<br>Vous touchez ${montantAffiche(prix - part)}</span></p><p style="text-align:center;margin:18px 0 4px"><button class="lnk" id="annulerVente">Annuler</button></p>`;
+        /* la fenêtre se ferme toute seule après 5 secondes, le temps de pouvoir annuler (29 déc.) */
+        afficher();
+        const minuteur = setTimeout(close, 5000);
+        p.querySelector('#annulerVente').onclick = () => {
+          clearTimeout(minuteur);
+          i.vendu = venteAvant;
+          if (ach) Object.assign(ach, achatAvant);
+          enregistrerDonnees();
           close();
           afficher();
-        }, 1800);
+          if (!venteAvant) messageBref('Vente annulée');
+        };
       };
       upd();
     },
