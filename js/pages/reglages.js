@@ -40,6 +40,7 @@ function popupReglages() {
       ? `<div class="rgt">Compte</div>
   <div class="rgb">
     <div class="rgr">${ICONES.compte}<span class="grow"><span>${echapperHtml(emailConnecte())}</span><span class="rgs" id="syncTxt">${echapperHtml(phraseSynchro())}</span></span></div>
+    <button class="rgr" id="chMdp">${ICONES.cadenas}<span class="grow">Changer mon mot de passe</span></button>
     <button class="rgr" id="logout">${ICONES.sortie}<span class="grow">Se déconnecter</span></button>
   </div>`
       : ''
@@ -77,6 +78,12 @@ function popupReglages() {
         close();
         allerA({ tab: vue.tab, page: 'email' });
       };
+      const cm = p.querySelector('#chMdp');
+      if (cm)
+        cm.onclick = () => {
+          close();
+          popupMotDePasse();
+        };
       const lo = p.querySelector('#logout');
       if (lo)
         lo.onclick = () => {

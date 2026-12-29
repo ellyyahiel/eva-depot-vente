@@ -84,6 +84,12 @@ async function seConnecter(email, motDePasse) {
   await ecrireCle(CLE_SYNCHRO, etatSynchro);
 }
 
+/* nouveau mot de passe, depuis un appareil déjà connecté : sans e-mail ni ancien mot de passe (29 déc.) */
+async function changerMotDePasse(nouveau) {
+  const { error } = await clientSupabase.auth.updateUser({ password: nouveau });
+  if (error) throw error;
+}
+
 async function seDeconnecter() {
   try {
     await synchroniser();

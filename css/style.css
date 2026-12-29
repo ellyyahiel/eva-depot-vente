@@ -2469,3 +2469,24 @@ label.rgr {
   font-weight: 600;
   margin: 12px 0 8px;
 }
+
+/* mot de passe : changer, oublié (29 déc.) */
+.cnxOubli {
+  text-align: center;
+  margin: 8px 0 0;
+}
+.cnxOubli .lnk {
+  min-height: 44px;
+}
+.nvForm {
+  padding: 0;
+  margin: 14px 0 0;
+}
+.nvForm .btnrow {
+  margin-top: 16px;
+}
+.nvForm .btn {
+  width: auto;
+  min-height: 44px;
+  margin-top: 0;
+}
