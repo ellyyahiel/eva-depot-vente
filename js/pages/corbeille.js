@@ -256,6 +256,28 @@ function popupRemettre(id) {
   );
 }
 
+/* supprimer un article depuis sa ligne (glisser vers la gauche, puis « Supprimer ») */
+function popupSupprimerArticle(i) {
+  ouvrirPopup(
+    `<h2>Supprimer cet article ?</h2><p><b>${echapperHtml(i.libelle)}</b> · ${echapperHtml(i.code)}<br>Il ira dans la corbeille pendant 30 jours.</p>
+    <div class="big2"><button class="btn" id="del">Supprimer</button><button class="btn ghost" id="no">Annuler</button></div>`,
+    (p, close) => {
+      p.querySelector('#no').onclick = close;
+      p.querySelector('#del').onclick = () => {
+        const entrees = corbeilleArticles([i]);
+        enregistrerDonnees();
+        close();
+        afficher();
+        messageAvecAnnuler('1 article mis dans la corbeille', () => {
+          entrees.forEach(remettreEntree);
+          enregistrerDonnees();
+          afficher();
+        });
+      };
+    },
+  );
+}
+
 /* supprimer une déposante (lien rouge en bas de « Modifier la déposante », écran G) */
 function popupSupprimerDeposante(d) {
   const n = articlesDe(d.id).length;

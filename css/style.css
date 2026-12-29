@@ -2221,3 +2221,36 @@ label.rgr {
 .ficheCodes[hidden] {
   display: none;
 }
+
+/* ---------- Glisser une ligne vers la gauche : case rouge « Supprimer » (29 déc.) ---------- */
+#dl .row,
+#pcs .row {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.glisse {
+  position: relative;
+  overflow: hidden;
+}
+.glisse .row {
+  position: relative;
+  background: #fff;
+  transition: transform 0.2s ease-out;
+}
+.glisse .row.gldoigt {
+  transition: none;
+}
+.glsup {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 1px;
+  width: 112px;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
