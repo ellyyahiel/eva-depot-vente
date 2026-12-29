@@ -221,11 +221,10 @@ div:has(> .btn) {
   appearance: none;
   cursor: pointer;
 }
-.duelbl {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--due);
+/* page Déposantes : « à payer » écrit une seule fois, au-dessus des montants (29 déc.) */
+.titreCol {
+  margin: 14px 4px -6px;
+  text-align: right;
 }
 .depfoot {
   position: fixed;
