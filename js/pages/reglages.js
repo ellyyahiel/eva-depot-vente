@@ -10,7 +10,7 @@ function popupReglages() {
     `<h2>Réglages</h2>
   <div class="rgt">Mes données</div>
   <div class="rgb">
-    <button class="rgr" id="sx">${ICONES.dl}<span class="grow"><span>Sauvegarder en Excel ou PDF</span><span class="rgs">dernière copie : ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais'}</span></span></button>
+    <button class="rgr" id="sx">${ICONES.dl}<span class="grow"><span>Sauvegarder en Excel ou PDF</span><span class="rgs">dernière copie : ${echapperHtml(texteDerniereCopie())}</span></span></button>
     <button class="rgr" id="vx">${ICONES.xlf}<span class="grow"><span>Voir les Excel sauvegardés</span><span class="rgs">${nC ? nC + (nC > 1 ? ' copies' : ' copie') : 'aucune copie'}</span></span>${ICONES.chr}</button>
     <label class="rgr" id="ix">${ICONES.importer}<span class="grow"><span>Importer des Excel</span><span class="rgs">les fichiers déjà faits pour ses déposantes</span></span>${ICONES.chr}<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>
     <button class="rgr" id="cx">${ICONES.corbeille}<span class="grow"><span>Corbeille</span><span class="rgs">${(() => {

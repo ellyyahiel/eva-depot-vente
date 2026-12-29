@@ -39,9 +39,8 @@ function pageDeposantes() {
     ${o ? `<span class="amt">${montantAffiche(o)}<span class="duelbl">à payer</span></span>` : ''}</button>`;
     })
     .join('')}</div>
-  <div style="height:120px" aria-hidden="true"></div>
-  <div class="depfoot"><div class="in"><button class="btn" id="newDep">Nouvelle déposante</button>
-  <div class="small"><button class="lnk" id="xl">Sauvegarder en Excel</button><span class="mute"> · ${donnees.lastSave ? echapperHtml(donnees.lastSave) : 'jamais sauvegardé'}</span></div></div></div>`;
+  <div style="height:90px" aria-hidden="true"></div>
+  <div class="depfoot"><div class="in"><button class="btn" id="newDep">Nouvelle déposante</button></div></div>`;
 }
 branchements.deps = r => {
   r.querySelectorAll('[data-dep]').forEach(
@@ -64,7 +63,6 @@ branchements.deps = r => {
   r.querySelector('#newDep').onclick = () => popupNouvelleDeposante();
   r.querySelector('#goPieces').onclick = () => allerA({ tab: 'pieces' });
   r.querySelector('#goPay').onclick = () => allerA({ tab: 'pay' });
-  r.querySelector('#xl').onclick = exporterExcel;
 };
 function popupNouvelleDeposante(after) {
   ouvrirPopup(

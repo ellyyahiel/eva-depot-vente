@@ -561,10 +561,9 @@ async function exporterExcel() {
   copiesExcel.push(snap);
   copiesAGarder();
   enregistrerCopies();
-  const n = new Date();
-  donnees.lastSave = "aujourd'hui, " + n.getHours() + ' h ' + deuxChiffres(n.getMinutes());
+  donnees.lastSave = new Date().toISOString();
   enregistrerDonnees();
-  if ((vue.tab === 'deps' && !vue.fiche) || vue.page === 'copies') afficher();
+  if (vue.page === 'copies') afficher();
   messageBref('Sauvegarde Excel prête');
 }
 

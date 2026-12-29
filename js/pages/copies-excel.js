@@ -99,6 +99,18 @@ function copiesAGarder() {
     });
   copiesExcel = keep;
 }
+/* « aujourd'hui, 9 h 20 », « hier, 18 h 40 », « 24 déc., 9 h 20 »… (avant le 29 déc., l'heure seule était
+   notée : on prend alors la date de la dernière copie gardée dans l'appareil) */
+function texteDerniereCopie() {
+  const s = donnees.lastSave;
+  if (!s) return 'jamais';
+  const iso = /^\d{4}-/.test(s)
+    ? s
+    : copiesExcel.map(c => c.date).sort().pop();
+  if (!iso) return 'date non notée';
+  const t = nomJour(iso);
+  return t[0].toLowerCase() + t.slice(1);
+}
 function nomJour(iso) {
   const d = new Date(iso),
     n = new Date(),
