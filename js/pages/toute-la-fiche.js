@@ -60,17 +60,6 @@ branchements.toute = r => {
   r.querySelectorAll('[data-tc]').forEach(b => (b.onclick = () => popupCoordonnee(d, b.dataset.tc)));
 };
 
-/* « Écrire un e-mail » ouvre toujours Gmail (29 déc.) : l'appli Gmail sur iPhone, le site Gmail ailleurs */
-function lienGmail(adresse) {
-  const a = encodeURIComponent(adresse),
-    iphone =
-      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return iphone
-    ? `href="googlegmail:///co?to=${a}"`
-    : `href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${a}" target="_blank" rel="noopener"`;
-}
-
 /* changer une seule information : pays, langue, téléphone ou e-mail */
 function popupCoordonnee(d, cle) {
   const titres = { pays: 'Pays', langue: 'Langue des e-mails', tel: 'Téléphone', email: 'E-mail' };
@@ -97,7 +86,7 @@ function popupCoordonnee(d, cle) {
     cle === 'tel' && v
       ? `<a class="lnk" href="tel:${echapperHtml(v.replace(/[^+\d]/g, ''))}">Appeler</a>`
       : cle === 'email' && v
-        ? `<a class="lnk" ${lienGmail(v)}>Écrire un e-mail</a>`
+        ? `<a class="lnk" href="mailto:${echapperHtml(v)}">Écrire un e-mail</a>`
         : '';
   ouvrirPopup(
     `<h2>${titres[cle]} ${dePrenom(d.prenom)}</h2>
