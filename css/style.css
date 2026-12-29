@@ -394,7 +394,7 @@ label {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(76px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   background: var(--ink);
   color: #fff;
@@ -2128,12 +2128,18 @@ label.rgr {
   display: flex;
   align-items: center;
   gap: 18px;
-  white-space: nowrap;
+  width: max-content;
+  padding: 0 16px; /* une seule ligne : 44 px de haut, pas plus (29 déc.) */
+  line-height: 1.25;
+}
+.toastx span {
+  padding: 6px 0;
 }
 .toastx .tundo {
+  flex: none;
   background: none;
   border: 0;
-  padding: 6px 0;
+  padding: 0;
   min-height: 44px;
   color: var(--saf);
   font: inherit;
@@ -2267,4 +2273,70 @@ label.rgr {
 /* vue photos : le nom et la ligne « code · prix » sont centrés sous la photo (29 déc.) */
 .card .meta {
   text-align: center;
+}
+
+/* ---------- Page Articles : petit calendrier des mois (29 déc.) ---------- */
+.sblk {
+  position: relative;
+}
+.permenu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 45px;
+  z-index: 12;
+  max-width: 420px;
+  padding: 10px 14px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(30, 20, 12, 0.16);
+}
+.perh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.perh b {
+  font-size: 1.12rem;
+}
+.perh button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.perg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 4px;
+}
+.perg button {
+  min-height: 46px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--blk);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.perg button.on {
+  background: var(--terra);
+  color: #fff;
+}
+.perg .pertout {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+.permenu button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }

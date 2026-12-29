@@ -562,18 +562,30 @@ const MOIS_ABREGES = [
   'déc.',
 ];
 const venduDansPeriode = (i, R) => i.vendu && i.vendu.date >= R.a && i.vendu.date < R.b;
-function bornesMois(ym) {
-  const [y, m] = ym.split('-').map(Number),
-    a = new Date(y, m - 1, 1),
-    b = new Date(y, m, 1),
+/* la période choisie : un mois (« 2026-12 ») ou toute une année (« 2026 »), et la période d'avant pour comparer */
+function bornesPeriode(per) {
+  const cetteAnnee = new Date().getFullYear();
+  if (per.length === 4) {
+    const y = +per;
+    return {
+      a: y + '-01-01',
+      b: y + 1 + '-01-01',
+      pa: y - 1 + '-01-01',
+      /* l'année en cours n'est pas finie : on la compare à l'année d'avant arrêtée au même jour */
+      pb: y === cetteAnnee ? y - 1 + aujourdhui().slice(4) + '~' : y + '-01-01',
+      lab: String(y),
+      cmp: String(y - 1),
+    };
+  }
+  const [y, m] = per.split('-').map(Number),
     p = new Date(y, m - 2, 1);
   const iso = d => d.getFullYear() + '-' + deuxChiffres(d.getMonth() + 1) + '-01';
   return {
-    a: iso(a),
-    b: iso(b),
+    a: iso(new Date(y, m - 1, 1)),
+    b: iso(new Date(y, m, 1)),
     pa: iso(p),
-    pb: iso(a),
-    lab: 'en ' + NOMS_MOIS[m - 1] + (y !== new Date().getFullYear() ? ' ' + y : ''),
+    pb: iso(new Date(y, m - 1, 1)),
+    lab: NOMS_MOIS[m - 1].toLowerCase() + (y !== cetteAnnee ? ' ' + y : ''),
     cmp: MOIS_ABREGES[p.getMonth()],
   };
 }
@@ -584,37 +596,69 @@ function moisEnCours() {
 function moisChoisiArticles() {
   return donnees.settings.artMonth || moisEnCours();
 }
-function optionsMois() {
-  const n = new Date(),
-    first = donnees.items
+/* petit calendrier des mois (maquette A, 29 déc.) : l'année en haut avec ses flèches, 12 mois, « Toute l'année » */
+function ouvrirChoixPeriode(bouton) {
+  const deja = document.querySelector('.permenu');
+  if (deja) return deja.fermer();
+  const choisi = moisChoisiArticles(),
+    maintenant = moisEnCours(),
+    max = +maintenant.slice(0, 4),
+    premiere = donnees.items
       .filter(i => i.vendu)
-      .map(i => i.vendu.date.slice(0, 7))
-      .sort()[0];
-  const out = [];
-  for (let k = 0; k < 24; k++) {
-    const d = new Date(n.getFullYear(), n.getMonth() - k, 1),
-      ym = d.getFullYear() + '-' + deuxChiffres(d.getMonth() + 1);
-    out.push(ym);
-    if (k >= 11 && (!first || ym <= first)) break;
-  }
-  return out;
+      .map(i => +i.vendu.date.slice(0, 4))
+      .reduce((a, b) => Math.min(a, b), max - 1);
+  let annee = +choisi.slice(0, 4);
+  const box = document.createElement('div');
+  box.className = 'permenu';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Choisir le mois ou l’année');
+  const dessiner = () => {
+    const mois = MOIS_ABREGES.map((n, k) => {
+      const v = annee + '-' + deuxChiffres(k + 1);
+      return `<button type="button" data-per="${v}" class="${v === choisi ? 'on' : ''}" ${v > maintenant ? 'disabled' : ''}>${n[0].toUpperCase() + n.slice(1)}</button>`;
+    }).join('');
+    box.innerHTML = `<div class="perh"><button type="button" data-an="-1" aria-label="Année précédente" ${annee <= premiere ? 'disabled' : ''}>‹</button><b>${annee}</b><button type="button" data-an="1" aria-label="Année suivante" ${annee >= max ? 'disabled' : ''}>›</button></div>
+    <div class="perg">${mois}<button type="button" data-per="${annee}" class="pertout ${String(annee) === choisi ? 'on' : ''}">Toute l'année ${annee}</button></div>`;
+    box.querySelectorAll('[data-an]').forEach(
+      b =>
+        (b.onclick = e => {
+          e.stopPropagation();
+          annee += +b.dataset.an;
+          dessiner();
+        }),
+    );
+    box.querySelectorAll('[data-per]').forEach(
+      b =>
+        (b.onclick = () => {
+          box.fermer();
+          donnees.settings.artMonth = b.dataset.per;
+          enregistrerDonnees();
+          afficher();
+        }),
+    );
+  };
+  const dehors = e => {
+    if (!box.contains(e.target) && !bouton.contains(e.target)) box.fermer();
+  };
+  box.fermer = () => {
+    box.remove();
+    bouton.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', dehors, true);
+  };
+  dessiner();
+  bouton.closest('.sblk').appendChild(box);
+  bouton.setAttribute('aria-expanded', 'true');
+  document.addEventListener('click', dehors, true);
 }
 function blocVentes() {
-  const ym = moisChoisiArticles(),
-    R = bornesMois(ym);
+  const R = bornesPeriode(moisChoisiArticles());
   const cur = donnees.items.filter(i => venduDansPeriode(i, R)),
     prev = donnees.items.filter(i => venduDansPeriode(i, { a: R.pa, b: R.pb }));
   const tot = cur.reduce((t, i) => t + i.vendu.prix, 0),
     ptot = prev.reduce((t, i) => t + i.vendu.prix, 0),
     kept = cur.reduce((t, i) => t + i.vendu.prix - (i.vendu.part || 0), 0);
-  const pc = ptot ? Math.round(((tot - ptot) / ptot) * 100) : null,
-    yNow = new Date().getFullYear();
-  return `<div class="blk sblk"><div class="sttl"><select id="sm" class="ttl" data-prefix="Vendu en" aria-label="Choisir le mois">${optionsMois()
-    .map(v => {
-      const [y, m] = v.split('-').map(Number);
-      return `<option value="${v}"${v === ym ? ' selected' : ''}>${NOMS_MOIS[m - 1][0].toUpperCase() + NOMS_MOIS[m - 1].slice(1)} ${y}</option>`;
-    })
-    .join('')}</select>${boutonOeil()}</div>
+  const pc = ptot ? Math.round(((tot - ptot) / ptot) * 100) : null;
+  return `<div class="blk sblk"><div class="sttl"><button type="button" class="ddb ttl" id="perBtn" aria-haspopup="dialog" aria-expanded="false"><span>Vendu en ${R.lab}</span>${ICONES.chev}</button>${boutonOeil()}</div>
   <div class="money">${montantAffiche(tot)}${pc !== null && !donnees.hide ? `<span class="cmp ${pc < 0 ? 'down' : ''}">${pc >= 0 ? '+ ' : '− '}${Math.abs(pc)} % vs ${R.cmp}</span>` : ''}</div>
   <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length > 1 ? 's' : ''}</span></div><div><b>${donnees.items.filter(i => etatArticle(i) === 'boutique').length}</b><span>en boutique</span></div><div><b>${montantAffiche(kept)}</b><span>pour vous</span></div></div></div>`;
 }
@@ -849,12 +893,7 @@ branchements.pieces = r => {
     filtresArticles.mode = filtresArticles.mode === 'photos' ? 'list' : 'photos';
     afficher();
   };
-  const sm = r.querySelector('#sm');
-  if (sm)
-    sm.addEventListener('change', () => {
-      donnees.settings.artMonth = sm.value;
-      enregistrerDonnees();
-      afficher();
-    });
+  const per = r.querySelector('#perBtn');
+  per.onclick = () => ouvrirChoixPeriode(per);
   brancherArticles(r, popupVendre);
 };
