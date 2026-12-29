@@ -171,7 +171,7 @@ function popupEnvoyerFiche(d) {
     choix.push(['valise', 'Dernière valise · ' + dateCourte(derniere) + ' · ' + nb(valise.length), valise]);
   choix.push(['vendus', 'Vendus · ' + nb(vendus.length), vendus]);
   ouvrirPopup(
-    `<h2>Télécharger la fiche de ${echapperHtml(d.prenom)}</h2>
+    `<h2>Télécharger la fiche ${dePrenom(d.prenom)}</h2>
   <label for="ficheQuoi">Quels vêtements ?</label>
   <select id="ficheQuoi">${choix.map(([k, l]) => `<option value="${k}">${echapperHtml(l)}</option>`).join('')}</select>
   <label for="ficheFormat">Format</label>

@@ -10,7 +10,7 @@ function popupAchats(id) {
       .filter(a => a.buyerId === id)
       .sort((a, b) => b.date.localeCompare(a.date));
   ouvrirPopup(
-    `<h2>Achats de ${echapperHtml(d.prenom)} en boutique</h2>
+    `<h2>Achats ${dePrenom(d.prenom)} en boutique</h2>
   ${
     list.length
       ? list
@@ -37,7 +37,7 @@ function popupAchats(id) {
             ouvrirPopup(
               `<h2>Voulez-vous vraiment supprimer cet achat ?</h2>
       <p><b>${echapperHtml(i.libelle || '')}</b> · ${echapperHtml(i.code || '')} · ${formatShekels(a.prix)}</p>
-      <p>Le solde de ${echapperHtml(d.prenom)} repassera à <b class="nw">${formatShekels(Math.max(0, totalParts(id) - (totalAchats(id) - a.used) - totalPaye(id)))}</b>.</p>
+      <p>Le solde ${dePrenom(d.prenom)} repassera à <b class="nw">${formatShekels(Math.max(0, totalParts(id) - (totalAchats(id) - a.used) - totalPaye(id)))}</b>.</p>
       <p class="mute small">L'article revient en boutique.</p>
       <div class="big2"><button class="btn" id="keep">Non, garder l'achat</button><button class="btn ghost" id="del">Oui, supprimer l'achat</button></div>`,
               (p2, close2) => {
@@ -65,7 +65,7 @@ function popupAchat(id) {
   const d = deposante(id);
   let pick = null;
   ouvrirPopup(
-    `<h2>Achat de ${echapperHtml(d.prenom)}</h2>
+    `<h2>Achat ${dePrenom(d.prenom)}</h2>
   <label for="aq">Ce qu'elle achète</label><input id="aq" placeholder="Code ou description" autocomplete="off">
   <div id="ar"></div><div id="as"></div>`,
     (p, close) => {

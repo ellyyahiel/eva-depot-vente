@@ -74,7 +74,7 @@ function popupVendre(itemId, edit) {
             ouvrirPopup(
               `<h2>Voulez-vous vraiment annuler cette vente ?</h2>
         <p><b>${echapperHtml(i.libelle)}</b> · ${echapperHtml(i.code)} · ${formatShekels(a.prix)}</p>
-        <p>Cet article a été acheté en boutique par ${echapperHtml(b.prenom)}. L'achat sera supprimé : le solde de ${echapperHtml(b.prenom)} repassera à <b class="nw">${formatShekels(Math.max(0, totalParts(b.id) - (totalAchats(b.id) - a.used) - totalPaye(b.id)))}</b>.</p>
+        <p>Cet article a été acheté en boutique par ${echapperHtml(b.prenom)}. L'achat sera supprimé : le solde ${dePrenom(b.prenom)} repassera à <b class="nw">${formatShekels(Math.max(0, totalParts(b.id) - (totalAchats(b.id) - a.used) - totalPaye(b.id)))}</b>.</p>
         <p class="mute small">L'article revient en boutique.</p>
         <div class="big2"><button class="btn" id="keep">Non, garder la vente</button><button class="btn ghost" id="del">Oui, annuler la vente</button></div>`,
               (p2, close2) => {
@@ -115,11 +115,11 @@ function popupVendre(itemId, edit) {
   <p><b>${echapperHtml(i.code)}</b> · ${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</p>
   <div class="blk estblk" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px"><div><div class="small mute">Prix estimé avec ${echapperHtml(d.prenom)}</div><b class="nw" id="estv" style="font-size:1.2rem">${formatShekels(est)}</b></div><button class="lnk small" id="estEdit">Modifier</button></div>
   <label for="sp">Prix de vente (₪)</label><input id="sp" type="number" inputmode="numeric" value="${prix}">
-  <div id="partBox" ${V ? '' : 'hidden'}><label>Part de ${echapperHtml(d.prenom)} <span class="small mute" style="font-weight:400">· sur le prix estimé</span></label>
+  <div id="partBox" ${V ? '' : 'hidden'}><label>Part ${dePrenom(d.prenom)} <span class="small mute" style="font-weight:400">· sur le prix estimé</span></label>
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center"><div style="display:flex;align-items:center;gap:6px"><input id="spc" type="number" inputmode="numeric" value="${pct}"><span>%</span></div><div style="display:flex;align-items:center;gap:6px"><input id="spa" type="number" inputmode="numeric" value="${part}"><span>₪</span></div></div></div>
   <div class="blk recapblk" style="margin-top:14px;padding:12px 14px">
     <div class="kv" id="rvRow" ${V ? '' : 'hidden'}><span>Prix de vente</span><b class="nw" id="rv"></b></div>
-    <div class="kv"><span>Part de ${echapperHtml(d.prenom)}</span><b class="nw" id="rp"></b></div>
+    <div class="kv"><span>Part ${dePrenom(d.prenom)}<br><span class="small mute" id="rpq"></span></span><b class="nw" id="rp"></b></div>
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
   <label>Date de la vente</label>
@@ -132,6 +132,10 @@ function popupVendre(itemId, edit) {
       const upd = () => {
         p.querySelector('#rv').textContent = formatShekels(prix);
         p.querySelector('#rp').textContent = '− ' + formatShekels(part);
+        /* d'où vient ce montant ; rien si la part a été changée à la main ou reprise d'un ancien Excel (29 déc.) */
+        const q = p.querySelector('#rpq');
+        q.textContent = `${String(pct).replace('.', ',')} % du prix estimé, TVA déduite`;
+        q.hidden = part !== partDeposante(est, pct);
         p.querySelector('#rt').textContent = formatShekels(prix - part);
       };
       sp.oninput = () => {
@@ -180,7 +184,7 @@ function popupVendre(itemId, edit) {
           ach.date = date;
         }
         enregistrerDonnees();
-        p.innerHTML = `<p style="text-align:center;margin:26px 0 10px"><span class="stamp">Vendu</span></p><p style="text-align:center"><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}<br><span class="mute">${formatShekels(prix)} · part de ${echapperHtml(d.prenom)} ${montantAffiche(part)}<br>Vous touchez ${montantAffiche(prix - part)}</span></p><p style="text-align:center;margin:18px 0 4px"><button class="lnk" id="annulerVente">Annuler</button></p>`;
+        p.innerHTML = `<p style="text-align:center;margin:26px 0 10px"><span class="stamp">Vendu</span></p><p style="text-align:center"><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}<br><span class="mute">${formatShekels(prix)} · part ${dePrenom(d.prenom)} ${montantAffiche(part)}<br>Vous touchez ${montantAffiche(prix - part)}</span></p><p style="text-align:center;margin:18px 0 4px"><button class="lnk" id="annulerVente">Annuler</button></p>`;
         /* la fenêtre se ferme toute seule après 5 secondes, le temps de pouvoir annuler (29 déc.) */
         afficher();
         const minuteur = setTimeout(close, 5000);

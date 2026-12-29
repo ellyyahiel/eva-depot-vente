@@ -10,6 +10,9 @@ const echapperHtml = v =>
     /[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
+/* « de Caroline », « d'Alexandra », « d'Hélène » : prêt à écrire dans la page (29 déc.) */
+const dePrenom = prenom =>
+  (/^([aeiouàâäéèêëîïôöùûü]|y(?![aeiouéèëïö])|h[eéèo])/i.test(String(prenom ?? '').trim()) ? "d'" : 'de ') + echapperHtml(prenom);
 const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const deuxChiffres = n => String(n).padStart(2, '0');
 const aujourdhui = () => {

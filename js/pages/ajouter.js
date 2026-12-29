@@ -17,7 +17,7 @@ function pageAjouter() {
     <button class="btn ghost" id="photos">Photos</button></div>`;
   }
   if (etatAjout.step === 'text')
-    return `<h1>Valise de ${echapperHtml(d.prenom)}</h1>
+    return `<h1>Valise ${dePrenom(d.prenom)}</h1>
     <p class="mute">Dites ou écrivez chaque vêtement suivi de son prix. Pour dicter, touchez le micro du clavier.</p>
     <textarea id="tx" placeholder="jupe Balenciaga noire 590 shekels foulard Hermès 150 shekels…">${echapperHtml(etatAjout.text || '')}</textarea>
     <div style="margin-top:14px"><button class="btn" id="next">Relire</button></div>
@@ -27,7 +27,7 @@ function pageAjouter() {
     first = etatAjout.first;
   const tE = L.reduce((t, l) => t + (l.prix || 0), 0),
     tV = L.reduce((t, l) => t + ((l.vente ?? l.prix) || 0), 0);
-  return `<h1>Valise de ${echapperHtml(d.prenom)}</h1>
+  return `<h1>Valise ${dePrenom(d.prenom)}</h1>
   <p class="mute small vsub">${L.length} vêtement${L.length > 1 ? 's' : ''} · ${echapperHtml(d.code)}${first} → ${echapperHtml(d.code)}${first + L.length - 1} · <button class="lnk" id="chg">Changer les codes</button></p>
   <div class="vh"><span>Photo</span><span>Vêtement</span><span>Prix<br>estimé</span><span>Prix de<br>vente</span></div>
   <div id="ll">${L.map(
