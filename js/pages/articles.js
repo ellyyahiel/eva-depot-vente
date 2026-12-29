@@ -605,7 +605,7 @@ function blocVentes() {
     })
     .join('')}</select>${boutonOeil()}</div>
   <div class="money">${montantAffiche(tot)}${pc !== null && !donnees.hide ? `<span class="cmp ${pc < 0 ? 'down' : ''}">${pc >= 0 ? '+ ' : '− '}${Math.abs(pc)} % vs ${R.cmp}</span>` : ''}</div>
-  <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length > 1 ? 's' : ''}</span></div><div><b>${donnees.items.filter(i => etatArticle(i) === 'boutique').length}</b><span>en boutique</span></div><div><b>${montantAffiche(kept)}</b><span>gardé</span></div></div></div>`;
+  <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length > 1 ? 's' : ''}</span></div><div><b>${donnees.items.filter(i => etatArticle(i) === 'boutique').length}</b><span>en boutique</span></div><div><b>${montantAffiche(kept)}</b><span>pour vous</span></div></div></div>`;
 }
 const ETATS_FILTRE = [
   ['boutique', 'En boutique'],
