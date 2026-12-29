@@ -260,7 +260,7 @@ function popupActions(all) {
         excelSelection(l);
       };
       p.querySelector('[data-a=sold]').onclick = () => {
-        show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i, k) => `<div class="kv" style="align-items:center"><span><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${prixVente(i)}" aria-label="Prix de ${echapperHtml(i.code)}" style="width:96px;min-height:44px;text-align:right"><span>₪</span></span></div>`).join('')}
+        show(`<p style="font-weight:600;margin:0 0 6px">Prix de vente</p>${l.map((i, k) => `<div class="kv" style="align-items:center"><span><b>${echapperHtml(i.code)}</b> · ${echapperHtml(i.libelle)}</span><span style="display:flex;align-items:center;gap:6px"><input data-k="${k}" type="number" inputmode="numeric" value="${prixVente(i)}" aria-label="Prix de ${echapperHtml(i.code)}" class="casePrix"><span>₪</span></span></div>`).join('')}
       <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700"><span>Total</span><span class="nw" id="tot"></span></div>
       <p class="small mute">${pl(n, 'Vendue', 'Vendues')} aujourd'hui.</p>
       <div class="btnrow" style="margin-top:14px"><button class="btn" id="ok">${pl(n, 'Marquer vendue', 'Marquer les ' + n + ' vendues')}</button></div>`);

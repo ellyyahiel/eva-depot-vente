@@ -2358,3 +2358,14 @@ label.rgr {
 .duTitre button {
   flex: none;
 }
+
+/* Select → Vendues au prix affiché : cases des prix en carré arrondi, moins grosses (29 déc.) */
+.pop input.casePrix {
+  width: calc(3.2em + 33px); /* 84 px ; plus large si le texte est agrandi */
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-align: right;
+}
