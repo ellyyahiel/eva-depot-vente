@@ -4,8 +4,10 @@
  */
 
 /* ---------- Déposantes ---------- */
+const triDeposantes = () => (donnees.settings.sort === 'bag' ? 'bag' : 'az');
 function pageDeposantes() {
-  const sort = donnees.settings.sort || 'pay';
+  /* deux façons de ranger (29 déc.) : A → Z (par défaut) ou « Dernier arrivage » (dernière valise en haut) */
+  const sort = triDeposantes();
   const old = new Date();
   old.setDate(old.getDate() - 90);
   const oldIso =
@@ -13,14 +15,9 @@ function pageDeposantes() {
   const lastBag = id => articlesDe(id).reduce((m, i) => (i.ajoute > m ? i.ajoute : m), '');
   const byName = (a, b) => a.prenom.localeCompare(b.prenom, 'fr');
   const list = [...donnees.deps].sort(
-    sort === 'az'
-      ? byName
-      : sort === 'bag'
-        ? (a, b) => lastBag(b.id).localeCompare(lastBag(a.id)) || byName(a, b)
-        : (a, b) =>
-            (resteDu(b.id) > 0) - (resteDu(a.id) > 0) ||
-            resteDu(b.id) - resteDu(a.id) ||
-            byName(a, b),
+    sort === 'bag'
+      ? (a, b) => lastBag(b.id).localeCompare(lastBag(a.id)) || byName(a, b)
+      : byName,
   );
   const stock = donnees.items.length,
     tot = donnees.deps.reduce((s, d) => s + resteDu(d.id), 0);
@@ -31,7 +28,7 @@ function pageDeposantes() {
     <button class="stat" id="goPay"><b>${montantAffiche(tot)}</b><span class="l">à reverser ›</span></button>
   </div>
   <div class="qsort"><input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
-  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="pay">À payer d'abord</option><option value="bag">Dernière valise</option></select></div></div>
+  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="bag">Dernier arrivage</option></select></div></div>
   <div id="dl">${list
     .map(d => {
       const it = articlesDe(d.id),
@@ -57,7 +54,7 @@ branchements.deps = r => {
     );
   };
   const srt = r.querySelector('#srt');
-  srt.value = donnees.settings.sort || 'pay';
+  srt.value = triDeposantes();
   srt.onchange = () => {
     donnees.settings.sort = srt.value;
     enregistrerDonnees();

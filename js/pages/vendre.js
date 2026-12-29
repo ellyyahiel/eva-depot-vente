@@ -101,7 +101,7 @@ function popupVendre(itemId, edit) {
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
   <label>Date de la vente</label>
-  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">${date === aujourdhui() ? "✓ Aujourd'hui" : '✓ ' + dateCourte(date)}</span><button type="button" class="icobtn" id="sdBtn" aria-label="Choisir une autre date" aria-expanded="false">${ICONES.cal}</button></div><div id="sdCal"></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">${date === aujourdhui() ? "Aujourd'hui" : dateCourte(date)}</span><button type="button" class="icobtn rond" id="sdBtn" aria-label="Choisir une autre date" aria-expanded="false">${ICONES.cal}</button></div><div id="sdCal"></div>
   <div class="btnrow" style="margin-top:20px"><button class="btn" id="sv">${V ? 'Enregistrer les changements' : 'Marquer comme vendu'}</button></div>`,
     (p, close) => {
       const sp = p.querySelector('#sp'),
@@ -142,7 +142,7 @@ function popupVendre(itemId, edit) {
         ouvrirCalendrier(p.querySelector('#sdCal'), p.querySelector('#sdBtn'), date, v => {
           date = v;
           p.querySelector('#dchip').textContent =
-            date === aujourdhui() ? "✓ Aujourd'hui" : '✓ ' + dateCourte(date);
+            date === aujourdhui() ? "Aujourd'hui" : dateCourte(date);
         });
       p.querySelector('#sv').onclick = () => {
         i.vendu = { date, prix, pct, part, estime: est };

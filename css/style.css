@@ -1153,10 +1153,18 @@ textarea {
 .recapblk {
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
 }
+/* date de la vente : la date et le calendrier ont le même contour et la même hauteur (29 déc.) */
 #dchip {
   border-radius: 30px;
-  border-width: 1px;
-  padding: 4px 13px;
+  min-height: 44px;
+  padding: 4px 16px;
+}
+.icobtn.rond {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
 }
 .ltab {
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
