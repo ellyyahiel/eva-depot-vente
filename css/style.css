@@ -2494,3 +2494,14 @@ label.rgr {
 .ov.remonte:not(.topsheet) .pop {
   transform: translateY(-100vh);
 }
+
+/* fenêtre d'un article : « Rendre à … » et « Supprimer », sous « Marquer comme vendu » (29 déc.) */
+.horsVente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+}
+.horsVente .lnk {
+  min-height: 44px;
+}
