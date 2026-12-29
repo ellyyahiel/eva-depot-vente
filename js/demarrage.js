@@ -105,16 +105,32 @@ try {
   ) {
     /* nouvelle version installée en arrière-plan : on recharge une fois pour l'afficher */
     const avait = !!navigator.serviceWorker.controller;
-    let recharge = false;
+    let recharge = false,
+      prete = false; /* une nouvelle version attend d'être affichée */
+    const afficherNouvelle = () => {
+      if (!prete || recharge || saisieEnCours() || document.querySelector('.ov')) return;
+      recharge = true;
+      location.reload();
+    };
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (avait && !recharge && !saisieEnCours()) {
-        recharge = true;
-        location.reload();
-      }
+      prete = avait;
+      afficherNouvelle();
     });
     navigator.serviceWorker
       .register('sw.js')
-      .then(r => r.update())
+      .then(r => {
+        r.update().catch(() => {});
+        /* quand on revient dans l'appli sans l'avoir fermée : on affiche la version qui attend,
+           et on regarde s'il y en a une plus récente (une fois par minute au plus) — 29 déc. */
+        let dernier = Date.now();
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) return;
+          afficherNouvelle();
+          if (Date.now() - dernier < 60000) return;
+          dernier = Date.now();
+          r.update().catch(() => {});
+        });
+      })
       .catch(() => {});
   }
 } catch (e) {}

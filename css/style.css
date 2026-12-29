@@ -571,6 +571,7 @@ nav.tabs svg.i {
 }
 .kv {
   display: flex;
+  align-items: center; /* le mot et son montant sur la même ligne, même si le montant est plus gros (29 déc.) */
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
