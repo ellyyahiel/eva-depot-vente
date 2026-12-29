@@ -2520,3 +2520,63 @@ label.rgr {
   font-weight: 400;
   white-space: nowrap;
 }
+
+/* « Voir toute la fiche » (29 déc.) */
+.tfs {
+  margin: 0 0 16px;
+}
+.tfs .lnk {
+  position: relative;
+}
+.tfs .lnk::after {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+.tfdu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.tfl {
+  min-height: 76px;
+}
+.tfl svg.i {
+  flex: none;
+  color: var(--mute);
+}
+.tfi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.tfv {
+  color: var(--link);
+  font-weight: 400;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.horsVente a.lnk {
+  display: inline-flex;
+  align-items: center;
+}
+.tfdu > .grow {
+  flex: 1;
+}
+.tfdu .money {
+  margin: 0;
+  text-align: left;
+}

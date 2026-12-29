@@ -24,6 +24,7 @@ js/                   le fonctionnement, un fichier par sujet
   pages/                une page ou une pop-up par fichier
     deposantes.js         accueil : liste des déposantes
     fiche.js              fiche d'une déposante
+    toute-la-fiche.js     « Voir toute la fiche » : ce qu'on lui doit, paiements, achats, coordonnées
     achats.js             achats en boutique
     articles.js           onglet Articles, filtres, ventes du mois
     vendre.js             pop-up Vendre

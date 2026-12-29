@@ -13,16 +13,13 @@ function pageFiche(id) {
   const shown = it.filter(
     i => filtresFiche.show === 'all' || (filtresFiche.show === 'stock' ? estEnStock(i) : i.vendu),
   );
-  const sp = totalAchats(id),
-    extra = donnees.achats.filter(a => a.buyerId === id).reduce((s, a) => s + a.extra, 0);
   return `<h1>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</h1>
   <p class="mute small ficheSub">${echapperHtml(d.code)} · ${echapperHtml(d.pays)} · ${{ fr: 'Français', en: 'English', he: 'עברית' }[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
   <div class="blk moneyblk">${resteDuMoisPasses(id) > 0 ? `<button type="button" class="pointRouge" id="pasPayee" aria-label="Attention, ${echapperHtml(d.prenom)} n'a pas été payée"></button>` : ''}
     <div class="duTitre"><span>À reverser à ${echapperHtml(d.prenom)} en ${NOMS_MOIS[new Date().getMonth()]}</span>${boutonOeil()}</div>
     <div class="money">${montantAffiche(resteDu(id))}</div>
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${montantAffiche(sold.reduce((s, i) => s + i.vendu.prix, 0))}</div>
-    <div style="margin-top:3px"><button class="lnk" id="achats">${sp || extra ? montantAffiche(sp + extra) + ' dépensés en boutique' : 'Aucun achat en boutique'}</button></div>
-    <div style="margin-top:3px"><button class="lnk" id="paiementsMois">Voir ses paiements</button></div>
+    <div style="margin-top:3px"><button class="lnk" id="touteFiche">Voir toute la fiche</button></div>
   </div>
   ${outilsArticles()}
   <div class="filters">
@@ -92,8 +89,7 @@ branchements.fiche = r => {
     afficher();
   };
   brancherArticles(r, popupVendre);
-  r.querySelector('#achats').onclick = () => popupAchats(id);
-  r.querySelector('#paiementsMois').onclick = () => popupPaiementsMois(id);
+  r.querySelector('#touteFiche').onclick = () => allerA({ tab: vue.tab, fiche: id, page: 'toute' });
   r.querySelector('#pr').onclick = () =>
     popupEtiquettes(articlesDe(id).filter(i => etatArticle(i) === 'boutique'));
   r.querySelector('#xlOne').onclick = () => popupEnvoyerFiche(deposante(id));
