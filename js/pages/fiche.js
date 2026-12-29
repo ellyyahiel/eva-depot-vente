@@ -17,8 +17,7 @@ function pageFiche(id) {
     extra = donnees.achats.filter(a => a.buyerId === id).reduce((s, a) => s + a.extra, 0);
   return `<h1>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</h1>
   <p class="mute small ficheSub">${echapperHtml(d.code)} · ${echapperHtml(d.pays)} · ${{ fr: 'Français', en: 'English', he: 'עברית' }[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
-  ${resteDuMoisPasses(id) > 0 ? `<button type="button" class="pasPayee" id="pasPayee">Attention, ${echapperHtml(d.prenom)} n'a pas été payée</button>` : ''}
-  <div class="blk moneyblk">
+  <div class="blk moneyblk">${resteDuMoisPasses(id) > 0 ? `<button type="button" class="pointRouge" id="pasPayee" aria-label="Attention, ${echapperHtml(d.prenom)} n'a pas été payée"></button>` : ''}
     <div class="duTitre"><span>À reverser à ${echapperHtml(d.prenom)} en ${NOMS_MOIS[new Date().getMonth()]}</span>${boutonOeil()}</div>
     <div class="money">${montantAffiche(resteDu(id))}</div>
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${montantAffiche(sold.reduce((s, i) => s + i.vendu.prix, 0))}</div>
@@ -45,12 +44,42 @@ function tenirSurUneLigne(t) {
   if (taille >= 15) t.style.fontSize = taille + 'px';
   else t.style.whiteSpace = 'normal';
 }
+/* point rouge dans l'angle du cadre : un mois terminé n'a pas été payé (29 déc.).
+   En décembre, il prévient pour novembre ; pour décembre, il attend janvier. */
+function popupPasPayee(d) {
+  const annee = String(new Date().getFullYear());
+  const mois = resteDuParMois(d.id)
+    .map(([m]) => m)
+    .filter(m => m < moisActuel())
+    .map(m => {
+      const [y, k] = m.split('-');
+      return NOMS_MOIS[+k - 1] ? NOMS_MOIS[+k - 1] + (y !== annee ? ' ' + y : '') : '';
+    })
+    .filter(Boolean);
+  const de = m => (/^[ao]/.test(m) ? "d'" : 'de ') + m;
+  const quand = !mois.length
+    ? ''
+    : mois.length === 1
+      ? ' pour son mois ' + de(mois[0])
+      : ' pour ses mois ' + mois.slice(0, -1).map(de).join(', ') + ' et ' + de(mois[mois.length - 1]);
+  ouvrirPopup(
+    `<h2>Attention</h2><p>${echapperHtml(d.prenom)} n'a pas été payée${quand}.</p>
+    <div class="kv"><span>À payer</span><b>${formatShekels(resteDuMoisPasses(d.id))}</b></div>
+    <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
+    (p, close) => {
+      p.querySelector('#ok').onclick = () => {
+        close();
+        noterPaiement(d, resteDuMoisPasses(d.id));
+      };
+    },
+  );
+}
 branchements.fiche = r => {
   const id = vue.fiche,
     d = deposante(id);
   tenirSurUneLigne(r.querySelector('.duTitre span'));
   const pp = r.querySelector('#pasPayee');
-  if (pp) pp.onclick = () => popupPayer(d, resteDuMoisPasses(id));
+  if (pp) pp.onclick = () => popupPasPayee(d);
   r.querySelector('#fs').value = filtresFiche.show;
   r.querySelector('#fs').onchange = e => {
     filtresFiche.show = e.target.value;

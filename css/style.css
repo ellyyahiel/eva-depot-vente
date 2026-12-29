@@ -2397,20 +2397,36 @@ label.rgr {
   color: var(--mute);
 }
 
-/* fiche : pastille « Attention, … n'a pas été payée » (un mois terminé reste à payer) — 29 déc. */
-.pasPayee {
-  display: inline-block;
-  max-width: 100%;
-  min-height: 44px;
-  margin: 0 0 12px;
-  padding: 8px 16px;
+/* fiche : point rouge accroché à l'angle du cadre quand un mois terminé n'a pas été payé (29 déc.) */
+.moneyblk {
+  position: relative;
+}
+.pointRouge {
+  position: absolute;
+  top: -22px;
+  right: -22px;
+  width: 44px; /* zone de toucher ; le rond dessiné fait 20 px */
+  height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: 22px;
-  background: var(--dueBg);
-  color: #8a4f1c;
-  font: inherit;
-  font-size: 0.94rem;
-  font-weight: 600;
-  text-align: left;
+  background: none;
   cursor: pointer;
+}
+.pointRouge::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid #fff;
+}
+/* les menus et calendriers ouverts passent toujours devant les listes (29 déc.) */
+#dl,
+#pcs {
+  isolation: isolate;
+  z-index: 0;
+}
+.qsort {
+  position: relative;
+  z-index: 5;
 }
