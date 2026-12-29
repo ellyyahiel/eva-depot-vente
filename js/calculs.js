@@ -64,6 +64,14 @@ function resteDuParMois(id) {
   }
   return ks.filter(k => m[k] > 0).map(k => [k, Math.round(m[k])]);
 }
+/* ce qui n'a pas été payé pour les mois déjà terminés (0 si tout est réglé) : pastille de la fiche (29 déc.) */
+const resteDuMoisPasses = id =>
+  Math.min(
+    resteDu(id),
+    resteDuParMois(id)
+      .filter(([mois]) => mois < moisActuel())
+      .reduce((s, [, m]) => s + m, 0),
+  );
 /* pas affichée pour l'instant (14 déc. : Eva paie toujours à temps) ; gardée pour un futur rappel */
 function phraseResteDu(id) {
   const L = resteDuParMois(id),

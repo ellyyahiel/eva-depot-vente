@@ -31,6 +31,21 @@ function pagePaiements() {
       : '<p class="mute" style="margin-top:16px">Rien à payer pour l\'instant.</p>'
   }`;
 }
+/* noter qu'une déposante a été payée (page Paiements, et pastille « n'a pas été payée » de sa fiche) */
+function popupPayer(d, montant) {
+  ouvrirPopup(
+    `<h2>Payer ${echapperHtml(d.prenom)}</h2><div class="kv"><span>Montant</span><b>${formatShekels(montant)}</b></div>${montant === resteDu(d.id) ? `<p class="mute">Une fois payée, ${echapperHtml(d.prenom)} passe en ✓ vert.</p>` : ''}<div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
+    (p, close) => {
+      p.querySelector('#ok').onclick = () => {
+        donnees.paiements.push({ id: nouvelId(), depId: d.id, montant, date: aujourdhui() });
+        enregistrerDonnees();
+        close();
+        afficher();
+        messageBref(d.prenom + ' est payée');
+      };
+    },
+  );
+}
 branchements.paiements = r => {
   r.querySelectorAll('[data-dep]').forEach(
     b => (b.onclick = () => allerA({ tab: 'pay', fiche: b.dataset.dep })),
@@ -38,25 +53,8 @@ branchements.paiements = r => {
   r.querySelectorAll('[data-pay]').forEach(
     b =>
       (b.onclick = () => {
-        const d = deposante(b.dataset.pay),
-          o = resteDu(d.id);
-        ouvrirPopup(
-          `<h2>Payer ${echapperHtml(d.prenom)}</h2><div class="kv"><span>Montant</span><b>${formatShekels(o)}</b></div><p class="mute">Une fois payée, ${echapperHtml(d.prenom)} passe en ✓ vert.</p><div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
-          (p, close) => {
-            p.querySelector('#ok').onclick = () => {
-              donnees.paiements.push({
-                id: nouvelId(),
-                depId: d.id,
-                montant: o,
-                date: aujourdhui(),
-              });
-              enregistrerDonnees();
-              close();
-              afficher();
-              messageBref(d.prenom + ' est payée');
-            };
-          },
-        );
+        const d = deposante(b.dataset.pay);
+        popupPayer(d, resteDu(d.id));
       }),
   );
   r.querySelector('#recap').onclick = () =>

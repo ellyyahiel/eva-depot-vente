@@ -17,6 +17,7 @@ function pageFiche(id) {
     extra = donnees.achats.filter(a => a.buyerId === id).reduce((s, a) => s + a.extra, 0);
   return `<h1>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</h1>
   <p class="mute small ficheSub">${echapperHtml(d.code)} · ${echapperHtml(d.pays)} · ${{ fr: 'Français', en: 'English', he: 'עברית' }[d.langue]} · <button class="lnk small" id="edit">Modifier</button></p>
+  ${resteDuMoisPasses(id) > 0 ? `<button type="button" class="pasPayee" id="pasPayee">Attention, ${echapperHtml(d.prenom)} n'a pas été payée</button>` : ''}
   <div class="blk moneyblk">
     <div class="duTitre"><span>À reverser à ${echapperHtml(d.prenom)} en ${NOMS_MOIS[new Date().getMonth()]}</span>${boutonOeil()}</div>
     <div class="money">${montantAffiche(resteDu(id))}</div>
@@ -48,6 +49,8 @@ branchements.fiche = r => {
   const id = vue.fiche,
     d = deposante(id);
   tenirSurUneLigne(r.querySelector('.duTitre span'));
+  const pp = r.querySelector('#pasPayee');
+  if (pp) pp.onclick = () => popupPayer(d, resteDuMoisPasses(id));
   r.querySelector('#fs').value = filtresFiche.show;
   r.querySelector('#fs').onchange = e => {
     filtresFiche.show = e.target.value;
