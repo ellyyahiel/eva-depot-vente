@@ -1,6 +1,6 @@
 /*
  * articles.js
- * Onglet Articles : recherche, liste rangée par groupes, mode Sélectionner, bloc des ventes du mois, volet des filtres (type, marque, état).
+ * Onglet Articles : recherche, liste rangée par groupes, mode Sélectionner, bloc des ventes du mois, panneau « Filtres » (déposantes, état, type, marque, tri).
  */
 
 /* ---------- Recherche ---------- */
@@ -32,7 +32,8 @@ const ligneResultat = (
    on coche, on efface, et les pièces déjà cochées restent cochées. */
 let selection = { on: false, ids: new Set(), q: '' };
 let articlesAffiches = [];
-let filtresArticles = { show: 'all', mode: 'list', f: { etat: [], type: [], marque: [] } };
+const FILTRES_VIDES = () => ({ dep: [], etat: [], type: [], marque: [], tri: '' });
+let filtresArticles = { show: 'all', mode: 'list', f: FILTRES_VIDES() };
 function filtrerArticles(list, q) {
   q = q.trim();
   if (!q) return null;
@@ -610,31 +611,62 @@ const ETATS_FILTRE = [
   ['sold', 'Vendu'],
   ['out', 'Retiré'],
 ];
-function correspondFiltres(i, F, skip) {
+/* « Trier par » : sans choix, les articles sont rangés par code.
+   Les articles venus des anciens Excel n'ont pas de date d'ajout : ils comptent comme les plus anciens. */
+const TRIS = [
+  ['prixMoins', 'Prix croissant'],
+  ['prixPlus', 'Prix décroissant'],
+  ['recent', 'Plus récentes'],
+  ['ancien', 'Plus anciennes'],
+];
+const prixAffiche = i => (i.vendu ? i.vendu.prix : prixVente(i)) || 0;
+function comparerArticles(tri) {
+  const parCode = (a, b) => a.code.localeCompare(b.code, 'fr', { numeric: true });
+  const date = i => i.ajoute || '';
+  const ordre = {
+    prixMoins: (a, b) => prixAffiche(a) - prixAffiche(b),
+    prixPlus: (a, b) => prixAffiche(b) - prixAffiche(a),
+    recent: (a, b) => date(b).localeCompare(date(a)),
+    ancien: (a, b) => date(a).localeCompare(date(b)),
+  }[tri];
+  return (a, b) => (ordre && ordre(a, b)) || parCode(a, b);
+}
+function correspondFiltres(i, F) {
   return (
-    (skip === 'etat' || !F.etat.length || F.etat.some(k => correspondEtat(i, k))) &&
-    (skip === 'type' || !F.type.length || F.type.includes(typeArticle(i))) &&
-    (skip === 'marque' || !F.marque.length || F.marque.includes(marqueArticle(i) || 'Autre'))
+    (!F.dep.length || F.dep.includes(i.depId)) &&
+    (!F.etat.length || F.etat.some(k => correspondEtat(i, k))) &&
+    (!F.type.length || F.type.includes(typeArticle(i))) &&
+    (!F.marque.length || F.marque.includes(marqueArticle(i) || 'Autre'))
   );
+}
+/* seulement « Vendu » : on ne montre que les ventes du mois choisi en haut de la page */
+const seulementVendus = F => F.etat.length === 1 && F.etat[0] === 'sold';
+function articlesFiltres(F) {
+  const R = bornesMois(moisChoisiArticles());
+  return donnees.items
+    .filter(i => correspondFiltres(i, F) && (!seulementVendus(F) || venduDansPeriode(i, R)))
+    .sort(comparerArticles(F.tri));
 }
 function nombreFiltres() {
   const F = filtresArticles.f;
-  return F.etat.length + F.type.length + F.marque.length;
+  return F.dep.length + F.etat.length + F.type.length + F.marque.length;
 }
 function pageArticles() {
   const R = bornesMois(moisChoisiArticles()),
     F = filtresArticles.f,
-    onlySold = F.etat.length === 1 && F.etat[0] === 'sold';
-  const list = donnees.items
-    .filter(i => correspondFiltres(i, F) && (!onlySold || venduDansPeriode(i, R)))
-    .sort((a, b) => a.code.localeCompare(b.code, 'fr', { numeric: true }));
+    onlySold = seulementVendus(F);
+  /* une déposante supprimée entre-temps ne reste pas dans les filtres */
+  F.dep = F.dep.filter(id => deposante(id));
+  const list = articlesFiltres(F);
   const n = list.length,
     k = nombreFiltres(),
     soldN = list.filter(i => i.vendu).length;
   const chips = [
+    ...F.dep.map(v => ['dep', v, deposante(v).prenom]),
     ...F.etat.map(v => ['etat', v, (ETATS_FILTRE.find(x => x[0] === v) || [, v])[1]]),
     ...F.type.map(v => ['type', v, v]),
     ...F.marque.map(v => ['marque', v, v]),
+    ...(F.tri ? [['tri', F.tri, TRIS.find(x => x[0] === F.tri)[1]]] : []),
   ];
   return `<h1>Articles</h1>
   ${blocVentes()}
@@ -646,107 +678,150 @@ function pageArticles() {
   ${n ? '' : '<p class="mute">Aucun article ici pour l\'instant.</p>'}
   ${listeArticles(list, filtresArticles.mode, true, F.etat.length !== 1)}${barreSelection()}`;
 }
-function voletFiltres(onDone) {
+/* Panneau « Filtres » (Figma, section 6 · Articles) : rien ne change dans la liste avant « Voir les N articles » */
+function popupFiltres(onDone) {
   const F = JSON.parse(JSON.stringify(filtresArticles.f));
-  const ov = document.createElement('div');
-  ov.className = 'ffvoile';
-  const v = document.createElement('div');
-  v.className = 'ffvolet';
-  v.setAttribute('role', 'dialog');
-  v.setAttribute('aria-label', 'Filtres');
-  const groups = () => [
-    ['etat', 'Où il est', ETATS_FILTRE.map(([k, l]) => [k, l])],
-    ['type', 'Type de vêtement', null],
-    ['marque', 'Marque', null],
-  ];
-  const paint = () => {
-    const html = groups()
-      .map(([g, t, fixed]) => {
-        const base = donnees.items.filter(i => correspondFiltres(i, F, g));
-        let vals;
-        if (fixed)
-          vals = fixed.map(([k, l]) => [k, l, base.filter(i => correspondEtat(i, k)).length]);
-        else {
-          const m = {},
-            kx = i => (g === 'type' ? typeArticle(i) : marqueArticle(i) || 'Autre');
-          donnees.items.forEach(i => {
-            m[kx(i)] = m[kx(i)] || 0;
-          });
-          base.forEach(i => {
-            m[kx(i)]++;
-          });
-          if (g === 'marque' && !('Autre' in m)) m['Autre'] = 0;
-          vals = Object.keys(m)
-            .sort(
-              (a, b) =>
-                (a === 'Autre') - (b === 'Autre') || m[b] - m[a] || a.localeCompare(b, 'fr'),
-            )
-            .map(x => [x, x, m[x]]);
-        }
-        if (!vals.length) return '';
-        return `<div class="ffg"><p class="fflab">${t}</p><div class="ffpp">${vals.map(([k, l, c]) => `<button type="button" class="ffp${F[g].includes(k) ? ' on' : ''}${c ? '' : ' zero'}" data-g="${g}" data-k="${echapperHtml(k)}" aria-pressed="${F[g].includes(k)}">${echapperHtml(l)}<i>${c}</i></button>`).join('')}</div></div>`;
+  const deps = [...donnees.deps]
+    .sort((a, b) => (a.prenom + ' ' + a.nom).localeCompare(b.prenom + ' ' + b.nom, 'fr'))
+    .map(d => [d.id, (d.prenom + ' ' + (d.nom || '')).trim()]);
+  const presents = (cle, ordre) =>
+    [...new Set(donnees.items.map(cle))]
+      .sort(
+        (a, b) => (a === 'Autre') - (b === 'Autre') || (ordre ? ordre(a, b) : a.localeCompare(b, 'fr')),
+      )
+      .map(x => [x, x]);
+  const rang = t => TYPES.findIndex(x => x[0] === t);
+  const types = presents(typeArticle, (a, b) => rang(a) - rang(b)),
+    marques = presents(i => marqueArticle(i) || 'Autre');
+  const pastilles = (g, vals) =>
+    `<div class="ffpp">${vals
+      .map(([k, l]) => {
+        const on = g === 'tri' ? F.tri === k : F[g].includes(k);
+        return `<button type="button" class="ffp${on ? ' on' : ''}" data-g="${g}" data-k="${echapperHtml(k)}" aria-pressed="${on}">${echapperHtml(l)}</button>`;
       })
-      .join('');
-    const nOk = donnees.items.filter(i => correspondFiltres(i, F)).length;
-    v.innerHTML = `<div class="ffpoig"></div><div class="fftete"><h2>Filtres</h2><button type="button" class="lnk" id="ffClr">Tout effacer</button></div><div class="ffcorps">${html}</div><button type="button" class="btn ffvoir" id="ffOk">${nOk ? 'Voir ' + (nOk > 1 ? 'les ' + nOk + ' articles' : "l'article") : 'Aucun article'}</button>`;
-    v.querySelectorAll('[data-k]').forEach(
-      b =>
-        (b.onclick = () => {
-          const g = b.dataset.g,
-            k = b.dataset.k,
-            a = F[g];
-          const ix = a.indexOf(k);
-          ix < 0 ? a.push(k) : a.splice(ix, 1);
-          paint();
-        }),
-    );
-    v.querySelector('#ffClr').onclick = () => {
-      F.etat = [];
-      F.type = [];
-      F.marque = [];
-      paint();
+      .join('')}</div>`;
+  const champ = (g, texte) =>
+    `<button type="button" class="ffchamp" data-menu="${g}" aria-haspopup="dialog"><span>${echapperHtml(texte)}</span>${ICONES.chev}</button>`;
+  const groupe = (titre, html) => `<div class="ffg"><p class="fflab">${titre}</p>${html}</div>`;
+  ouvrirPopup('<h2>Filtres</h2><div id="ffc"></div>', (p, close) => {
+    p.classList.add('ffpop');
+    const paint = () => {
+      const n = articlesFiltres(F).length;
+      p.querySelector('#ffc').innerHTML =
+        groupe(
+          'Déposante',
+          champ(
+            'dep',
+            F.dep.map(id => deposante(id).prenom).join(', ') || 'Toutes les déposantes',
+          ),
+        ) +
+        groupe('Où il est', pastilles('etat', ETATS_FILTRE)) +
+        (types.length ? groupe('Type', pastilles('type', types)) : '') +
+        (marques.length
+          ? groupe('Marque', champ('marque', F.marque.join(', ') || 'Toutes les marques'))
+          : '') +
+        groupe('Trier par', pastilles('tri', TRIS)) +
+        `<div class="ffbas"><button type="button" class="lnk" id="ffClr">Tout effacer</button><button type="button" class="btn" id="ffOk">${n ? 'Voir ' + (n > 1 ? 'les ' + n + ' articles' : "l'article") : 'Aucun article'}</button></div>`;
+      p.querySelectorAll('.ffp').forEach(
+        b =>
+          (b.onclick = () => {
+            const g = b.dataset.g,
+              k = b.dataset.k;
+            if (g === 'tri') F.tri = F.tri === k ? '' : k;
+            else basculer(F[g], k);
+            paint();
+          }),
+      );
+      p.querySelectorAll('.ffchamp').forEach(
+        b =>
+          (b.onclick = () =>
+            b.dataset.menu === 'dep'
+              ? menuCocher(b, deps, F.dep, 'Chercher une déposante', 'Toutes les déposantes', paint)
+              : menuCocher(b, marques, F.marque, 'Chercher une marque', 'Toutes les marques', paint)),
+      );
+      p.querySelector('#ffClr').onclick = () => {
+        Object.assign(F, FILTRES_VIDES());
+        paint();
+      };
+      p.querySelector('#ffOk').onclick = () => {
+        filtresArticles.f = F;
+        filtresArticles.show = F.etat.length === 1 ? F.etat[0] : 'all';
+        close();
+        onDone();
+      };
     };
-    v.querySelector('#ffOk').onclick = () => {
-      filtresArticles.f = F;
-      filtresArticles.show = F.etat.length === 1 ? F.etat[0] : 'all';
-      close();
-      onDone();
-    };
-  };
-  const close = () => {
-    ov.remove();
-    v.remove();
-    document.body.classList.remove('ffopen');
-  };
-  ov.onclick = close;
-  document.body.append(ov, v);
-  document.body.classList.add('ffopen');
-  paint();
-  let y0 = null;
-  v.addEventListener(
-    'touchstart',
-    e => {
-      if (e.target.closest('.ffpoig,.fftete')) y0 = e.touches[0].clientY;
-    },
-    { passive: true },
-  );
-  v.addEventListener('touchend', e => {
-    if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) close();
-    y0 = null;
+    paint();
   });
+}
+const basculer = (liste, k) => {
+  const ix = liste.indexOf(k);
+  ix < 0 ? liste.push(k) : liste.splice(ix, 1);
+};
+/* Menu à cocher (plusieurs choix) : recherche, « Toutes… », une case carrée par ligne, « Terminé ».
+   « choisis » est modifié directement ; liste vide = tout. */
+function menuCocher(bouton, vals, choisis, chercher, toutes, onChange) {
+  const pop = bouton.closest('.pop'),
+    fond = document.createElement('div');
+  fond.className = 'ffmfond';
+  const ligne = (k, l) =>
+    `<button type="button" class="ffl" role="checkbox" data-k="${echapperHtml(k)}"><span class="ffcase" aria-hidden="true">✓</span><span>${echapperHtml(l)}</span></button>`;
+  fond.innerHTML = `<div class="ffmenu" role="dialog" aria-label="${toutes}"><input type="search" placeholder="${chercher}" aria-label="${chercher}" autocomplete="off">
+    <div class="ffliste">${ligne('', toutes)}<div class="fftrait"></div>${vals.map(([k, l]) => ligne(k, l)).join('')}<p class="mute" hidden>Rien trouvé. Essayez un autre mot.</p></div>
+    <div class="ffmbas"><button type="button" class="btn">Terminé</button></div></div>`;
+  const menu = fond.firstChild,
+    lignes = [...menu.querySelectorAll('.ffl')];
+  const cocher = () =>
+    lignes.forEach(b => {
+      const on = b.dataset.k ? choisis.includes(b.dataset.k) : !choisis.length;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on);
+    });
+  lignes.forEach(
+    b =>
+      (b.onclick = () => {
+        b.dataset.k ? basculer(choisis, b.dataset.k) : choisis.splice(0);
+        cocher();
+        onChange();
+      }),
+  );
+  menu.querySelector('input').oninput = e => {
+    const mots = normaliser(e.target.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    lignes.forEach(b => {
+      const t = normaliser(b.textContent);
+      const ok = b.dataset.k ? mots.every(m => t.includes(m)) : !mots.length;
+      b.hidden = !ok;
+      if (ok) n++;
+    });
+    menu.querySelector('.fftrait').hidden = !!mots.length;
+    menu.querySelector('.ffliste p').hidden = n > 0;
+  };
+  const fermer = () => fond.remove();
+  fond.onclick = e => {
+    if (e.target === fond) fermer();
+  };
+  menu.querySelector('.btn').onclick = fermer;
+  pop.parentNode.appendChild(fond);
+  cocher();
+  /* juste sous la case touchée, sans jamais dépasser de l'écran */
+  const c = bouton.getBoundingClientRect(),
+    q = pop.getBoundingClientRect();
+  menu.style.left = q.left + 16 + 'px';
+  menu.style.width = q.width - 32 + 'px';
+  menu.style.top =
+    Math.max(12, Math.min(c.bottom + 8, window.innerHeight - menu.offsetHeight - 12)) + 'px';
 }
 branchements.pieces = r => {
   r.querySelector('#fBtn').onclick = e => {
     e.preventDefault();
     e.stopPropagation();
-    voletFiltres(afficher);
+    popupFiltres(afficher);
   };
   r.querySelectorAll('.fchip').forEach(
     c =>
       (c.onclick = () => {
-        const a = filtresArticles.f[c.dataset.g],
-          ix = a.indexOf(c.dataset.v);
-        if (ix >= 0) a.splice(ix, 1);
+        if (c.dataset.g === 'tri') filtresArticles.f.tri = '';
+        else basculer(filtresArticles.f[c.dataset.g], c.dataset.v);
         filtresArticles.show =
           filtresArticles.f.etat.length === 1 ? filtresArticles.f.etat[0] : 'all';
         afficher();
