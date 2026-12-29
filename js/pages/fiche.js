@@ -63,12 +63,9 @@ function popupPasPayee(d) {
   ouvrirPopup(
     `<h2>Attention</h2><p>${echapperHtml(d.prenom)} n'a pas été payée${quand}.</p>
     <div class="kv"><span>À payer</span><b>${formatShekels(resteDuMoisPasses(d.id))}</b></div>
-    <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
+    ${choixMoyen(d)}<div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
     (p, close) => {
-      p.querySelector('#ok').onclick = () => {
-        close();
-        noterPaiement(d, resteDuMoisPasses(d.id));
-      };
+      demanderMoyen(p, close, d, resteDuMoisPasses(d.id));
     },
   );
 }

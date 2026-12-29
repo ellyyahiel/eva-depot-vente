@@ -34,12 +34,9 @@ function pagePaiements() {
 /* noterPaiement est dans paiements-mois.js */
 function popupPayer(d, montant) {
   ouvrirPopup(
-    `<h2>Payer ${echapperHtml(d.prenom)}</h2><div class="kv"><span>Montant</span><b>${formatShekels(montant)}</b></div><p class="mute">Une fois payée, ${echapperHtml(d.prenom)} passe en ✓ vert.</p><div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
+    `<h2>Payer ${echapperHtml(d.prenom)}</h2><div class="kv"><span>Montant</span><b>${formatShekels(montant)}</b></div><p class="mute">Une fois payée, ${echapperHtml(d.prenom)} passe en ✓ vert.</p>${choixMoyen(d)}<div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
     (p, close) => {
-      p.querySelector('#ok').onclick = () => {
-        close();
-        noterPaiement(d, montant);
-      };
+      demanderMoyen(p, close, d, montant);
     },
   );
 }

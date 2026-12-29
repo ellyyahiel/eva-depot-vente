@@ -2580,3 +2580,11 @@ label.rgr {
   margin: 0;
   text-align: left;
 }
+
+/* « Comment avez-vous payé … ? » : Bit, Espèces, Virement (29 déc.) */
+.moyens {
+  margin-top: 14px;
+}
+.moyens .ffp {
+  min-height: 44px;
+}

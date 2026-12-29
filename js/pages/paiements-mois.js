@@ -10,12 +10,51 @@ function nomDuMois(m, toujoursAnnee) {
   return NOMS_MOIS[+k - 1] + (toujoursAnnee || y !== aujourdhui().slice(0, 4) ? ' ' + y : '');
 }
 
+/* « Comment l'avez-vous payée ? » (29 déc.) : Bit, espèces ou virement */
+const MOYENS = { bit: 'Bit', especes: 'Espèces', virement: 'Virement' };
+const choixMoyen = (d, choisi) => `<div class="moyens"><p class="fflab">Comment avez-vous payé ${echapperHtml(d.prenom)} ?</p>
+  <div class="ffpp" role="radiogroup" aria-label="Moyen de paiement">${Object.entries(MOYENS)
+    .map(
+      ([k, l]) =>
+        `<button type="button" class="ffp${k === choisi ? ' on' : ''}" role="radio" aria-checked="${k === choisi}" data-moyen="${k}">${l}</button>`,
+    )
+    .join('')}</div></div>`;
+function brancherMoyen(p, onChoix) {
+  const B = [...p.querySelectorAll('[data-moyen]')];
+  B.forEach(
+    b =>
+      (b.onclick = () => {
+        B.forEach(x => {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-checked', x === b);
+        });
+        onChoix(b.dataset.moyen);
+      }),
+  );
+}
+/* le bouton « J'ai payé … » reste pâle tant qu'elle n'a pas dit comment */
+function demanderMoyen(p, close, d, montant) {
+  const ok = p.querySelector('#ok');
+  let moyen = '';
+  ok.disabled = true;
+  ok.style.opacity = '.4';
+  brancherMoyen(p, m => {
+    moyen = m;
+    ok.disabled = false;
+    ok.style.opacity = '';
+  });
+  ok.onclick = () => {
+    close();
+    noterPaiement(d, montant, moyen);
+  };
+}
+
 /* noter un paiement : une ligne par mois payé, pour pouvoir corriger chaque mois séparément */
-function noterPaiement(d, montant) {
+function noterPaiement(d, montant, moyen) {
   const avant = donnees.paiements.slice();
   let reste = montant;
   const ajoute = (m, mois) =>
-    donnees.paiements.push({ id: nouvelId(), depId: d.id, montant: m, date: aujourdhui(), ...(mois ? { mois } : {}) });
+    donnees.paiements.push({ id: nouvelId(), depId: d.id, montant: m, date: aujourdhui(), ...(moyen ? { moyen } : {}), ...(mois ? { mois } : {}) });
   resteDuParMois(d.id).forEach(([mois, du]) => {
     const m = Math.min(reste, du);
     if (m > 0) ajoute(m, mois);
@@ -32,7 +71,7 @@ function noterPaiement(d, montant) {
 }
 
 /* change ce qui a été payé pour un seul mois ; les autres mois ne bougent pas */
-function changerPaiementMois(d, mois, montant, date) {
+function changerPaiementMois(d, mois, montant, date, moyen) {
   const r = repartitionPaiements(d.id),
     autres = donnees.paiements.filter(p => p.depId !== d.id),
     vus = new Set(),
@@ -46,7 +85,7 @@ function changerPaiementMois(d, mois, montant, date) {
     if (x.mois !== mois) x.lignes.filter(l => l.p).forEach(l => morceau(l.p, l.montant, x.mois));
   });
   r.enPlus.forEach(l => morceau(l.p, l.montant, undefined));
-  if (montant > 0) siens.push({ id: nouvelId(), depId: d.id, montant, date, mois });
+  if (montant > 0) siens.push({ id: nouvelId(), depId: d.id, montant, date, mois, ...(moyen ? { moyen } : {}) });
   donnees.paiements = [...autres, ...siens];
   /* ses achats en boutique restent sur les mois qu'ils ont déjà réglés */
   donnees.achats = donnees.achats.map(a => {
@@ -57,8 +96,10 @@ function changerPaiementMois(d, mois, montant, date) {
 
 function etatDuMois(x) {
   if (x.reste <= 0) {
-    const dates = x.lignes.filter(l => l.p).map(l => l.p.date).sort();
-    return ['ok', dates.length ? 'Payée le ' + dateCourte(dates[dates.length - 1]) : 'Réglée par ses achats en boutique'];
+    const pays = x.lignes.filter(l => l.p).map(l => l.p),
+      dates = pays.map(p => p.date).sort(),
+      moyens = [...new Set(pays.map(p => MOYENS[p.moyen]).filter(Boolean))].join(' et ');
+    return ['ok', dates.length ? 'Payée le ' + dateCourte(dates[dates.length - 1]) + (moyens ? ' · ' + moyens : '') : 'Réglée par ses achats en boutique'];
   }
   if (x.paye > 0) return ['du', 'Payée en partie · reste ' + formatShekels(x.reste)];
   const reste = x.achats > 0 ? ' · reste ' + formatShekels(x.reste) : '';
@@ -96,7 +137,8 @@ function popupUnMois(id, mois) {
   const d = deposante(id),
     x = repartitionPaiements(id).mois.find(m => m.mois === mois);
   let etat = x.reste <= 0 ? 'tout' : x.paye > 0 ? 'partie' : 'non',
-    date = x.lignes.filter(l => l.p).map(l => l.p.date).sort().pop() || aujourdhui();
+    date = x.lignes.filter(l => l.p).map(l => l.p.date).sort().pop() || aujourdhui(),
+    moyen = x.lignes.filter(l => l.p && l.p.moyen).map(l => l.p.moyen).pop() || '';
   const aPayer = x.du - x.achats,
     solde = deposante(id).solde,
     avecSolde = solde && solde.montant && String(solde.date).slice(0, 7) === mois;
@@ -120,6 +162,7 @@ function popupUnMois(id, mois) {
     </div>
     <div id="pmPartie"><label for="pmMontant">Montant déjà payé (₪)</label><input id="pmMontant" type="number" inputmode="numeric" value="${etat === 'partie' ? x.paye : ''}">
       <p class="small mute" id="pmReste"></p></div>
+    <div id="pmMoyen">${choixMoyen(d, moyen)}</div>
     <div id="pmDate">${ligneDate('Date du paiement', date)}</div>
     <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div></div>`,
     (p, close) => {
@@ -133,7 +176,7 @@ function popupUnMois(id, mois) {
           b.setAttribute('aria-checked', on);
         });
         $('#pmPartie').hidden = etat !== 'partie';
-        $('#pmDate').hidden = etat === 'non';
+        $('#pmDate').hidden = $('#pmMoyen').hidden = etat === 'non';
         $('#dchip').textContent = date === aujourdhui() ? "Aujourd'hui" : dateCourte(date);
         const m = montant(),
           bon = etat !== 'partie' || (m > 0 && m < aPayer);
@@ -150,6 +193,7 @@ function popupUnMois(id, mois) {
           }),
       );
       champ.oninput = peindre;
+      brancherMoyen(p, m => (moyen = m));
       $('#sdBtn').onclick = () =>
         ouvrirCalendrier($('#sdCal'), $('#sdBtn'), date, v => {
           date = v;
@@ -158,7 +202,7 @@ function popupUnMois(id, mois) {
       $('#ok').onclick = () => {
         const avant = donnees.paiements.slice(),
           achatsAvant = donnees.achats.slice();
-        changerPaiementMois(d, mois, montant(), date);
+        changerPaiementMois(d, mois, montant(), date, moyen);
         enregistrerDonnees();
         close();
         afficher();
