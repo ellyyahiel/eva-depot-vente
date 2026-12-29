@@ -29,7 +29,7 @@ function pageFiche(id) {
     <button class="icobtn" id="pr" aria-label="Imprimer des étiquettes" style="color:var(--mute)">${ICONES.print}</button>
     <button class="icobtn" id="xlOne" aria-label="Envoyer sa fiche (Excel ou PDF)" style="color:var(--mute);margin-left:-22px">${ICONES.dl}</button>
     <span style="flex:1"></span>
-    <select id="fm" aria-label="Présentation"><option value="photos">Photos</option><option value="list">Liste</option></select>
+    <button type="button" class="icobtn" id="vueFiche" style="color:var(--mute)" aria-label="${filtresFiche.mode === 'photos' ? 'Voir en liste' : 'Voir en photos'}">${filtresFiche.mode === 'photos' ? ICONES.list : ICONES.grid}</button>
   </div>
   ${shown.length ? '' : '<p class="mute">Aucun vêtement ici pour l\'instant.</p>'}
   ${listeArticles(shown, filtresFiche.mode, false, (filtresFiche.show || 'all') === 'all')}
@@ -49,13 +49,13 @@ branchements.fiche = r => {
     d = deposante(id);
   tenirSurUneLigne(r.querySelector('.duTitre span'));
   r.querySelector('#fs').value = filtresFiche.show;
-  r.querySelector('#fm').value = filtresFiche.mode;
   r.querySelector('#fs').onchange = e => {
     filtresFiche.show = e.target.value;
     afficher();
   };
-  r.querySelector('#fm').onchange = e => {
-    filtresFiche.mode = e.target.value;
+  /* une seule icône, comme sur la page Articles : elle montre la vue où on va (29 déc.) */
+  r.querySelector('#vueFiche').onclick = () => {
+    filtresFiche.mode = filtresFiche.mode === 'photos' ? 'list' : 'photos';
     afficher();
   };
   brancherArticles(r, popupVendre);
