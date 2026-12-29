@@ -98,6 +98,7 @@ function pageBilan() {
   <div class="blk bvous"><span>Pour vous</span><b class="nw">${montantAffiche(vendu - parts)}</b></div>
   <p class="small mute btva">dont TVA (18 %) : ${montantAffiche(Math.round(vendu - vendu / TVA))}</p>
   <h2 class="bh">En boutique</h2>
+  ${kv("Total en boutique aujourd'hui", donnees.items.filter(i => etatArticle(i) === 'boutique').length)}
   ${kv('Articles vendus', ventes.length)}
   ${kv('Articles arrivés', arrives)}
   ${kv('En boutique depuis plus de 3 mois', vieux)}
