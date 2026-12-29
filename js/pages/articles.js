@@ -186,11 +186,8 @@ function brancherArticles(r, open) {
   r.querySelector('#selBtn').onclick = () => {
     selection.on = !selection.on;
     if (!selection.on) selection.ids.clear();
+    /* « Select » n'ouvre pas le clavier : seulement si elle touche la recherche (29 déc.) */
     afficher();
-    if (selection.on) {
-      const p = $('#pq');
-      p && p.focus();
-    }
   };
   box.querySelectorAll('[data-it]').forEach(
     b =>

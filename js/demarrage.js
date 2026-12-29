@@ -96,6 +96,21 @@ new MutationObserver(() => {
   if (synchroOk && !estConnectee()) return pageConnexion();
   if (estConnectee()) lancerSynchroAutomatique();
 })();
+/* clavier : dès qu'elle fait défiler la page pour chercher, le clavier de la recherche se referme.
+   Le mot tapé et les résultats restent (29 déc.) */
+(() => {
+  let y = 0;
+  document.addEventListener('touchstart', e => (y = e.touches[0].clientY), { passive: true });
+  document.addEventListener(
+    'touchmove',
+    e => {
+      const a = document.activeElement;
+      if (!a || a.type !== 'search' || Math.abs(e.touches[0].clientY - y) < 12) return;
+      a.blur();
+    },
+    { passive: true },
+  );
+})();
 try {
   if (
     'serviceWorker' in navigator &&
