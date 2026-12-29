@@ -1,6 +1,7 @@
 /*
  * retour.js
  * Glisser le doigt de gauche à droite, n'importe où sur la page = la flèche retour en haut à gauche (29 déc.).
+ * De droite à gauche = repartir en avant, sauf sur une ligne qui peut être supprimée (là, le geste montre « Supprimer »).
  * C'est la même action que la flèche : pendant une valise pas enregistrée, l'appli demande toujours avant de partir.
  */
 (() => {
@@ -19,7 +20,12 @@
       if (c.closest('input:focus, textarea:focus')) return; /* elle déplace le curseur dans son texte */
       const large = c.closest('.xlwrap');
       if (large && large.scrollLeft > 0) return; /* elle fait glisser le tableau Excel */
-      d = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+      d = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        t: Date.now(),
+        avant: !ligneSupprimable(c) && !(large && large.scrollWidth > large.clientWidth),
+      };
     },
     { passive: true },
   );
@@ -29,10 +35,12 @@
     const f = e.changedTouches[0],
       dx = f.clientX - d.x,
       dy = Math.abs(f.clientY - d.y),
-      duree = Date.now() - d.t;
+      duree = Date.now() - d.t,
+      peutAvancer = d.avant;
     d = null;
-    if (dx < 70 || dy > dx / 2 || duree > 800) return;
+    if (Math.abs(dx) < 70 || dy > Math.abs(dx) / 2 || duree > 800) return;
     if (document.querySelector('.ov')) return;
-    $('#backBtn').click();
+    if (dx > 0) $('#backBtn').click();
+    else if (peutAvancer) quitterValise(avancer);
   });
 })();

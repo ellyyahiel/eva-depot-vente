@@ -6,7 +6,9 @@
 /* ---------- navigation ---------- */
 let vue = { tab: 'deps' };
 let historique = [];
+let suite = []; /* les pages quittées par un retour, pour repartir en avant (29 déc.) */
 function allerA(v, noHist) {
+  if (!noHist) suite = [];
   if (!noHist && JSON.stringify(v) !== JSON.stringify(vue)) {
     historique.push(vue);
     if (historique.length > 30) historique.shift();
@@ -16,6 +18,22 @@ function allerA(v, noHist) {
   vue = v;
   afficher();
   window.scrollTo(0, 0);
+}
+
+/* page précédente / repartir en avant : flèche retour et gestes du doigt */
+function reculer() {
+  const avant = vue;
+  if (historique.length) allerA(historique.pop(), true);
+  else if (vue.fiche || vue.page) allerA({ tab: vue.tab }, true);
+  else return;
+  suite.push(avant);
+}
+function avancer() {
+  let v = suite.pop();
+  while (v && v.fiche && !deposante(v.fiche)) v = suite.pop(); /* déposante supprimée entre-temps */
+  if (!v) return;
+  historique.push(vue);
+  allerA(v, true);
 }
 
 function messageBref(t) {
@@ -58,19 +76,24 @@ function ouvrirPopup(html, mount, top, bloquee) {
     },
     { passive: false },
   );
-  if (top) fermerEnPoussant(ov, close);
+  if (!bloquee) fermerEnPoussant(ov, close);
   document.body.appendChild(ov);
   mount && mount(ov.querySelector('.pop'), close);
   return close;
 }
-/* menu Réglages : quand on est DÉJÀ tout en bas, un nouveau grand coup de doigt vers le haut le referme (29 déc.).
-   Le geste qui fait arriver en bas ne ferme rien : il fait seulement le petit rebond habituel. */
+/* toutes les fenêtres qui ont une croix (Réglages, vendre un article…) : quand on est DÉJÀ tout en bas, un nouveau grand coup de doigt vers le haut le referme (29 déc.).
+   Le geste qui fait arriver en bas ne ferme rien : il fait seulement le petit rebond habituel.
+   Si elle a commencé à écrire quelque chose ou à choisir des filtres, le geste ne ferme pas : rien ne se perd. */
 function fermerEnPoussant(ov, close) {
   const p = ov.querySelector('.pop');
-  let depart = null;
+  let depart = null,
+    ecrit = false;
+  ov.addEventListener('input', () => (ecrit = true));
   ov.addEventListener(
     'touchstart',
     e => {
+      depart = null;
+      if (ecrit || p.classList.contains('ffpop')) return;
       const enBas = p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
       depart =
         enBas && e.touches.length === 1

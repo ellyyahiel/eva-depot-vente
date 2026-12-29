@@ -2490,3 +2490,7 @@ label.rgr {
   min-height: 44px;
   margin-top: 0;
 }
+/* les fenêtres du milieu de l'écran sortent entièrement par le haut (29 déc.) */
+.ov.remonte:not(.topsheet) .pop {
+  transform: translateY(-100vh);
+}

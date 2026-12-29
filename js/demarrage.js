@@ -27,8 +27,7 @@ $('#backBtn').onclick = () => {
       );
     return back();
   }
-  if (historique.length) return allerA(historique.pop(), true);
-  if (vue.fiche || vue.page) allerA({ tab: vue.tab }, true);
+  reculer();
 };
 $('#menuBtn').onclick = () => quitterValise(popupReglages);
 new MutationObserver(() => {
