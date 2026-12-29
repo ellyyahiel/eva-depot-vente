@@ -58,9 +58,37 @@ function ouvrirPopup(html, mount, top, bloquee) {
     },
     { passive: false },
   );
+  if (top) fermerEnPoussant(ov, close);
   document.body.appendChild(ov);
   mount && mount(ov.querySelector('.pop'), close);
   return close;
+}
+/* menu Réglages : quand on est DÉJÀ tout en bas, un nouveau grand coup de doigt vers le haut le referme (29 déc.).
+   Le geste qui fait arriver en bas ne ferme rien : il fait seulement le petit rebond habituel. */
+function fermerEnPoussant(ov, close) {
+  const p = ov.querySelector('.pop');
+  let depart = null;
+  ov.addEventListener(
+    'touchstart',
+    e => {
+      const enBas = p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
+      depart =
+        enBas && e.touches.length === 1
+          ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          : null;
+    },
+    { passive: true },
+  );
+  ov.addEventListener('touchend', e => {
+    if (!depart) return;
+    const t = e.changedTouches[0],
+      monte = depart.y - t.clientY,
+      cote = Math.abs(t.clientX - depart.x);
+    depart = null;
+    if (monte < 80 || monte < cote * 1.5) return;
+    ov.classList.add('remonte');
+    setTimeout(close, 220);
+  });
 }
 const boutonOeil = () =>
   '<button class="eye" data-eye aria-label="' +

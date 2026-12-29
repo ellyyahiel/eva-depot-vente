@@ -2255,3 +2255,14 @@ label.rgr {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* menu Réglages refermé d'un coup de doigt vers le haut : il remonte derrière la barre du haut (29 déc.) */
+.ov.remonte {
+  background: transparent;
+  pointer-events: none;
+  transition: background 0.22s;
+}
+.ov.remonte .pop {
+  transform: translateY(-105%);
+  transition: transform 0.22s ease-in;
+}
