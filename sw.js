@@ -3,7 +3,7 @@
  * Les fichiers de l'appli sont gardés dans le téléphone (cache) et mis à jour en arrière-plan.
  * À chaque nouvelle version : augmenter le numéro ci-dessous (eva-v75 → eva-v76).
  */
-const C = 'eva-v121';
+const C = 'eva-v122';
 const FICHIERS = [
   './',
   'index.html',
@@ -28,6 +28,7 @@ const FICHIERS = [
   'js/pages/reverser.js',
   'js/pages/paiements-mois.js',
   'js/pages/fin-de-mois.js',
+  'js/pages/bilan.js',
   'js/pages/reglages.js',
   'js/pages/copies-excel.js',
   'js/pages/email.js',

@@ -1819,17 +1819,6 @@ div.rgr {
   text-align: right;
   margin: 8px 0 0;
 }
-.xlnote {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0 16px;
-}
-.xlnote svg.i {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
 .btn svg.i {
   width: 20px;
   height: 20px;
@@ -2587,4 +2576,156 @@ label.rgr {
 }
 .moyens .ffp {
   min-height: 44px;
+}
+
+/* page Bilan (29 déc.) */
+.bper {
+  position: relative;
+  padding: 0;
+}
+.bh {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin: 28px 0 4px;
+}
+.bper + .bh {
+  margin-top: 14px;
+}
+.bsous {
+  margin: 0 0 14px;
+}
+.grafz {
+  position: relative;
+  height: 190px;
+  margin: 24px 0 28px 52px;
+}
+.grafl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.grafl span {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  transform: translateY(-50%);
+  padding-right: 8px;
+  font-size: 0.85rem;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.grafc {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.grafc button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: calc(100% + 28px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+/* exactement la hauteur de l'échelle : la colonne tombe juste en face des montants */
+.grafb {
+  position: absolute;
+  top: 0;
+  bottom: 28px;
+  left: 18%;
+  right: 18%;
+}
+.grafc i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 3px 3px 0 0;
+  background: #c08d78;
+}
+.grafc em {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--mute);
+}
+.grafc .on i {
+  background: var(--terra);
+}
+.grafc .on em {
+  color: var(--ink);
+  font-weight: 700;
+}
+.grafm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--ink);
+  pointer-events: none;
+}
+.grafleg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+.grafleg > span:first-child {
+  width: 26px;
+  border-top: 2px dashed var(--ink);
+}
+.bkv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.bvous {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.bvous b {
+  font-size: 1.5rem;
+}
+.btva {
+  margin: 10px 0 0;
+}
+.bty {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  text-align: center;
+}
+.bty > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.bty b {
+  overflow-wrap: anywhere;
+}
+.btyp {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  background: #e8e4df center/cover;
 }

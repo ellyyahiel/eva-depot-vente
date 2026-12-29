@@ -296,6 +296,8 @@ function afficher() {
           ? pageCopie()
           : vue.page === 'paiements'
             ? pagePaiements()
+          : vue.page === 'bilan'
+            ? pageBilan()
           : vue.page === 'toute'
             ? pageTouteLaFiche(vue.fiche)
           : vue.page === 'pieces'

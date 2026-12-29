@@ -594,11 +594,10 @@ function moisChoisiArticles() {
   return donnees.settings.artMonth || moisEnCours();
 }
 /* petit calendrier des mois (maquette A, 29 déc.) : l'année en haut avec ses flèches, 12 mois, « Toute l'année » */
-function ouvrirChoixPeriode(bouton) {
+function ouvrirChoixPeriode(bouton, choisi, onChoix) {
   const deja = document.querySelector('.permenu');
   if (deja) return deja.fermer();
-  const choisi = moisChoisiArticles(),
-    maintenant = moisEnCours(),
+  const maintenant = moisEnCours(),
     max = +maintenant.slice(0, 4),
     premiere = donnees.items
       .filter(i => i.vendu)
@@ -628,9 +627,7 @@ function ouvrirChoixPeriode(bouton) {
       b =>
         (b.onclick = () => {
           box.fermer();
-          donnees.settings.artMonth = b.dataset.per;
-          enregistrerDonnees();
-          afficher();
+          onChoix(b.dataset.per);
         }),
     );
   };
@@ -903,6 +900,11 @@ branchements.pieces = r => {
     afficher();
   };
   const per = r.querySelector('#perBtn');
-  per.onclick = () => ouvrirChoixPeriode(per);
+  per.onclick = () =>
+    ouvrirChoixPeriode(per, moisChoisiArticles(), v => {
+      donnees.settings.artMonth = v;
+      enregistrerDonnees();
+      afficher();
+    });
   brancherArticles(r, popupVendre);
 };

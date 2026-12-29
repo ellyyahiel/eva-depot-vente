@@ -1,11 +1,11 @@
 /*
  * fin-de-mois.js
  * Onglet « Fin de mois » (29 déc.) : la liste de ce qu'il y a à faire, une ligne par catégorie.
- * « Bilan du mois » s'ajoutera ici quand sa page sera prête.
  */
 const CATEGORIES_FIN_DE_MOIS = [
   ['paiements', 'Paiements'],
   ['email', 'E-mails'],
+  ['bilan', 'Bilan du mois'],
   ['copies', 'Copie Excel du mois'],
 ];
 function pageFinDeMois() {

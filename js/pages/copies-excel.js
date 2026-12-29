@@ -177,15 +177,14 @@ function pageCopie() {
   });
   const n = v => (v == null ? '' : Math.round(v).toLocaleString('fr-FR').replace(/\s/g, ' '));
   const sum = f => rows.reduce((t, r) => t + (f(r) || 0), 0);
-  return `<h1>Sauvegarde du ${jourCourt(c.date)}</h1><p class="mute pgsub">${dt.getHours()} h ${deuxChiffres(dt.getMinutes())} · aperçu seulement</p>
+  return `<h1>Sauvegarde du ${jourCourt(c.date)}</h1><p class="mute pgsub">${dt.getHours()} h ${deuxChiffres(dt.getMinutes())}</p>
   <div class="xlsel"><select id="xd" class="grey" aria-label="Déposante">${deps.map(x => `<option value="${x.id}"${x.id === d.id ? ' selected' : ''}>${echapperHtml(x.prenom + ' ' + x.nom)}</option>`).join('')}</select>
   <select id="xm" class="grey" aria-label="Mois"><option value="all"${all ? ' selected' : ''}>Toute l'année</option>${NOMS_MOIS.map((m, k) => `<option value="${k}"${k === mo ? ' selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select></div>
   <div class="xlwrap"><table class="xlt${all ? ' year' : ''}"><thead><tr><th class="c">Code</th><th>Libellé</th><th class="n">Prix<br>estimé</th><th class="n">Échange</th>${ms.map(k => `<th class="n m">${MOIS_TABLEAU[k]}</th>`).join('')}</tr></thead><tbody>
   ${rows.map(r => `<tr class="${r.i.vendu ? 'sold' : ''}"><td class="c">${echapperHtml(r.i.code)}</td><td class="l">${echapperHtml(r.i.libelle)}</td><td class="n">${n(r.i.prix)}</td><td class="n">${n(r.ech)}</td>${ms.map(k => `<td class="n m">${n(r.m[k])}</td>`).join('')}</tr>`).join('')}
   <tr class="tot"><td class="c">TOTAL</td><td></td><td class="n">${n(sum(r => r.i.prix))}</td><td class="n">${n(sum(r => r.ech))}</td>${ms.map(k => `<td class="n m">${n(sum(r => r.m[k]) || null)}</td>`).join('')}</tr></tbody></table></div>
   ${all ? '<p class="small mute xlhint">Glissez le tableau pour voir tous les mois ›</p>' : ''}
-  <p class="small mute xlnote">${ICONES.eye}<span>C'est une image du fichier : on ne peut rien modifier ici.</span></p>
-  <p style="text-align:center;margin:0"><button class="btn" id="xdl">Télécharger pour ouvrir dans Excel</button></p>`;
+  <p style="text-align:center;margin:20px 0 0"><button class="btn" id="xdl">Télécharger pour ouvrir dans Excel</button></p>`;
 }
 branchements.copie = r => {
   r.querySelector('#xd')?.addEventListener('change', e => {

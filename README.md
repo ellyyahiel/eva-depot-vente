@@ -30,6 +30,7 @@ js/                   le fonctionnement, un fichier par sujet
     vendre.js             pop-up Vendre
     ajouter.js            onglet Ajouter (valise, relecture)
     reverser.js           page Paiements (dans Fin de mois)
+    bilan.js              Bilan du mois (dans Fin de mois)
     paiements-mois.js     paiements d'une déposante, mois par mois
     reglages.js           pop-up Réglages
     copies-excel.js       Excel sauvegardés
