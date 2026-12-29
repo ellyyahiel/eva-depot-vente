@@ -32,7 +32,7 @@ const ligneResultat = (
    on coche, on efface, et les pièces déjà cochées restent cochées. */
 let selection = { on: false, ids: new Set(), q: '' };
 let articlesAffiches = [];
-const FILTRES_VIDES = () => ({ dep: [], type: [], marque: [], tri: '' });
+const FILTRES_VIDES = () => ({ dep: [], type: [], marque: [], rendus: false, tri: '' });
 /* onglet : 'boutique' ou 'vendus' (les deux mots soulignés de la page Articles) */
 let filtresArticles = { onglet: 'boutique', mode: 'list', f: FILTRES_VIDES() };
 function filtrerArticles(list, q) {
@@ -681,6 +681,7 @@ function comparerArticles(tri) {
 }
 function correspondFiltres(i, F) {
   return (
+    (!F.rendus || etatArticle(i) === 'rendu') &&
     (!F.dep.length || F.dep.includes(i.depId)) &&
     (!F.type.length || F.type.includes(typeArticle(i))) &&
     (!F.marque.length || F.marque.includes(marqueArticle(i) || 'Autre'))
@@ -691,7 +692,7 @@ function articlesFiltres(F) {
 }
 function nombreFiltres() {
   const F = filtresArticles.f;
-  return F.dep.length + F.type.length + F.marque.length;
+  return F.dep.length + F.type.length + F.marque.length + (F.rendus ? 1 : 0);
 }
 /* les deux listes de la page Articles. « Vendus » : les dernières ventes en haut (sauf si un tri est choisi).
    Les articles rendus ou plus à vendre restent en bas de « En boutique », avec leur titre. */
@@ -705,7 +706,8 @@ function listeOnglets(list, mode) {
     const items = list.filter(i => etatArticle(i) === k);
     if (k === 'vendu' && !filtresArticles.f.tri)
       items.sort((a, b) => b.vendu.date.localeCompare(a.vendu.date));
-    return groupe(k === 'vendu' ? 'vendus' : 'boutique', k === 'rendu' || k === 'retire' ? l : '', items);
+    const titre = !filtresArticles.f.rendus && (k === 'rendu' || k === 'retire') ? l : '';
+    return groupe(k === 'vendu' ? 'vendus' : 'boutique', titre, items);
   }).join('');
   return `<div id="pcs">${html}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
@@ -721,6 +723,7 @@ function pageArticles() {
     ...F.dep.map(v => ['dep', v, deposante(v).prenom]),
     ...F.type.map(v => ['type', v, v]),
     ...F.marque.map(v => ['marque', v, v]),
+    ...(F.rendus ? [['rendus', '1', 'Pièces rendues']] : []),
     ...(F.tri ? [['tri', F.tri, TRIS.find(x => x[0] === F.tri)[1]]] : []),
   ];
   return `<h1>Articles</h1>
@@ -728,7 +731,7 @@ function pageArticles() {
   <div class="atb"><label class="asearch">${ICONES.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button type="button" class="ffb" id="fBtn" aria-label="Filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${k ? `<b>${k}</b>` : ''}</button></label>
     <button class="pill" id="selBtn">Select</button></div>
   ${chips.length ? `<div class="fchips">${chips.map(([g, v, l]) => `<button class="fchip" data-g="${g}" data-v="${echapperHtml(v)}">${echapperHtml(l)} ×</button>`).join('')}</div>` : ''}
-  <div class="artong"><button type="button" data-onglet-btn="boutique">En boutique <i></i></button><button type="button" data-onglet-btn="vendus">Vendus <i></i></button>
+  <div class="artong">${F.rendus ? '<button type="button" data-onglet-btn="boutique">Rendues <i></i></button>' : '<button type="button" data-onglet-btn="boutique">En boutique <i></i></button><button type="button" data-onglet-btn="vendus">Vendus <i></i></button>'}
     <button type="button" class="icobtn" id="vueBtn" aria-label="${photos ? 'Voir en liste' : 'Voir en photos'}">${photos ? ICONES.list : ICONES.grid}</button></div>
   ${selection.on ? '<p class="hint arthint">Touchez les articles à sélectionner</p>' : ''}
   ${n ? '' : '<p class="mute">Aucun article ici pour l\'instant.</p>'}
@@ -775,8 +778,9 @@ function popupFiltres(onDone) {
         (marques.length
           ? groupe('Marque', champ('marque', F.marque.join(', ') || 'Toutes les marques'))
           : '') +
+        `<div class="ffg"><button type="button" class="ffl ffrendus${F.rendus ? ' on' : ''}" id="ffRendus" role="checkbox" aria-checked="${F.rendus}"><span class="ffcase" aria-hidden="true">✓</span><span>Seulement les pièces rendues</span></button></div>` +
         groupe('Trier par', pastilles('tri', TRIS)) +
-        `<div class="ffbas"><button type="button" class="lnk" id="ffClr">Tout effacer</button><button type="button" class="btn" id="ffOk">${n ? 'Voir ' + (n > 1 ? 'les ' + n + ' articles' : "l'article") : 'Aucun article'}</button></div>`;
+        `<div class="ffbas"><button type="button" class="btn" id="ffOk">${n ? 'Voir ' + (n > 1 ? 'les ' + n + ' articles' : "l'article") : 'Aucun article'}</button><button type="button" class="lnk" id="ffClr">Effacer la sélection</button></div>`;
       p.querySelectorAll('.ffp').forEach(
         b =>
           (b.onclick = () => {
@@ -794,6 +798,10 @@ function popupFiltres(onDone) {
               ? menuCocher(b, deps, F.dep, 'Chercher une déposante', 'Toutes les déposantes', paint)
               : menuCocher(b, marques, F.marque, 'Chercher une marque', 'Toutes les marques', paint)),
       );
+      p.querySelector('#ffRendus').onclick = () => {
+        F.rendus = !F.rendus;
+        paint();
+      };
       p.querySelector('#ffClr').onclick = () => {
         Object.assign(F, FILTRES_VIDES());
         paint();
@@ -875,6 +883,7 @@ branchements.pieces = r => {
     c =>
       (c.onclick = () => {
         if (c.dataset.g === 'tri') filtresArticles.f.tri = '';
+        else if (c.dataset.g === 'rendus') filtresArticles.f.rendus = false;
         else basculer(filtresArticles.f[c.dataset.g], c.dataset.v);
         afficher();
       }),

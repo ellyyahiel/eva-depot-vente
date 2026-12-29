@@ -1317,10 +1317,12 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 .ffbas {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px 16px;
+  gap: 4px;
+}
+.ffbas .lnk {
+  min-height: 44px;
 }
 .ffbas .btn {
   padding-left: 16px;
@@ -1390,6 +1392,10 @@ input[type="number"]::-webkit-outer-spin-button {
 .ffl.on .ffcase {
   border-color: var(--terra);
   color: var(--terra);
+}
+.ffrendus {
+  padding: 6px 0;
+  font-weight: 600;
 }
 .fftrait {
   height: 1px;
