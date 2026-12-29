@@ -7,12 +7,12 @@ const LANGUES = { fr: 'Français', en: 'English', he: 'עברית' };
 
 /* la ligne sous « Paiements » : un mois en cours est normal (gris) ; un mois terminé pas payé est signalé (orange) */
 function phrasePaiements(id) {
+  if (resteDu(id) <= 0) return ['cours', 'Rien à payer'];
   const dus = resteDuParMois(id).map(([m]) => m),
     passes = dus.filter(m => m < moisActuel());
   if (passes.length > 1) return ['du', passes.length + ' mois pas payés'];
   if (passes.length) return ['du', majuscule(nomDuMois(passes[0])) + ' pas payée'];
-  if (dus.length) return ['cours', majuscule(nomDuMois(moisActuel())) + ' en cours'];
-  return repartitionPaiements(id).mois.length ? ['ok', 'Tout est payé'] : ['cours', 'Aucune vente pour l’instant'];
+  return ['cours', majuscule(nomDuMois(moisActuel())) + ' en cours'];
 }
 
 function pageTouteLaFiche(id) {
