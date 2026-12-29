@@ -22,6 +22,27 @@ branchements.sell = r => {
     r.querySelectorAll('#sr [data-it]').forEach(b => (b.onclick = () => popupVendre(b.dataset.it)));
   };
 };
+/* article rendu à la déposante ou plus à vendre (29 déc.) : aucun montant à toucher, on ne peut pas le vendre.
+   Pour le vendre, il faut d'abord le remettre en boutique. */
+function popupHorsVente(i, d) {
+  const rendu = i.etat === 'rendu';
+  ouvrirPopup(
+    `<h2>${echapperHtml(i.libelle)}</h2>
+    <p><b>${echapperHtml(i.code)}</b> · ${echapperHtml(d.prenom)}</p>
+    <div class="vphoto" style="${i.photo ? `background-image:url('${i.photo}')` : ''}"><span class="stamp">${rendu ? 'Rendu' : 'Retiré'}</span></div>
+    <p>${rendu ? `Rendu à ${echapperHtml(d.prenom)}. Il n'est plus en vente.` : "Il n'est plus en vente."}</p>
+    <div style="text-align:center;margin-top:20px"><button class="lnk" id="remettre">Remettre en boutique</button></div>`,
+    (p, close) => {
+      p.querySelector('#remettre').onclick = () => {
+        i.etat = null;
+        enregistrerDonnees();
+        close();
+        afficher();
+        messageBref('1 pièce remise en boutique');
+      };
+    },
+  );
+}
 function popupVendre(itemId, edit) {
   const i = donnees.items.find(x => x.id === itemId),
     d = deposante(i.depId);
@@ -81,6 +102,7 @@ function popupVendre(itemId, edit) {
       },
     );
   }
+  if (!i.vendu && !estEnStock(i)) return popupHorsVente(i, d);
   const V = edit && i.vendu;
   let prix = V ? V.prix : prixVente(i),
     est = V ? (V.estime ?? i.prix) : i.prix,

@@ -228,7 +228,7 @@ function popupActions(all) {
     `<h2>${n} ${pl(n, 'article sélectionné', 'articles sélectionnés')}</h2>
   ${nSold ? `<p class="small mute" style="margin-top:-6px">${nSold} ${pl(nSold, 'pièce déjà vendue est laissée', 'pièces déjà vendues sont laissées')} de côté.</p>` : ''}
   <div id="acts">
-    <button class="row" data-a="sold"><span class="grow"><b>${pl(n, 'Vendue', 'Vendues')} au prix affiché</b><br><span class="small mute">${formatShekels(l.reduce((s, i) => s + prixVente(i), 0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
+    <button class="row" data-a="sold" ${l.every(estEnStock) ? '' : 'hidden'}><span class="grow"><b>${pl(n, 'Vendue', 'Vendues')} au prix affiché</b><br><span class="small mute">${formatShekels(l.reduce((s, i) => s + prixVente(i), 0))} · touchez pour voir ou modifier les prix</span></span><span class="mute">›</span></button>
     <button class="row" data-a="out"><span class="grow"><b>Retirer de la vente</b><br><span class="small mute">Rendue à la déposante ou plus à vendre</span></span><span class="mute">›</span></button>
     <button class="row" data-a="boutique"><span class="grow"><b>Remettre en boutique</b></span><span class="mute">›</span></button>
     <button class="row" data-a="del"><span class="grow"><b style="color:var(--red)">Supprimer de l'appli</b><br><span class="small mute">Pour un article entré par erreur</span></span><span class="mute">›</span></button>
