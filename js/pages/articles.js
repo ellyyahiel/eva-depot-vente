@@ -737,7 +737,8 @@ function pageArticles() {
   ${n ? '' : '<p class="mute">Aucun article ici pour l\'instant.</p>'}
   ${listeOnglets(list, filtresArticles.mode)}${barreSelection()}`;
 }
-/* Panneau « Filtres » (Figma, section 6 · Articles) : rien ne change dans la liste avant « Voir les N articles » */
+/* Panneau « Filtres » (Figma, section 6 · Articles) : chaque choix agit tout de suite sur la liste derrière.
+   Fermer avec la croix ou « Voir les N articles » revient donc au même : ce qui est coché est ce qui est appliqué (29 déc.) */
 function popupFiltres(onDone) {
   const F = JSON.parse(JSON.stringify(filtresArticles.f));
   const deps = [...donnees.deps]
@@ -764,6 +765,12 @@ function popupFiltres(onDone) {
   const groupe = (titre, html) => `<div class="ffg"><p class="fflab">${titre}</p>${html}</div>`;
   ouvrirPopup('<h2>Filtres</h2><div id="ffc"></div>', (p, close) => {
     p.classList.add('ffpop');
+    /* un choix a changé : la liste derrière suit tout de suite */
+    const change = () => {
+      filtresArticles.f = JSON.parse(JSON.stringify(F));
+      onDone();
+      paint();
+    };
     const paint = () => {
       const n = articlesFiltres(F).length;
       p.querySelector('#ffc').innerHTML =
@@ -788,29 +795,25 @@ function popupFiltres(onDone) {
               k = b.dataset.k;
             if (g === 'tri') F.tri = F.tri === k ? '' : k;
             else basculer(F[g], k);
-            paint();
+            change();
           }),
       );
       p.querySelectorAll('.ffchamp').forEach(
         b =>
           (b.onclick = () =>
             b.dataset.menu === 'dep'
-              ? menuCocher(b, deps, F.dep, 'Chercher une déposante', 'Toutes les déposantes', paint)
-              : menuCocher(b, marques, F.marque, 'Chercher une marque', 'Toutes les marques', paint)),
+              ? menuCocher(b, deps, F.dep, 'Chercher une déposante', 'Toutes les déposantes', change)
+              : menuCocher(b, marques, F.marque, 'Chercher une marque', 'Toutes les marques', change)),
       );
       p.querySelector('#ffRendus').onclick = () => {
         F.rendus = !F.rendus;
-        paint();
+        change();
       };
       p.querySelector('#ffClr').onclick = () => {
         Object.assign(F, FILTRES_VIDES());
-        paint();
+        change();
       };
-      p.querySelector('#ffOk').onclick = () => {
-        filtresArticles.f = F;
-        close();
-        onDone();
-      };
+      p.querySelector('#ffOk').onclick = close;
     };
     paint();
   });

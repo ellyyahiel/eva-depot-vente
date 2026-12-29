@@ -122,8 +122,7 @@ function popupVendre(itemId, edit) {
     <div class="kv"><span>Part ${dePrenom(d.prenom)}<br><span class="small mute" id="rpq"></span></span><b class="nw" id="rp"></b></div>
     <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span style="font-weight:600">Vous toucherez</span><b class="nw" id="rt" style="font-size:1.3rem"></b></div>
   </div>
-  <label>Date de la vente</label>
-  <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip">${date === aujourdhui() ? "Aujourd'hui" : dateCourte(date)}</span><button type="button" class="icobtn rond" id="sdBtn" aria-label="Choisir une autre date" aria-expanded="false">${ICONES.cal}</button></div><div id="sdCal"></div>
+  ${ligneDate('Date de la vente', date)}
   <div class="btnrow" style="margin-top:20px"><button class="btn" id="sv">${V ? 'Enregistrer les changements' : 'Marquer comme vendu'}</button></div>
   ${V ? '' : `<div class="horsVente"><button type="button" class="lnk" id="rendre">Rendre à ${echapperHtml(d.prenom)}</button><button type="button" class="lnk delDep" id="supprimer">Supprimer</button></div>`}`,
     (p, close) => {

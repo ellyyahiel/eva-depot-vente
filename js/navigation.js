@@ -83,7 +83,7 @@ function ouvrirPopup(html, mount, top, bloquee) {
 }
 /* toutes les fenêtres qui ont une croix (Réglages, vendre un article…) : quand on est DÉJÀ tout en bas, un nouveau grand coup de doigt vers le haut le referme (29 déc.).
    Le geste qui fait arriver en bas ne ferme rien : il fait seulement le petit rebond habituel.
-   Si elle a commencé à écrire quelque chose ou à choisir des filtres, le geste ne ferme pas : rien ne se perd. */
+   Si elle a commencé à écrire quelque chose, le geste ne ferme pas : rien ne se perd. */
 function fermerEnPoussant(ov, close) {
   const p = ov.querySelector('.pop');
   let depart = null,
@@ -93,7 +93,7 @@ function fermerEnPoussant(ov, close) {
     'touchstart',
     e => {
       depart = null;
-      if (ecrit || p.classList.contains('ffpop')) return;
+      if (ecrit || e.target.closest('.ffmfond')) return;
       const enBas = p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
       depart =
         enBas && e.touches.length === 1
@@ -218,6 +218,9 @@ function dessinerListe(sel) {
 function dessinerToutesListes(root) {
   (root || document).querySelectorAll('select:not([data-dd])').forEach(dessinerListe);
 }
+/* une ligne « Date de la vente … Aujourd'hui » : on touche la date (en bleu, à droite) pour en choisir une autre (29 déc.) */
+const ligneDate = (titre, date) =>
+  `<button type="button" class="ligneDate" id="sdBtn" aria-expanded="false"><span>${titre}</span><span class="dateChoisie" id="dchip">${date === aujourdhui() ? "Aujourd'hui" : dateCourte(date)}</span></button><div id="sdCal"></div>`;
 /* Calendrier dessiné par l'appli (jamais par le téléphone) */
 function ouvrirCalendrier(box, btn, iso, onPick) {
   if (box.firstChild) {

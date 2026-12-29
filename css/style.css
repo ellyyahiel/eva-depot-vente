@@ -1112,11 +1112,6 @@ textarea {
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
 }
 /* date de la vente : la date et le calendrier ont le même contour et la même hauteur (29 déc.) */
-#dchip {
-  border-radius: 30px;
-  min-height: 44px;
-  padding: 4px 16px;
-}
 .icobtn.rond {
   width: 44px;
   height: 44px;
@@ -2465,10 +2460,6 @@ label.rgr {
 .pmchoix .ffl {
   padding-left: 0;
 }
-.pmlab {
-  font-weight: 600;
-  margin: 12px 0 8px;
-}
 
 /* mot de passe : changer, oublié (29 déc.) */
 .cnxOubli {
@@ -2504,4 +2495,28 @@ label.rgr {
 }
 .horsVente .lnk {
   min-height: 44px;
+}
+
+/* ligne « Date de la vente … Aujourd'hui » : toute la ligne se touche (29 déc.) */
+.ligneDate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.dateChoisie {
+  color: var(--link);
+  font-weight: 400;
+  white-space: nowrap;
 }

@@ -120,8 +120,7 @@ function popupUnMois(id, mois) {
     </div>
     <div id="pmPartie"><label for="pmMontant">Montant déjà payé (₪)</label><input id="pmMontant" type="number" inputmode="numeric" value="${etat === 'partie' ? x.paye : ''}">
       <p class="small mute" id="pmReste"></p></div>
-    <div id="pmDate"><p class="pmlab">Payée le</p>
-      <div style="display:flex;gap:10px;align-items:center"><span class="okchip" id="dchip"></span><button type="button" class="icobtn rond" id="sdBtn" aria-label="Choisir une autre date" aria-expanded="false">${ICONES.cal}</button></div><div id="sdCal"></div></div>
+    <div id="pmDate">${ligneDate('Date du paiement', date)}</div>
     <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div></div>`,
     (p, close) => {
       const $ = s => p.querySelector(s),
