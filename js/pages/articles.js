@@ -59,7 +59,7 @@ function filtrerArticles(list, q) {
   );
 }
 const outilsArticles = () =>
-  `<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button class="pill" id="selBtn">Select</button></div>`;
+  `<div class="pqrow"><input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher une pièce" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button class="pill grey" id="selBtn">Select</button></div>`;
 /* liste des articles : code à la ligne, sans prénom ; avec « Tout », rangée par groupes (En boutique, …, Vendus) avec un tampon sur les vendus (maquette C, 13 déc.) */
 const GROUPES = [
   ['boutique', 'En boutique'],
@@ -726,7 +726,7 @@ function pageArticles() {
   return `<h1>Articles</h1>
   ${blocVentes()}
   <div class="atb"><label class="asearch">${ICONES.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button type="button" class="ffb" id="fBtn" aria-label="Filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${k ? `<b>${k}</b>` : ''}</button></label>
-    <button class="pill" id="selBtn">Select</button></div>
+    <button class="pill grey" id="selBtn">Select</button></div>
   ${chips.length ? `<div class="fchips">${chips.map(([g, v, l]) => `<button class="fchip" data-g="${g}" data-v="${echapperHtml(v)}">${echapperHtml(l)} ×</button>`).join('')}</div>` : ''}
   <div class="artong">${F.rendus ? '<button type="button" data-onglet-btn="boutique">Rendues <i></i></button>' : '<button type="button" data-onglet-btn="boutique">En boutique <i></i></button><button type="button" data-onglet-btn="vendus">Vendus <i></i></button>'}
     <button type="button" class="icobtn" id="vueBtn" aria-label="${photos ? 'Voir en liste' : 'Voir en photos'}">${photos ? ICONES.list : ICONES.grid}</button></div>

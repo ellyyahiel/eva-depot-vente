@@ -2771,3 +2771,13 @@ label.rgr {
   color: var(--mute);
   font-weight: 400;
 }
+/* Select : discret, gris clair comme « Tous » ; ce n'est pas une action principale (29 déc.) */
+.pqrow {
+  align-items: center;
+}
+.pqrow .pill#selBtn {
+  height: 44px;
+}
+.pill#selBtn {
+  position: relative;
+}
