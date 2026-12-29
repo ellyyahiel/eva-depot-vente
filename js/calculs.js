@@ -21,8 +21,10 @@ const totalPaye = id =>
   donnees.paiements.filter(p => p.depId === id).reduce((s, p) => s + p.montant, 0);
 /* ce qui reste dû des mois d'avant (le règlement se fait au mois) */
 const moisActuel = () => aujourdhui().slice(0, 7);
-/* ce qui reste dû, mois par mois (les paiements règlent d'abord les mois les plus anciens) */
-function resteDuParMois(id) {
+/* mois par mois : ce qui est dû, payé, et par quels paiements (29 déc.).
+   Un paiement noté pour un mois précis (p.mois) règle ce mois-là ; les autres (anciens paiements,
+   Excel importés) règlent d'abord les mois les plus anciens. enPlus = payé au-delà de ce qui est dû. */
+function repartitionPaiements(id) {
   const m = {};
   articlesDe(id)
     .filter(i => i.vendu)
@@ -43,7 +45,6 @@ function resteDuParMois(id) {
       const k = a.date.slice(0, 7);
       m[k] = (m[k] || 0) - a.used;
     });
-  let pay = totalPaye(id);
   const ks = Object.keys(m).sort();
   for (const k of ks) {
     if (m[k] < 0) {
@@ -57,13 +58,32 @@ function resteDuParMois(id) {
       }
     }
   }
-  for (const k of ks) {
-    const t = Math.min(pay, Math.max(0, m[k]));
-    m[k] -= t;
-    pay -= t;
-  }
-  return ks.filter(k => m[k] > 0).map(k => [k, Math.round(m[k])]);
+  const mois = ks.map(k => ({ mois: k, du: Math.max(0, m[k]), paye: 0, reste: Math.max(0, m[k]), lignes: [] }));
+  const regler = (x, l) => {
+    const t = Math.min(l.reste, x.reste);
+    if (t <= 0) return;
+    x.reste -= t;
+    x.paye += t;
+    l.reste -= t;
+    const deja = x.lignes.find(y => y.p === l.p);
+    deja ? (deja.montant += t) : x.lignes.push({ p: l.p, montant: t });
+  };
+  const pays = donnees.paiements
+    .filter(p => p.depId === id)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .map(p => ({ p, reste: +p.montant || 0 }));
+  pays.forEach(l => {
+    const x = l.p.mois && mois.find(y => y.mois === l.p.mois);
+    if (x) regler(x, l);
+  });
+  pays.forEach(l => mois.forEach(x => regler(x, l)));
+  return { mois, enPlus: pays.filter(l => l.reste > 0).map(l => ({ p: l.p, montant: l.reste })) };
 }
+/* ce qui reste dû, mois par mois */
+const resteDuParMois = id =>
+  repartitionPaiements(id)
+    .mois.filter(x => x.reste > 0)
+    .map(x => [x.mois, Math.round(x.reste)]);
 /* ce qui n'a pas été payé pour les mois déjà terminés (0 si tout est réglé) : pastille de la fiche (29 déc.) */
 const resteDuMoisPasses = id =>
   Math.min(

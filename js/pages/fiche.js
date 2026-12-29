@@ -22,6 +22,7 @@ function pageFiche(id) {
     <div class="money">${montantAffiche(resteDu(id))}</div>
     <div class="mute" style="margin-top:4px">${it.length} vêtements · ${sold.length} vendus pour ${montantAffiche(sold.reduce((s, i) => s + i.vendu.prix, 0))}</div>
     <div style="margin-top:3px"><button class="lnk" id="achats">${sp || extra ? montantAffiche(sp + extra) + ' dépensés en boutique' : 'Aucun achat en boutique'}</button></div>
+    <div style="margin-top:3px"><button class="lnk" id="paiementsMois">Voir ses paiements</button></div>
   </div>
   ${outilsArticles()}
   <div class="filters">
@@ -92,6 +93,7 @@ branchements.fiche = r => {
   };
   brancherArticles(r, popupVendre);
   r.querySelector('#achats').onclick = () => popupAchats(id);
+  r.querySelector('#paiementsMois').onclick = () => popupPaiementsMois(id);
   r.querySelector('#pr').onclick = () =>
     popupEtiquettes(articlesDe(id).filter(i => etatArticle(i) === 'boutique'));
   r.querySelector('#xlOne').onclick = () => popupEnvoyerFiche(deposante(id));

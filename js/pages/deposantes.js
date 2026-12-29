@@ -37,7 +37,7 @@ function pageDeposantes() {
         nOld = it.filter(i => !i.vendu && i.ajoute && i.ajoute < oldIso).length;
       return `<button class="row" data-dep="${echapperHtml(d.id)}" data-n="${echapperHtml(normaliser(d.prenom + ' ' + d.nom + ' ' + d.code))}">
     <span class="grow"><b>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</b><br><span class="small mute">${echapperHtml(d.code)} · ${it.filter(i => etatArticle(i) === 'boutique').length} en boutique</span>${nOld ? `<br><span class="oldchip">${nOld} pièce${nOld > 1 ? 's' : ''} depuis + de 3 mois</span>` : ''}</span>
-    ${o ? `<span class="amt">${montantAffiche(o)}</span>` : ''}</button>`;
+    ${o ? `<span class="amt">${resteDuMoisPasses(d.id) > 0 ? '<i class="pointListe" role="img" aria-label="Un mois n\'a pas été payé"></i>' : ''}${montantAffiche(o)}</span>` : ''}</button>`;
     })
     .join('')}</div>
   <div style="height:90px" aria-hidden="true"></div>

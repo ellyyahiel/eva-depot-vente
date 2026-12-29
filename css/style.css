@@ -2436,3 +2436,36 @@ label.rgr {
   position: relative;
   z-index: 5;
 }
+
+/* accueil : point rouge devant le montant quand un mois terminé n'a pas été payé (29 déc.) */
+.pointListe {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+/* « Paiements d'Alexandra » : les mois, et corriger un mois (29 déc.) */
+.pmois {
+  width: 100%;
+}
+.pm-ok {
+  color: var(--ok);
+}
+.pm-du {
+  color: #8a4f1c;
+}
+.pm-cours {
+  color: var(--mute);
+}
+.pmchoix {
+  margin: 8px 0;
+}
+.pmchoix .ffl {
+  padding-left: 0;
+}
+.pmlab {
+  font-weight: 600;
+  margin: 12px 0 8px;
+}

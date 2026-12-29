@@ -31,13 +31,7 @@ function pagePaiements() {
       : '<p class="mute" style="margin-top:16px">Rien à payer pour l\'instant.</p>'
   }`;
 }
-/* noter qu'une déposante a été payée (page Paiements, et point rouge de sa fiche) */
-function noterPaiement(d, montant) {
-  donnees.paiements.push({ id: nouvelId(), depId: d.id, montant, date: aujourdhui() });
-  enregistrerDonnees();
-  afficher();
-  messageBref(d.prenom + ' est payée');
-}
+/* noterPaiement est dans paiements-mois.js */
 function popupPayer(d, montant) {
   ouvrirPopup(
     `<h2>Payer ${echapperHtml(d.prenom)}</h2><div class="kv"><span>Montant</span><b>${formatShekels(montant)}</b></div><p class="mute">Une fois payée, ${echapperHtml(d.prenom)} passe en ✓ vert.</p><div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">J'ai payé ${echapperHtml(d.prenom)}</button></div>`,
