@@ -19,6 +19,7 @@ js/                   le fonctionnement, un fichier par sujet
   pdf.js                fiche d'une cliente en PDF (non modifiable), sauvegarde PDF
   import.js             importer les Excel déjà faits par Eva
   synchro.js            partage des données entre téléphone et ordinateur (Supabase)
+  retour.js             glisser vers la droite = page précédente
   demarrage.js          lance l'appli (chargé en dernier)
   pages/                une page ou une pop-up par fichier
     deposantes.js         accueil : liste des déposantes
