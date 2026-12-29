@@ -2729,3 +2729,45 @@ label.rgr {
   border-radius: 5px;
   background: #e8e4df center/cover;
 }
+
+/* calendrier : par-dessus la fenêtre, en fondu, sans rien déplacer (29 déc.) */
+.calfond {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(30, 20, 12, 0.35);
+  animation: calfondu 0.18s ease-out;
+  transition: opacity 0.15s;
+}
+.calfond.part {
+  opacity: 0;
+  pointer-events: none;
+}
+.calfond .cal {
+  width: min(340px, calc(100vw - 48px));
+  margin: 0;
+  border: 0;
+  box-shadow: 0 8px 24px rgba(30, 20, 12, 0.16);
+}
+/* toujours la place de 6 semaines : la taille ne change pas d'un mois à l'autre */
+.calfond .cg {
+  align-content: start;
+  min-height: calc(6 * 42px + 6 * 2px + 0.8rem * 1.5 + 8px);
+}
+@keyframes calfondu {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calfond {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* accueil : on ne lui doit rien (29 déc.) */
+.amt.rien {
+  color: var(--mute);
+  font-weight: 400;
+}

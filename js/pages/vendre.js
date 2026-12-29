@@ -180,7 +180,7 @@ function popupVendre(itemId, edit) {
           upd();
         });
       p.querySelector('#sdBtn').onclick = () =>
-        ouvrirCalendrier(p.querySelector('#sdCal'), p.querySelector('#sdBtn'), date, v => {
+        ouvrirCalendrier(p.querySelector('#sdBtn'), date, v => {
           date = v;
           p.querySelector('#dchip').textContent =
             date === aujourdhui() ? "Aujourd'hui" : dateCourte(date);

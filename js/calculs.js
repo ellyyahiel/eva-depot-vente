@@ -112,7 +112,11 @@ const resteDuMoisPrecedents = id => {
         .reduce((s, a) => s + a.used, 0);
   return Math.max(0, resteDu(id) - Math.max(0, cur));
 };
-const resteDu = id => Math.max(0, totalParts(id) - totalAchats(id) - totalPaye(id));
+/* moins d'un demi-shekel (centimes des anciens Excel) = rien */
+const resteDu = id => {
+  const r = totalParts(id) - totalAchats(id) - totalPaye(id);
+  return r < 0.5 ? 0 : r;
+};
 const NOMS_ETATS = {
   boutique: 'En boutique',
   rendu: 'Rendue',

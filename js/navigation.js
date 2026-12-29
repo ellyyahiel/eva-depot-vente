@@ -220,14 +220,22 @@ function dessinerToutesListes(root) {
 }
 /* une ligne « Date de la vente … Aujourd'hui » : on touche la date (en bleu, à droite) pour en choisir une autre (29 déc.) */
 const ligneDate = (titre, date) =>
-  `<button type="button" class="ligneDate" id="sdBtn" aria-expanded="false"><span>${titre}</span><span class="dateChoisie" id="dchip">${date === aujourdhui() ? "Aujourd'hui" : dateCourte(date)}</span></button><div id="sdCal"></div>`;
+  `<button type="button" class="ligneDate" id="sdBtn" aria-expanded="false"><span>${titre}</span><span class="dateChoisie" id="dchip">${date === aujourdhui() ? "Aujourd'hui" : dateCourte(date)}</span></button>`;
 /* Calendrier dessiné par l'appli (jamais par le téléphone) */
-function ouvrirCalendrier(box, btn, iso, onPick) {
-  if (box.firstChild) {
-    box.innerHTML = '';
+/* le calendrier s'ouvre en douceur PAR-DESSUS la fenêtre : rien ne bouge derrière (29 déc.) */
+function ouvrirCalendrier(btn, iso, onPick) {
+  const fond = document.createElement('div'),
+    box = document.createElement('div');
+  fond.className = 'ffmfond calfond';
+  fond.appendChild(box);
+  const fermer = () => {
     btn.setAttribute('aria-expanded', 'false');
-    return;
-  }
+    fond.classList.add('part');
+    setTimeout(() => fond.remove(), 160);
+  };
+  fond.onclick = e => {
+    if (e.target === fond) fermer();
+  };
   btn.setAttribute('aria-expanded', 'true');
   let [y, m] = iso.split('-').map(Number);
   m--;
@@ -263,12 +271,12 @@ function ouvrirCalendrier(box, btn, iso, onPick) {
         (b.onclick = () => {
           iso = b.dataset.v;
           onPick(iso);
-          box.innerHTML = '';
-          btn.setAttribute('aria-expanded', 'false');
+          fermer();
         }),
     );
   };
   draw();
+  (btn.closest('.ov') || document.body).appendChild(fond);
 }
 function afficher() {
   document.documentElement.style.setProperty('--fs', donnees.settings.fs + 'px');

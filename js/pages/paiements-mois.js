@@ -195,7 +195,7 @@ function popupUnMois(id, mois) {
       champ.oninput = peindre;
       brancherMoyen(p, m => (moyen = m));
       $('#sdBtn').onclick = () =>
-        ouvrirCalendrier($('#sdCal'), $('#sdBtn'), date, v => {
+        ouvrirCalendrier($('#sdBtn'), date, v => {
           date = v;
           peindre();
         });
