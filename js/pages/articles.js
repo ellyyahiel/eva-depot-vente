@@ -32,8 +32,9 @@ const ligneResultat = (
    on coche, on efface, et les pièces déjà cochées restent cochées. */
 let selection = { on: false, ids: new Set(), q: '' };
 let articlesAffiches = [];
-const FILTRES_VIDES = () => ({ dep: [], etat: [], type: [], marque: [], tri: '' });
-let filtresArticles = { show: 'all', mode: 'list', f: FILTRES_VIDES() };
+const FILTRES_VIDES = () => ({ dep: [], type: [], marque: [], tri: '' });
+/* onglet : 'boutique' ou 'vendus' (les deux mots soulignés de la page Articles) */
+let filtresArticles = { onglet: 'boutique', mode: 'list', f: FILTRES_VIDES() };
 function filtrerArticles(list, q) {
   q = q.trim();
   if (!q) return null;
@@ -103,6 +104,27 @@ function listeArticles(list, mode, showDep, group) {
 const barreSelection = () =>
   `<div id="selsp" style="height:170px;display:none" aria-hidden="true"></div><div class="depfoot" id="selbar" style="display:none"><div class="in"><div class="selcount"><button type="button" class="selall" id="selAll" aria-pressed="false"><span class="pickmark" aria-hidden="true">✓</span><span>Tout sélectionner</span></button><div class="seltxt"><b id="seln">0</b> <span id="sellbl">sélectionné</span></div></div><div class="selbtns"><button class="btn ghost" id="selNo">Annuler</button><button class="btn" id="selGo" style="border-radius:10px">Continuer</button></div></div></div>`;
 
+/* page Articles : met à jour « En boutique 8 · Vendus 6 » et dit quel onglet montrer.
+   Si la recherche ne trouve rien dans l'onglet choisi mais trouve dans l'autre, on montre l'autre :
+   elle tape un code, elle voit l'article, qu'il soit vendu ou pas. */
+function ongletAffiche(r, box, trouves) {
+  const boutons = [...r.querySelectorAll('[data-onglet-btn]')];
+  if (!boutons.length) return null;
+  const nb = (o, sansTitre) =>
+    [...box.querySelectorAll(`[data-onglet=${o}]${sansTitre ? ':not(.apart)' : ''} [data-it]`)].filter(
+      b => !trouves || trouves.has(b.dataset.it),
+    ).length;
+  const choisi = filtresArticles.onglet,
+    autre = choisi === 'vendus' ? 'boutique' : 'vendus';
+  const montre = (trouves || nombreFiltres()) && !nb(choisi) && nb(autre) ? autre : choisi;
+  boutons.forEach(b => {
+    const on = b.dataset.ongletBtn === montre;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    b.querySelector('i').textContent = nb(b.dataset.ongletBtn, true); /* sans les articles rendus */
+  });
+  return montre;
+}
 function brancherArticles(r, open) {
   const box = r.querySelector('#pcs'),
     pq = r.querySelector('#pq');
@@ -114,9 +136,11 @@ function brancherArticles(r, open) {
     fermerLigne();
     selection.q = pq.value;
     const f = filtrerArticles(list, pq.value);
+    const onglet = ongletAffiche(r, box, f);
     let n = 0;
     box.querySelectorAll('[data-it]').forEach(b => {
-      const ok = !f || f.has(b.dataset.it);
+      const g = b.closest('[data-onglet]');
+      const ok = (!f || f.has(b.dataset.it)) && (!g || g.dataset.onglet === onglet);
       b.style.display = ok ? '' : 'none';
       if (ok) n++;
     });
@@ -346,12 +370,6 @@ function popupActions(all) {
     },
   );
 }
-const FILTRES_ETAT = [
-  ['all', 'Tout', ''],
-  ['boutique', 'En boutique', 'en boutique'],
-  ['sold', 'Vendu', 'vendus'],
-  ['out', 'Retiré', 'retirés'],
-];
 /* type et marque reconnus tout seuls dans la description (13 déc.) : aucune case en plus à remplir */
 const sansAccents = t =>
   String(t || '')
@@ -528,13 +546,6 @@ function marqueArticle(i) {
   }
   return null;
 }
-const correspondEtat = (i, f) => {
-  const e = etatArticle(i);
-  return (
-    f === 'all' ||
-    (f === 'sold' ? e === 'vendu' : f === 'out' ? e === 'rendu' || e === 'retire' : e === f)
-  );
-};
 /* bloc des ventes en haut de la page Articles (maquette B, 13 déc.) */
 const MOIS_ABREGES = [
   'janv.',
@@ -607,11 +618,6 @@ function blocVentes() {
   <div class="money">${montantAffiche(tot)}${pc !== null && !donnees.hide ? `<span class="cmp ${pc < 0 ? 'down' : ''}">${pc >= 0 ? '+ ' : '− '}${Math.abs(pc)} % vs ${R.cmp}</span>` : ''}</div>
   <div class="stri"><div><b>${cur.length}</b><span>vendu${cur.length > 1 ? 's' : ''}</span></div><div><b>${donnees.items.filter(i => etatArticle(i) === 'boutique').length}</b><span>en boutique</span></div><div><b>${montantAffiche(kept)}</b><span>pour vous</span></div></div></div>`;
 }
-const ETATS_FILTRE = [
-  ['boutique', 'En boutique'],
-  ['sold', 'Vendu'],
-  ['out', 'Retiré'],
-];
 /* « Trier par » : sans choix, les articles sont rangés par code.
    Les articles venus des anciens Excel n'ont pas de date d'ajout : ils comptent comme les plus anciens. */
 const TRIS = [
@@ -635,36 +641,43 @@ function comparerArticles(tri) {
 function correspondFiltres(i, F) {
   return (
     (!F.dep.length || F.dep.includes(i.depId)) &&
-    (!F.etat.length || F.etat.some(k => correspondEtat(i, k))) &&
     (!F.type.length || F.type.includes(typeArticle(i))) &&
     (!F.marque.length || F.marque.includes(marqueArticle(i) || 'Autre'))
   );
 }
-/* seulement « Vendu » : on ne montre que les ventes du mois choisi en haut de la page */
-const seulementVendus = F => F.etat.length === 1 && F.etat[0] === 'sold';
 function articlesFiltres(F) {
-  const R = bornesMois(moisChoisiArticles());
-  return donnees.items
-    .filter(i => correspondFiltres(i, F) && (!seulementVendus(F) || venduDansPeriode(i, R)))
-    .sort(comparerArticles(F.tri));
+  return donnees.items.filter(i => correspondFiltres(i, F)).sort(comparerArticles(F.tri));
 }
 function nombreFiltres() {
   const F = filtresArticles.f;
-  return F.dep.length + F.etat.length + F.type.length + F.marque.length;
+  return F.dep.length + F.type.length + F.marque.length;
+}
+/* les deux listes de la page Articles. « Vendus » : les dernières ventes en haut (sauf si un tri est choisi).
+   Les articles rendus ou plus à vendre restent en bas de « En boutique », avec leur titre. */
+function listeOnglets(list, mode) {
+  articlesAffiches = list;
+  const groupe = (onglet, titre, items) =>
+    items.length
+      ? `<div class="grp${titre ? ' apart' : ''}" data-onglet="${onglet}">${titre ? `<div class="ghd"><span>${titre}</span></div>` : ''}${mode === 'photos' ? '<div class="grid">' : ''}${items.map(i => carteArticle(i, mode)).join('')}${mode === 'photos' ? '</div>' : ''}</div>`
+      : '';
+  const html = GROUPES.map(([k, l]) => {
+    const items = list.filter(i => etatArticle(i) === k);
+    if (k === 'vendu' && !filtresArticles.f.tri)
+      items.sort((a, b) => b.vendu.date.localeCompare(a.vendu.date));
+    return groupe(k === 'vendu' ? 'vendus' : 'boutique', k === 'rendu' || k === 'retire' ? l : '', items);
+  }).join('');
+  return `<div id="pcs">${html}</div><p class="mute" id="pnone" hidden>Rien trouvé. Essayez un autre code ou un autre mot.</p>`;
 }
 function pageArticles() {
-  const R = bornesMois(moisChoisiArticles()),
-    F = filtresArticles.f,
-    onlySold = seulementVendus(F);
+  const F = filtresArticles.f;
   /* une déposante supprimée entre-temps ne reste pas dans les filtres */
   F.dep = F.dep.filter(id => deposante(id));
   const list = articlesFiltres(F);
   const n = list.length,
     k = nombreFiltres(),
-    soldN = list.filter(i => i.vendu).length;
+    photos = filtresArticles.mode === 'photos';
   const chips = [
     ...F.dep.map(v => ['dep', v, deposante(v).prenom]),
-    ...F.etat.map(v => ['etat', v, (ETATS_FILTRE.find(x => x[0] === v) || [, v])[1]]),
     ...F.type.map(v => ['type', v, v]),
     ...F.marque.map(v => ['marque', v, v]),
     ...(F.tri ? [['tri', F.tri, TRIS.find(x => x[0] === F.tri)[1]]] : []),
@@ -674,10 +687,11 @@ function pageArticles() {
   <div class="atb"><label class="asearch">${ICONES.search}<input id="pq" type="search" placeholder="Chercher : CAR22, veste…" aria-label="Chercher un article" autocomplete="off" autocapitalize="characters" value="${echapperHtml(selection.q)}"><button type="button" class="ffb" id="fBtn" aria-label="Filtres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${k ? `<b>${k}</b>` : ''}</button></label>
     <button class="pill" id="selBtn">Select</button></div>
   ${chips.length ? `<div class="fchips">${chips.map(([g, v, l]) => `<button class="fchip" data-g="${g}" data-v="${echapperHtml(v)}">${echapperHtml(l)} ×</button>`).join('')}</div>` : ''}
-  <div class="arow2">${selection.on ? '<span class="hint">Touchez les articles à sélectionner</span>' : `<span class="mute small">${n} article${n > 1 ? 's' : ''}${onlySold ? ' vendu' + (n > 1 ? 's' : '') + ' ' + R.lab : ''}${!onlySold && soldN && n !== soldN ? ' · ' + soldN + ' vendu' + (soldN > 1 ? 's' : '') : ''}</span>`}
-    <div class="vtog"><button data-v="photos" class="${filtresArticles.mode === 'photos' ? 'on' : ''}" aria-label="Mosaïque">${ICONES.grid}</button><button data-v="list" class="${filtresArticles.mode === 'list' ? 'on' : ''}" aria-label="Liste">${ICONES.list}</button></div></div>
+  <div class="artong"><button type="button" data-onglet-btn="boutique">En boutique <i></i></button><button type="button" data-onglet-btn="vendus">Vendus <i></i></button>
+    <button type="button" class="icobtn" id="vueBtn" aria-label="${photos ? 'Voir en liste' : 'Voir en photos'}">${photos ? ICONES.list : ICONES.grid}</button></div>
+  ${selection.on ? '<p class="hint arthint">Touchez les articles à sélectionner</p>' : ''}
   ${n ? '' : '<p class="mute">Aucun article ici pour l\'instant.</p>'}
-  ${listeArticles(list, filtresArticles.mode, true, F.etat.length !== 1)}${barreSelection()}`;
+  ${listeOnglets(list, filtresArticles.mode)}${barreSelection()}`;
 }
 /* Panneau « Filtres » (Figma, section 6 · Articles) : rien ne change dans la liste avant « Voir les N articles » */
 function popupFiltres(onDone) {
@@ -716,7 +730,6 @@ function popupFiltres(onDone) {
             F.dep.map(id => deposante(id).prenom).join(', ') || 'Toutes les déposantes',
           ),
         ) +
-        groupe('Où il est', pastilles('etat', ETATS_FILTRE)) +
         (types.length ? groupe('Type', pastilles('type', types)) : '') +
         (marques.length
           ? groupe('Marque', champ('marque', F.marque.join(', ') || 'Toutes les marques'))
@@ -746,7 +759,6 @@ function popupFiltres(onDone) {
       };
       p.querySelector('#ffOk').onclick = () => {
         filtresArticles.f = F;
-        filtresArticles.show = F.etat.length === 1 ? F.etat[0] : 'all';
         close();
         onDone();
       };
@@ -823,18 +835,20 @@ branchements.pieces = r => {
       (c.onclick = () => {
         if (c.dataset.g === 'tri') filtresArticles.f.tri = '';
         else basculer(filtresArticles.f[c.dataset.g], c.dataset.v);
-        filtresArticles.show =
-          filtresArticles.f.etat.length === 1 ? filtresArticles.f.etat[0] : 'all';
         afficher();
       }),
   );
-  r.querySelectorAll('.vtog [data-v]').forEach(
+  r.querySelectorAll('[data-onglet-btn]').forEach(
     b =>
       (b.onclick = () => {
-        filtresArticles.mode = b.dataset.v;
+        filtresArticles.onglet = b.dataset.ongletBtn;
         afficher();
       }),
   );
+  r.querySelector('#vueBtn').onclick = () => {
+    filtresArticles.mode = filtresArticles.mode === 'photos' ? 'list' : 'photos';
+    afficher();
+  };
   const sm = r.querySelector('#sm');
   if (sm)
     sm.addEventListener('change', () => {

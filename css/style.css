@@ -1018,45 +1018,10 @@ button.stat {
   color: var(--terra);
   font-weight: 700;
 }
-.arow2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 12px 0 6px;
-}
 .hint {
   color: var(--terra);
   font-weight: 600;
   font-size: 0.9rem;
-}
-.vtog {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  background: var(--blk);
-  border-radius: 10px;
-  flex: none;
-}
-.vtog button {
-  width: 40px;
-  height: 36px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--mute);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.vtog button.on {
-  background: #fff;
-  color: var(--terra);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-.vtog svg.i {
-  width: 20px;
-  height: 20px;
 }
 #selbar .in {
   flex-direction: row;
@@ -1099,13 +1064,6 @@ input,
 select,
 textarea {
   font-size: max(16px, 1rem);
-}
-.vtog {
-  border-radius: 20px;
-}
-.vtog button.on {
-  border-radius: 20px;
-  box-shadow: 0 4px 16px rgba(31, 20, 13, 0.25);
 }
 #selbar .in > div:first-child {
   flex: 1;
@@ -2265,4 +2223,48 @@ label.rgr {
 .ov.remonte .pop {
   transform: translateY(-105%);
   transition: transform 0.22s ease-in;
+}
+
+/* ---------- Page Articles : « En boutique » / « Vendus », deux mots soulignés, et une icône liste / photos (29 déc.) ---------- */
+.artong {
+  display: flex;
+  align-items: stretch;
+  margin: 10px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.artong > [data-onglet-btn] {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 46px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: min(1rem, 4.6vw);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.artong > .on {
+  color: var(--terra);
+  border-bottom-color: var(--terra);
+}
+.artong i {
+  font-style: normal;
+  font-weight: 400;
+  margin-left: 4px;
+}
+.artong .icobtn {
+  flex: none;
+  color: var(--mute);
+}
+.arthint {
+  margin: 10px 0 4px;
+}
+/* vue photos : le nom et la ligne « code · prix » sont centrés sous la photo (29 déc.) */
+.card .meta {
+  text-align: center;
 }
