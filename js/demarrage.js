@@ -159,3 +159,15 @@ document.addEventListener('focusin', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.isComposing && caseSimple(e.target)) e.target.blur();
 });
+
+/* Sur un téléphone, les flèches haut/bas au-dessus du clavier ne servent pas : elle touche elle-même la case.
+   Sans autre case « accessible », l'iPhone les grise (30 déc.). Sur l'ordinateur, la touche Tab marche toujours. */
+if (window.matchMedia('(pointer: coarse)').matches)
+  document.addEventListener(
+    'touchstart',
+    e => {
+      if (e.target.closest?.('input, textarea, label'))
+        document.querySelectorAll('input, textarea, select').forEach(c => (c.tabIndex = -1));
+    },
+    { capture: true, passive: true },
+  );
