@@ -148,3 +148,14 @@ try {
       .catch(() => {});
   }
 } catch (e) {}
+
+/* La touche en bas à droite du clavier dit « OK » et referme le clavier (30 déc.).
+   Dans un vrai formulaire (connexion, mot de passe), elle garde son rôle : valider. */
+const caseSimple = c =>
+  c.matches?.('input:not([type=checkbox]):not([type=file]):not([type=radio])') && !c.closest('form');
+document.addEventListener('focusin', e => {
+  if (caseSimple(e.target) && !e.target.enterKeyHint) e.target.enterKeyHint = 'done';
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && caseSimple(e.target)) e.target.blur();
+});

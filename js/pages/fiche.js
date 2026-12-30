@@ -108,7 +108,7 @@ function popupModifierDeposante(d) {
   ]
     .map(
       ([k, l]) =>
-        `<label for="e_${k}">${l}</label><input id="e_${k}" value="${echapperHtml(d[k])}">`,
+        `<label for="e_${k}">${motDiscret(l)}</label><input id="e_${k}" value="${echapperHtml(d[k])}" ${SANS_AIDE}${k === 'tel' ? ' inputmode="tel"' : k === 'email' ? ' inputmode="email" autocapitalize="off"' : ''}>`,
     )
     .join('')}
   <label for="e_l">Langue des e-mails</label><select id="e_l"><option value="fr">Français</option><option value="en">English</option><option value="he">עברית</option></select>

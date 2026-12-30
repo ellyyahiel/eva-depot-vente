@@ -69,11 +69,11 @@ function popupNouvelleDeposante(after) {
   ouvrirPopup(
     `<h2>Nouvelle déposante</h2>
   ${after ? '' : `<label class="lnk impLien" id="impDep">Importer d'un fichier Excel<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>`}
-  <label for="np">Prénom</label><input id="np" autocomplete="off">
-  <label for="nn">Nom</label><input id="nn" autocomplete="off">
-  <label for="npa">Pays</label><input id="npa" value="France">
-  <label for="nt">Téléphone</label><input id="nt" type="tel">
-  <label for="ne">E-mail</label><input id="ne" type="email">
+  <label for="np">${motDiscret('Prénom')}</label><input id="np" ${SANS_AIDE} autocapitalize="words">
+  <label for="nn">${motDiscret('Nom')}</label><input id="nn" ${SANS_AIDE} autocapitalize="words">
+  <label for="npa">${motDiscret('Pays')}</label><input id="npa" value="France" ${SANS_AIDE}>
+  <label for="nt">${motDiscret('Téléphone')}</label><input id="nt" type="text" inputmode="tel" ${SANS_AIDE}>
+  <label for="ne">${motDiscret('E-mail')}</label><input id="ne" type="text" inputmode="email" autocapitalize="off" ${SANS_AIDE}>
   <label>Langue des e-mails</label><div class="seg" id="nl"><button data-l="fr" class="on">Français</button><button data-l="en">English</button><button data-l="he">עברית</button></div>
   <label for="npc">Part reversée (% du prix sans TVA)</label><input id="npc" type="number" inputmode="numeric" value="${donnees.settings.pct}">
   <label for="nc">Code proposé</label><input id="nc" style="text-transform:uppercase;font-weight:700">

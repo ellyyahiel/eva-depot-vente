@@ -81,7 +81,7 @@ function popupCoordonnee(d, cle, apres) {
       (p, close) =>
         p.querySelectorAll('[data-l]').forEach(b => (b.onclick = () => enregistrer(b.dataset.l, close))),
     );
-  const type = { tel: 'tel', email: 'email', pays: 'text' }[cle],
+  const mode = { tel: 'tel', email: 'email', pays: 'text' }[cle],
     v = d[cle] || '';
   const lien =
     cle === 'tel' && v
@@ -91,7 +91,7 @@ function popupCoordonnee(d, cle, apres) {
         : '';
   ouvrirPopup(
     `<h2>${titres[cle]} ${dePrenom(d.prenom)}</h2>
-    <input id="tcv" type="${type}" value="${echapperHtml(v)}" aria-label="${titres[cle]}" autocomplete="off"${cle === 'email' ? ' autocapitalize="off" spellcheck="false"' : ''}>
+    <input id="tcv" type="text" inputmode="${mode}" value="${echapperHtml(v)}" aria-label="${motDiscret(titres[cle])}" ${SANS_AIDE}${cle === 'email' ? ' autocapitalize="off"' : ''}>
     <p class="cnxErr" id="tce" role="alert" hidden></p>
     <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">Enregistrer</button></div>
     ${lien ? `<div class="horsVente">${lien}</div>` : ''}`,
