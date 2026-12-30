@@ -22,9 +22,9 @@ branchements.sell = r => {
     r.querySelectorAll('#sr [data-it]').forEach(b => (b.onclick = () => popupVendre(b.dataset.it)));
   };
 };
-/* sous le nom de l'article : « CAR7 · Caroline » et, au bout, « Modifier le nom » (30 déc.) */
+/* juste sous le nom de l'article : « Modifier le nom » en petit, puis « CAR7 · Caroline » (30 déc.) */
 const ligneCode = (i, d, nom) =>
-  `<div class="ligneCode"><span><b>${echapperHtml(i.code)}</b> · ${echapperHtml(d.prenom)}${nom ? ' ' + echapperHtml(d.nom) : ''}</span><button type="button" class="lnk" id="nomEdit">Modifier le nom</button></div>`;
+  `<button type="button" class="lnk modNom" id="nomEdit">Modifier le nom</button><p><b>${echapperHtml(i.code)}</b> · ${echapperHtml(d.prenom)}${nom ? ' ' + echapperHtml(d.nom) : ''}</p>`;
 function brancherNom(p, i) {
   p.querySelector('#nomEdit').onclick = () =>
     popupModifierNom(i, () => (p.querySelector('h2').textContent = i.libelle));
@@ -149,8 +149,8 @@ function popupVendre(itemId, edit) {
     date = V ? V.date : aujourdhui();
   ouvrirPopup(
     `<h2>${echapperHtml(i.libelle)}</h2>
-  ${i.photo ? `<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">` : ''}
   ${ligneCode(i, d, true)}
+  ${i.photo ? `<img src="${i.photo}" alt="" style="width:100%;max-height:300px;object-fit:cover;margin-bottom:10px">` : ''}
   <div class="blk estblk" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px"><div><div class="small mute">Prix estimé avec ${echapperHtml(d.prenom)}</div><b class="nw" id="estv" style="font-size:1.2rem">${formatShekels(est)}</b></div><button class="lnk small" id="estEdit">Modifier</button></div>
   <label for="sp">Prix de vente (₪)</label><input id="sp" type="number" inputmode="numeric" value="${prix}">
   <div id="partBox" ${V ? '' : 'hidden'}><label>Part ${dePrenom(d.prenom)} <span class="small mute" style="font-weight:400">· sur le prix estimé</span></label>

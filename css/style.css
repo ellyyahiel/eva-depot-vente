@@ -3001,17 +3001,24 @@ label.rgr {
   opacity: 0.4;
 }
 
-/* ---------- Fenêtre d'un article : « Modifier le nom » au bout de la ligne du code (30 déc.) ---------- */
-.ligneCode {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 12px;
-  margin: 0 0 10px;
+/* ---------- Fenêtre d'un article : « Modifier le nom », petit, collé sous le nom (30 déc.) ---------- */
+.pop h2:has(+ .modNom) {
+  margin-bottom: 2px;
 }
-.ligneCode .lnk {
-  min-height: 44px;
+.modNom {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+/* zone de toucher de 44 px, plus grande que le texte */
+.modNom::after {
+  content: '';
+  position: absolute;
+  inset: -11px -12px -12px;
 }
 #nomA {
   min-height: 92px;
