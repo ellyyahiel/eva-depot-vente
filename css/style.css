@@ -2861,3 +2861,17 @@ label.rgr {
   max-height: min(388px, 52vh); /* le mois suivant dépasse un peu : on voit que ça défile */
   overflow-y: auto;
 }
+/* avec « Payer … » au-dessus : la liste est plus courte, tout tient à l'écran */
+.pmliste.courte {
+  max-height: min(312px, 38vh);
+}
+.pmtitre {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 24px 0 4px;
+}
+.pmfl {
+  color: var(--mute);
+  font-size: 20px;
+  margin-left: 10px;
+}

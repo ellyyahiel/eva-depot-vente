@@ -108,20 +108,29 @@ function etatDuMois(x) {
 
 function popupPaiementsMois(id) {
   const d = deposante(id),
+    du = resteDu(id),
     L = repartitionPaiements(id).mois.filter(x => x.du > 0 && /^\d{4}-\d{2}/.test(x.mois)).reverse();
   let annee = '';
   ouvrirPopup(
-    `<h2>Paiements ${dePrenom(d.prenom)}</h2>
-    ${L.length ? '<p class="mute">Touchez un mois pour annuler ou corriger son paiement.</p>' : '<p class="mute">Aucune vente pour l\'instant.</p>'}
-    <div class="pmliste">${L.map(x => {
+    `<h2>${echapperHtml(d.prenom)} ${echapperHtml(d.nom)}</h2>
+    ${du > 0 ? `<div class="kv"><span>À payer</span><b class="nw">${montantAffiche(du)}</b></div><div class="btnrow" style="margin-top:14px"><button class="btn" id="pmPayer">Payer ${echapperHtml(d.prenom)}</button></div>` : ''}
+    <h3 class="pmtitre">Historique des paiements</h3>
+    ${L.length ? '' : '<p class="mute">Aucune vente pour l\'instant.</p>'}
+    <div class="pmliste${du > 0 ? ' courte' : ''}">${L.map(x => {
       const y = x.mois.slice(0, 4),
         titre = y !== annee ? `<div class="ghd"><span>${y}</span></div>` : '',
         [k, t] = etatDuMois(x);
       annee = y;
-      return `${titre}<button type="button" class="row pmois" data-mois="${x.mois}"><span class="grow"><b>${majuscule(NOMS_MOIS[+x.mois.slice(5) - 1])}</b><br><span class="small pm-${k}">${t}</span></span><span class="amt">${montantAffiche(x.du)}</span></button>`;
+      return `${titre}<button type="button" class="row pmois" data-mois="${x.mois}"><span class="grow"><b>${majuscule(NOMS_MOIS[+x.mois.slice(5) - 1])}</b><br><span class="small pm-${k}">${t}</span></span><span class="amt">${montantAffiche(x.du)}</span><span class="pmfl" aria-hidden="true">›</span></button>`;
     }).join('')}</div>
     ${vue.fiche === id ? '' : `<div class="horsVente"><button type="button" class="lnk" id="pmFiche">Voir la fiche ${dePrenom(d.prenom)}</button></div>`}`,
     (p, close) => {
+      const pa = p.querySelector('#pmPayer');
+      if (pa)
+        pa.onclick = () => {
+          close();
+          popupPayer(d, du);
+        };
       const fi = p.querySelector('#pmFiche');
       if (fi)
         fi.onclick = () => {
