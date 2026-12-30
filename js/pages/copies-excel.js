@@ -137,7 +137,7 @@ function jourCourt(iso) {
 }
 function pageCopies() {
   const L = listeCopies();
-  return `<h1>Excel sauvegardés</h1><p class="mute pgsub">Toutes les copies, de la plus récente à la plus ancienne.</p>
+  return `<h1>Excel</h1><p class="mute pgsub">Toutes les copies, de la plus récente à la plus ancienne.</p>
   ${
     L.length
       ? `<div class="rgb">${L.map(c => `<button class="rgr" data-c="${c.id}">${ICONES.xlf}<span class="grow"><span>${echapperHtml(nomJour(c.date))}</span><span class="rgs">${c.deps.length} déposante${c.deps.length > 1 ? 's' : ''} · ${c.items.length} article${c.items.length > 1 ? 's' : ''}</span></span>${ICONES.chr}</button>`).join('')}</div>

@@ -3000,3 +3000,20 @@ label.rgr {
 .evBtns .btn:disabled {
   opacity: 0.4;
 }
+
+/* ---------- Fenêtre d'un article : « Modifier le nom » au bout de la ligne du code (30 déc.) ---------- */
+.ligneCode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+  margin: 0 0 10px;
+}
+.ligneCode .lnk {
+  min-height: 44px;
+}
+#nomA {
+  min-height: 92px;
+  resize: none;
+}
