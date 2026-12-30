@@ -61,10 +61,10 @@ function dessinEmail(M, t, h, r, hebreu) {
   ${
     pieces.length
       ? `<div style="margin:0 24px;padding:36px 0 26px"><div style="font-size:24px;font-weight:300;text-align:center;margin-bottom:8px">${h(M.resume)}</div>${table(pieces.map(([a, b], i) => ligne(a, formatShekels(b), trait(i))).join(''))}</div>
-  <div style="margin:0 24px;padding:18px 20px;background:#4b271a;color:#fff">${table(
+  <div style="margin:0 24px;padding:18px 16px;background:#4b271a;color:#fff">${table(
     ligne(h(M.total), formatShekels(r.part), 'font-size:15px;color:#e9ddd3;padding:0 0 8px') +
       ligne(h(M.achats), '− ' + formatShekels(r.achats), 'font-size:15px;color:#e9ddd3;padding:0 0 14px') +
-      ligne(h(M.touche), `<span style="font-size:20px;font-weight:500">${formatShekels(r.aPayer)}</span>`, 'border-top:1px solid rgba(255,255,255,.28);padding:14px 0 0'),
+      ligne(h(M.touche), `<span style="font-size:20px;font-weight:500">${formatShekels(r.aPayer)}</span>`, 'font-size:15px;border-top:1px solid rgba(255,255,255,.28);padding:14px 0 0'),
   )}</div>`
       : `<div style="margin:0 24px;padding:36px 0 0;text-align:center">${h(M.rien)}</div>`
   }
