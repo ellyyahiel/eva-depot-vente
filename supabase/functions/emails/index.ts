@@ -1,7 +1,8 @@
 /*
  * Fonction « emails » (Supabase Edge Function) : envoie les récapitulatifs avec le compte Google d'Eva.
  *
- * - Le droit demandé à Google est seulement « envoyer » : impossible de lire la boîte d'Eva.
+ * - Droits demandés à Google : « envoyer » (impossible de lire la boîte d'Eva) et « les fichiers créés par
+ *   l'appli » dans le Drive (impossible de voir ses autres fichiers), pour la fonction « excel ».
  * - Les clés Google sont dans les « Secrets » de Supabase, jamais dans ce dossier.
  * - Il faut être connecté à l'appli avec une adresse autorisée (tableau « autorisees »).
  * - L'appli donne le numéro de la déposante, jamais une adresse : l'adresse est lue ici, dans la base.
@@ -19,7 +20,8 @@ const EXPEDITEUR = (env('EXPEDITEUR') || 'eva@circular-luxury.com').toLowerCase(
 const APPLI = env('APPLI') || 'https://ellyyahiel.github.io/eva-depot-vente/';
 const RETOUR = BASE + '/functions/v1/emails';
 const MAX_PAR_JOUR = 150;
-const DROITS = 'openid email https://www.googleapis.com/auth/gmail.send';
+/* drive.file : seulement les fichiers créés par l'appli (pour la fonction « excel ») */
+const DROITS = 'openid email https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/drive.file';
 
 class Souci extends Error {
   constructor(public code: string, public statut = 400) {
@@ -122,7 +124,7 @@ async function retourGoogle(u: URL): Promise<Response> {
     await base('emails_compte?on_conflict=id', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ id: 1, adresse, jeton: d.refresh_token, maj: new Date().toISOString() }),
+      body: JSON.stringify({ id: 1, adresse, jeton: d.refresh_token, droits: String(d.scope), maj: new Date().toISOString() }),
     });
     return fini('ok');
   } catch (e) {

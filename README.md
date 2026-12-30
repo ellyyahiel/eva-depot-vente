@@ -42,6 +42,8 @@ js/                   le fonctionnement, un fichier par sujet
 sw.js                 garde l'appli dans le téléphone : elle s'ouvre tout de suite, même sans internet
 manifest.webmanifest  nom et icône quand on l'installe sur l'écran d'accueil
 supabase/functions/   la fonction « emails » : envoie avec le compte Google d'Eva (les clés sont dans Supabase, pas ici)
+                      la fonction « excel » : chaque nuit, met à jour le fichier Excel dans le Drive d'Eva.
+                      Après un changement de js/excel.js : lancer supabase/functions/excel/preparer.py, puis redéployer
 gmail.html            page affichée après « Relier Gmail »
 docs/                 cahier des charges, ancienne maquette, création de la base Supabase
 ```

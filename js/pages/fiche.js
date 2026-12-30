@@ -244,7 +244,7 @@ function photoFiche(d, o) {
     items: snap.items.filter(i => i.depId !== d.id || codes.has(i.code)),
     paiements: [],
     achats: [],
-    deps: snap.deps.map(x => (x.id === d.id ? { ...x, solde: null } : x)),
+    deps: snap.deps.map(x => (x.id === d.id ? { ...x, solde: null, partiel: true } : x)),
     _ids: ids,
   };
 }

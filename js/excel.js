@@ -273,6 +273,27 @@ function feuilleExcelCliente(wb, name, rows, o) {
   ws.getRow(1).height = 30;
   ws.getRow(2).height = 10;
 }
+/* « Solde 31.12.AA » : ce qu'on devait encore à la déposante au début de l'année y (30 déc.).
+   = le solde repris de son ancien Excel, plus ses ventes, moins ses paiements et ses achats des années d'avant. */
+function soldeDebut(snap, dep, y) {
+  if (dep.partiel) return null; /* une partie de la fiche seulement : pas de solde */
+  const so = dep.solde,
+    depuis = String((so && so.date) || ''),
+    avant = date => {
+      const j = String(date || '');
+      return j && +j.slice(0, 4) < y && j >= depuis;
+    },
+    somme = (liste, date, montant) =>
+      (liste || [])
+        .filter(x => x.depId === dep.id && avant(date(x)))
+        .reduce((t, x) => t + (+montant(x) || 0), 0);
+  const total =
+    (so && +depuis.slice(0, 4) <= y ? +so.montant || 0 : 0) +
+    somme(snap.items, i => i.vendu && i.vendu.date, i => i.vendu.part) -
+    somme(snap.paiements, x => x.date, x => x.montant) -
+    somme(snap.achats, x => x.date, x => x.montant);
+  return Math.round(total) || null;
+}
 /* les chiffres de la fiche d'une cliente pour une année (utilisés par l'Excel et le PDF) */
 function donneesCliente(snap, d) {
   const y = new Date(snap.date).getFullYear(),
@@ -293,10 +314,7 @@ function donneesCliente(snap, d) {
     return a;
   };
   const dep = (snap.deps || []).find(x => x.id === d.id) || d;
-  const soldeVal =
-    dep.solde && +String(dep.solde.date || '').slice(0, 4) === y
-      ? +dep.solde.montant || null
-      : null;
+  const soldeVal = soldeDebut(snap, dep, y);
   return { y, yy, rows, soldeVal, pay: byMonth(snap.paiements), ach: byMonth(snap.achats) };
 }
 async function classeurCliente(snap, d) {
@@ -356,10 +374,7 @@ function feuilleDeposante(wb, snap, d, nomFeuille) {
   const dep = (snap.deps || []).find(x => x.id === d.id) || d;
   feuilleExcel(wb, nomFeuille || 'stock au 31.12.' + yy, rows, {
     solde: 'Solde 31.12.' + yy,
-    soldeVal:
-      dep.solde && +String(dep.solde.date || '').slice(0, 4) === y
-        ? +dep.solde.montant || null
-        : null,
+    soldeVal: soldeDebut(snap, dep, y),
     pay: byMonth(snap.paiements),
     ach: byMonth(snap.achats),
   });

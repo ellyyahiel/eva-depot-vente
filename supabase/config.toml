@@ -1,2 +1,5 @@
 [functions.emails]
 verify_jwt = false
+
+[functions.excel]
+verify_jwt = false
