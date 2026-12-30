@@ -1,20 +1,10 @@
 /*
  * envoi-emails.js
- * Fin de mois → E-mails (30 déc.) : deux choix (envoyer / changer le texte), puis la liste des personnes à qui envoyer.
+ * Fin de mois → E-mails (30 déc.) : ouvre directement la liste des personnes à qui envoyer, avec « Changer le texte » en haut.
  * Celles qui ont vendu dans le mois sont déjà cochées. Chacune reçoit son propre e-mail, sans voir les autres.
  * d.envois = { '2026-11': '2026-12-01' } : le récapitulatif d'un mois déjà envoyé, et quand.
  * L'envoi lui-même n'est pas encore branché (compte Google d'Eva) : rien ne part d'ici pour l'instant.
  */
-function pageEmails() {
-  return `<h1>E-mails</h1>
-  ${[
-    ['envoi', 'Envoyer les e-mails'],
-    ['email', "Changer le texte de l'e-mail"],
-  ]
-    .map(([page, nom]) => `<button type="button" class="fdm" data-cat="${page}"><span>${nom}</span>${ICONES.chr}</button>`)
-    .join('')}`;
-}
-branchements.emails = r => branchements.pay(r);
 
 /* ---------- le contenu de l'e-mail d'une personne ---------- */
 /* les textes modifiables sont ceux du français ; l'anglais et l'hébreu ont leurs propres textes */
@@ -102,7 +92,7 @@ function pageEnvoi() {
       }</span><span class="amt">${aVendu(d, m) ? montantAffiche(recapDuMois(d.id, m).aPayer) : ''}</span></div>`;
   };
   return `<h1>Envoyer les e-mails</h1>
-  <div class="sblk bper"><div class="sttl"><button type="button" class="ddb ttl" id="emMois" aria-haspopup="dialog" aria-expanded="false"><span>${majuscule(nomDuMois(m, true))}</span>${ICONES.chev}</button></div></div>
+  <div class="sblk bper"><div class="sttl"><button type="button" class="ddb ttl" id="emMois" aria-haspopup="dialog" aria-expanded="false"><span>${majuscule(nomDuMois(m, true))}</span>${ICONES.chev}</button><button type="button" class="lnk emtexte" id="emTexte">Changer le texte</button></div></div>
   <p class="mute bsous">${vendu ? vendu + (vendu > 1 ? ' personnes ont' : ' personne a') + ' vendu ce mois-ci' : "Personne n'a vendu ce mois-ci."}</p>
   ${prets.length > 1 ? `<button type="button" class="ffl emtous${tous ? ' on' : ''}" id="emTous" role="checkbox" aria-checked="${tous}"><span class="ffcase" aria-hidden="true">✓</span><span>Tout sélectionner</span></button>` : ''}
   ${L.map(ligne).join('')}
@@ -159,6 +149,7 @@ branchements.envoi = r => {
     };
   r.querySelector('#emAjouter').onclick = popupAjouterPersonnes;
   r.querySelector('#emGo').onclick = popupConfirmerEnvoi;
+  r.querySelector('#emTexte').onclick = () => allerA({ tab: 'pay', page: 'email' });
 };
 
 function popupLireEmail(d) {

@@ -307,8 +307,6 @@ function afficher() {
           ? pageCopie()
           : vue.page === 'paiements'
             ? pagePaiements()
-          : vue.page === 'emails'
-            ? pageEmails()
           : vue.page === 'envoi'
             ? pageEnvoi()
           : vue.page === 'bilan'

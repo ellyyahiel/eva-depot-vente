@@ -4,7 +4,7 @@
  */
 const CATEGORIES_FIN_DE_MOIS = [
   ['paiements', 'Paiements'],
-  ['emails', 'E-mails'],
+  ['envoi', 'E-mails'],
   ['bilan', 'Bilan du mois'],
   ['copies', 'Copie Excel du mois'],
 ];

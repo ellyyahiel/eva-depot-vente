@@ -2840,3 +2840,8 @@ label.rgr {
 .apliste .ffl {
   padding-left: 0;
 }
+
+.emtexte {
+  min-height: 44px;
+  margin-left: auto;
+}
