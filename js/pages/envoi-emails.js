@@ -9,9 +9,9 @@
 /* ---------- le contenu de l'e-mail d'une personne ---------- */
 /* les textes modifiables sont ceux du français ; l'anglais et l'hébreu ont leurs propres textes */
 const EMAIL_MOTS = {
-  fr: { titre: 'Vos ventes du mois|de [mois]', resume: 'Résumé des ventes', solde: "Solde de l'année d'avant", total: 'Total', achats: 'Vos achats en boutique', touche: 'Pour le mois de [mois],|vous touchez', rien: 'Rien de vendu en [mois].', reste: n => `Il vous reste ${n} pièce${n > 1 ? 's' : ''} en boutique.`, voir: 'Voir', pdf: 'Télécharger le PDF de mes ventes' },
-  en: { objet: 'Eva Circular Luxury – Your sales in [mois]', bonjour: 'Hello [prénom],', fin: 'Thank you for your trust,', titre: 'Your sales|in [mois]', resume: 'Sales summary', solde: "Last year's balance", total: 'Total', achats: 'Your purchases in the shop', touche: 'For [mois],|you receive', rien: 'Nothing sold in [mois].', reste: n => `You have ${n} item${n > 1 ? 's' : ''} left in the shop.`, voir: 'View', pdf: 'Download the PDF of my sales' },
-  he: { objet: 'Eva Circular Luxury – המכירות שלך בחודש [mois]', bonjour: 'שלום [prénom],', fin: 'תודה על האמון,', titre: 'המכירות שלך|בחודש [mois]', resume: 'סיכום המכירות', solde: 'יתרה מהשנה הקודמת', total: 'סה״כ', achats: 'הקניות שלך בחנות', touche: 'עבור חודש [mois]|מגיע לך', rien: 'לא נמכרו פריטים בחודש [mois].', reste: n => `פריטים שנותרו בחנות: ${n}.`, voir: 'לצפייה', pdf: 'להורדת PDF של המכירות שלי' },
+  fr: { titre: 'Vos ventes du mois|de [mois]', resume: 'Résumé des ventes', solde: "Solde de l'année d'avant", total: 'Total', achats: 'Vos achats en boutique', touche: 'Pour le mois de [mois],|vous touchez', regler: 'Pour le mois de [mois],|il vous reste à régler', rien: 'Rien de vendu en [mois].', reste: n => `Il vous reste ${n} pièce${n > 1 ? 's' : ''} en boutique.`, voir: 'Voir', vendues: n => `${n} pièce${n > 1 ? 's' : ''} vendue${n > 1 ? 's' : ''}`, tout: 'Voir plus', pdf: 'Télécharger le PDF de mes ventes' },
+  en: { objet: 'Eva Circular Luxury – Your sales in [mois]', bonjour: 'Hello [prénom],', fin: 'Thank you for your trust,', titre: 'Your sales|in [mois]', resume: 'Sales summary', solde: "Last year's balance", total: 'Total', achats: 'Your purchases in the shop', touche: 'For [mois],|you receive', regler: 'For [mois],|you have left to pay', rien: 'Nothing sold in [mois].', reste: n => `You have ${n} item${n > 1 ? 's' : ''} left in the shop.`, voir: 'View', vendues: n => `${n} item${n > 1 ? 's' : ''} sold`, tout: 'View more', pdf: 'Download the PDF of my sales' },
+  he: { objet: 'Eva Circular Luxury – המכירות שלך בחודש [mois]', bonjour: 'שלום [prénom],', fin: 'תודה על האמון,', titre: 'המכירות שלך|בחודש [mois]', resume: 'סיכום המכירות', solde: 'יתרה מהשנה הקודמת', total: 'סה״כ', achats: 'הקניות שלך בחנות', touche: 'עבור חודש [mois]|מגיע לך', regler: 'עבור חודש [mois]|נותר לך לשלם', rien: 'לא נמכרו פריטים בחודש [mois].', reste: n => `פריטים שנותרו בחנות: ${n}.`, voir: 'לצפייה', vendues: n => (n > 1 ? `${n} פריטים נמכרו` : 'פריט אחד נמכר'), tout: 'לעוד מכירות', pdf: 'להורדת PDF של המכירות שלי' },
 };
 function nomMoisLangue(mois, langue) {
   const [y, k] = mois.split('-').map(Number);
@@ -29,7 +29,8 @@ function recapDuMois(id, mois) {
     reste: articlesDe(id).filter(i => etatArticle(i) === 'boutique').length,
   };
 }
-function contenuEmail(d, mois, exemple) {
+/* tout = la version ouverte par « Voir plus » : le même mail, avec toutes les pièces */
+function contenuEmail(d, mois, exemple, tout) {
   const langue = EMAIL_MOTS[d.langue] ? d.langue : 'fr',
     M = EMAIL_MOTS[langue],
     t = langue === 'fr' ? texteEmail() : { ...M, sign: texteEmail().sign },
@@ -39,10 +40,10 @@ function contenuEmail(d, mois, exemple) {
         .replace(/\[prénom\]/g, d.prenom)
         .replace(/\[mois\]/g, nom),
     h = s => echapperHtml(rep(s)).replace(/\|/g, '<br>');
-  return { objet: rep(t.objet), html: dessinEmail(M, t, h, exemple || recapDuMois(d.id, mois), langue === 'he') };
+  return { objet: rep(t.objet), html: dessinEmail(M, t, h, { ...(exemple || recapDuMois(d.id, mois)), tout }, langue === 'he') };
 }
 /* le dessin choisi le 30 déc. : logo ; photo avec le titre ; la liste sur blanc ; l'addition sur une bande brune ;
-   deux liens ; la signature. Les styles sont dans le texte même, car une boîte mail ne lit pas les fichiers de style. */
+   deux liens. Le tout dans un cadre blanc arrondi (8px) ; la signature en blanc dessous, sur le fond dégradé : beige en haut, brun très foncé en bas. Les styles sont dans le texte même, car une boîte mail ne lit pas les fichiers de style. */
 function dessinEmail(M, t, h, r, hebreu) {
   const fin = hebreu ? 'left' : 'right',
     ligne = (a, b, td = '') => `<tr><td style="width:100%;${td}">${a}</td><td style="${td};text-align:${fin};white-space:nowrap;padding-inline-start:12px">${b}</td></tr>`,
@@ -50,26 +51,29 @@ function dessinEmail(M, t, h, r, hebreu) {
     lien = 'color:#1f5fa8;text-decoration:underline;text-underline-offset:3px',
     somme = r.ventes.reduce((s, i) => s + Math.round(+i.vendu.part || 0), 0),
     solde = Math.round(r.part) - somme,
-    pieces = r.ventes.map(i => [echapperHtml(i.libelle), i.vendu.part]);
+    /* plus de 6 ventes : les 5 plus grosses, puis « Voir plus » (le nombre sous le titre et le total comptent tout) */
+    montrees = r.ventes.length > 6 ? [...r.ventes].sort((a, b) => (+b.vendu.part || 0) - (+a.vendu.part || 0)).slice(0, r.tout ? undefined : 5) : r.ventes,
+    cachees = r.ventes.length - montrees.length,
+    pieces = montrees.map(i => [echapperHtml(i.libelle), i.vendu.part]);
   if (solde > 1) pieces.unshift([h(M.solde), solde]);
-  const trait = i => `padding:14px 0;${i ? 'border-top:1px solid #eee9e4' : ''}`;
-  return `<div class="mail"${hebreu ? ' dir="rtl"' : ''} style="background:#fff;color:#3b2416;font-size:16px;line-height:1.5">
-  <div style="padding:24px 0;text-align:center"><img src="${document.querySelector('.logo').src}" alt="Eva Circular Luxury" width="68" height="68" style="width:68px;height:68px;border-radius:50%;display:inline-block;vertical-align:top"></div>
-  <div style="margin:0 24px;position:relative;background:#230e06;padding-bottom:34px"><img src="images/email-photo.jpg" alt="" style="display:block;width:100%">
+  const trait = i => `font-size:15px;padding:7px 0;${i ? 'border-top:1px solid #eee9e4' : ''}`;
+  return `<div class="mail"${hebreu ? ' dir="rtl"' : ''} style="background-color:#8a6248;background-image:linear-gradient(to bottom,#cdb298 0%,#8a6248 45%,#230e06 100%);padding:28px 14px;color:#3b2416;font-size:16px;line-height:1.5"><div style="background:#fff;border-radius:8px;overflow:hidden">
+  <div style="padding:6px 0;text-align:center;line-height:0"><img src="${document.querySelector('.logo').src}" alt="Eva Circular Luxury" width="68" height="68" style="width:68px;height:68px;border-radius:50%;display:inline-block;vertical-align:top"></div>
+  <div style="position:relative;background:#230e06;padding-bottom:34px"><img src="images/email-photo.jpg" alt="" style="display:block;width:100%">
     <div style="position:absolute;left:0;right:0;bottom:33px;height:150px;background:linear-gradient(rgba(35,14,6,0),rgba(35,14,6,.6) 45%,#230e06)"></div>
-    <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff"><div class="mailtitre" style="font-weight:300;line-height:1.3;text-transform:uppercase">${h(M.titre)}</div><div style="font-size:17px;margin-top:6px">${h(t.bonjour.replace(/\s*,\s*$/, ''))}</div></div></div>
+    <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff"><div style="font-size:17px;margin-bottom:6px">${h(t.bonjour.replace(/\s*,\s*$/, ''))}</div><div class="mailtitre" style="font-weight:300;line-height:1.3;text-transform:uppercase">${h(M.titre)}</div></div></div>
   ${
     pieces.length
-      ? `<div style="margin:0 24px;padding:36px 0 26px"><div style="font-size:24px;font-weight:300;text-align:center;margin-bottom:8px">${h(M.resume)}</div>${table(pieces.map(([a, b], i) => ligne(a, formatShekels(b), trait(i))).join(''))}</div>
-  <div style="margin:0 24px;padding:18px 16px;background:#4b271a;color:#fff">${table(
+      ? `<div style="margin:0 18px;padding:36px 0 26px"><div style="font-size:24px;font-weight:300;text-align:center">${h(M.resume)}</div><div style="font-size:14px;color:#7d6f66;text-align:center;margin:2px 0 20px">${r.ventes.length ? M.vendues(r.ventes.length) : ''}</div>${table(pieces.map(([a, b], i) => ligne(a, formatShekels(b), trait(i))).join(''))}${cachees ? `<div style="border-top:1px solid #eee9e4;margin-top:7px;padding-top:14px;text-align:center;font-size:14px"><span data-voirplus role="button" tabindex="0" style="${lien};cursor:pointer">${M.tout}</span></div>` : ''}</div>
+  <div style="padding:22px 18px;background:#4b271a;color:#fff">${table(
     ligne(h(M.total), formatShekels(r.part), 'font-size:15px;color:#e9ddd3;padding:0 0 8px') +
       ligne(h(M.achats), '− ' + formatShekels(r.achats), 'font-size:15px;color:#e9ddd3;padding:0 0 14px') +
-      ligne(h(M.touche), `<span style="font-size:20px;font-weight:500">${formatShekels(r.aPayer)}</span>`, 'font-size:15px;border-top:1px solid rgba(255,255,255,.28);padding:14px 0 0'),
+      ligne(h(r.aPayer < 0 ? M.regler : M.touche), `<span style="font-size:20px;font-weight:500">${formatShekels(Math.abs(r.aPayer))}</span>`, 'font-size:15px;border-top:1px solid rgba(255,255,255,.28);padding:14px 0 0'),
   )}</div>`
-      : `<div style="margin:0 24px;padding:36px 0 0;text-align:center">${h(M.rien)}</div>`
+      : `<div style="margin:0 14px;padding:36px 0 0;text-align:center">${h(M.rien)}</div>`
   }
-  <div style="padding:34px 20px 0;text-align:center">${r.reste ? `<div style="margin-bottom:14px">${M.reste(r.reste)} <span style="${lien}">${M.voir}</span></div>` : ''}<span style="${lien}">${M.pdf}</span></div>
-  <div style="padding:38px 20px 34px;text-align:center">${h(t.fin)}<br>${h(t.sign)}<div style="font-size:17px;font-weight:500;margin-top:20px">Chic, Conscious, Circular</div><div style="font-size:15px">circular-luxury.com</div></div></div>`;
+  <div style="padding:34px 12px;text-align:center;font-size:14px">${r.reste ? `<div style="margin-bottom:14px;white-space:nowrap">${M.reste(r.reste)} <span style="${lien}">${M.voir}</span></div>` : ''}<span style="${lien}">${M.pdf}</span></div>
+  </div><div style="padding:34px 20px 8px;text-align:center;color:#fff">${h(t.fin)}<br>${h(t.sign)}<div style="margin-top:10px"><a href="https://www.instagram.com/eva_circularluxury/" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAH3ElEQVR42u2cfWxeVR3HP792W9t1a2clvLQEw2KYEdlYVBJeZphbfCEzJLiZaMSJLyTilIiJL/EfSUxM/AMx0UhckGQLLxHo2AAHmaKBhfmSjA2dYgiMMdjWsLVua7e2o/36x3OaPj6ec59z7r2tzxP6S27anHvP757zfX7n93Z+55okqsnMeKdSLRYALcxRJs0BNAdQMZpX8hpuAS4Aet3V7q4OYAHQWdNl6l6IRoGzNW1ngLGqe2PAUeBNYMDMJhoGIEnnA+uANcCHgUvLBj2RJiS9BvwVeAZ43MyOFdbc1Vdkn+sk9Us6p8amtyXtkLQ6DxaS0gCS1Ctpm5qTnpT0nlSALNYPkvRJYCvw7ibWuSeBW8xsW6l+kKQvAjuaHByAbuARSZtiO9SVIEkbgIciwDwN7AcOAIeBIWDQXVP/q4RJdgALgR7gXe5vD9AHvA+4ElhS7zcHvmxm99WToEwdJGmlpNGMdT0h6SFJH5U0v0HChVZnRO6tY0TOSbo2t5KW1CbpQMYL9kpa0eCx1WWSns2Yw6uSFuUF6I4Mxr+RtLBJAtAFkjZnzOWHyQBJapf0VoDhM42ynBJAMue3+ei0pO5UgG4OMBuQdF6DgtAn6fuSfi7pVkltNfcXuSXlo2+kAvREgNEdDQrOWklDNWP9m6SLap4L/fC7owFyy+uMh8mgpI4GBKdb0tHAxPs9Fu5gICTp8QHk821WBCLsp83sbAMK0FrgwsC9GyUtrvLxJoAnPM+1AlfF5oNCpvsPMygFCyUtdWZ5aaKkdtbJd9Va2z8Gnl0Rm+7oCzD4R4mAdAE3AZ8ArgYu8TzzOvA88BTQb2anA+yeB94OzOVfZjZQ03YgwOfi2Ag25DOcXwIwvZJ+JmkkMRIflvTTWqVbxfdHAU/5es+z85zOqaVHY5X0bz2dJyUVTa5tknSqYMripKTbQgG18+4HJO2S9MGMsRz38N4TC9AeT+ehAsC0Sfp1ybmd+yW1FxjTyx6eL8VasTZP21DOgSx2qc9bStbrnwN2TXnAOWgwct5exdYeyTAmgf8AcE2dR0eA54A3gBPAeU5hrvJYoGq6Dtgu6WNmNl4CQO2xStrnjv8uB0A/qbNM9km6KWTSJXVI+rSk/XX43J1jbA8GHOEoHXTE0/mpxAFc7xS7j8adwo7NZrZI+qbrp4ABWZU4vi0ePiOxAJ3wJbwTI+f9GeZ6dU59tjrDPdgryRJ43RcIN6KUdKtvvylhLuuA5YE050Yzy+WRu34bA2nblcANCewmI+ftBaglkmGIvhpo/5WZPVrEdJnZI8C9gdtfSWA1kSK6tddpn5cZyWtRQFcMh7zgnN64b6mNSuqM5HFPYKlGLTFfW+z6XgX4so3bzexoGQCZ2REqW1A+P+aaWDax72sp0Oaj5YH2HSU7itsT3593PtHSEsvw0kD7/pIBejHQvnQ2ACoiQV2B9qMlA/RGoL17NpZYIR2a2J6XZq3wK9akx5r5UFKrt+RxhyziyYI/ZBRAKuA3vFpQecbSykD7wQKO4qxIUEh53lgyQJ9KfP+MAxQrkruBcz6ASnQU+wKAj7n3/1+WWJRSNLNhYKfnVidwZ0nScyf+bamdZnZmNsx8dCAXoM2hWEnS+oLSswH4UuD2PQmsWlNeGpPueDwx3bEvEOuMFEh3rHExnY9+n8irULpjrAjiZibg9sBSXQg87RJgsQmzVkm3U9kf6wyohO8k4t0aOe/olOuuHL/4j+ukSl+UtD5UZ+R2Wze4IoQsuivH2KJTrr6k/ainbUmOVfED4AMugeajK4CHgbOuuuIw8BaVpP0lwLVkJ+2hsh3+3RxjWxI5b68E7fWg+0pOvdEl6U8zVPe8x21h5xnXnz38DsbqIB+SPTlzN6eoHFN4rGRHsR9Y4/jnoZ5YHeQDyLdJ2CWpNSdII1QKFTYBpwoCcxK4DVif4PPEAjQYC9CRwHO5i8jNTGb2C2AZcDeVzcIUGgbuApaZ2S+dpczrS80P6KA3iwAEcFnRdWFmx8zsW1QKnr4APAgc8rgEk8BrwP3AzcBFZvZtTylLHnpvYN5egObFPugs0u4yFIgLSba6C1eIcAGVM2XjVM59jc5QiufyQPvhWAnaF2CweoYGjJmNmtkhM3vZ/Z0pcLLm8UKsmW8LbKv8u1mKx+t45YcC2+FdUWbezMYAX7FCt7NEzUwb8ZT7Ac8FXYZAnfRnA87ZcUkXNqn0dAekR5JuDaymIEALJB0LFV1LWtBk4LS4E4c+Gpo60JJ6mOXrGW7+jur64wYHp13S1oy5fC9DH2cCNF/SCxmM/y7pqgYH5wpJf8mYw0vVBVzJh3olvb9Oye6kpMck3dAoxxScFV7rCj0nMsY+JulDdSx61JHMdcA26p+HH6VSbP5P4HWmj2NOXdXhxURNXFb7gYFh/jv5X/tRgg6mj2JOHc282DmBl0ekSQR83sweqAXof6x6zKlnSZ8BthCoBG0ymgC+ZmabfRY9F0Cu80dc7NTbxOCcoFLl9mTI5YkJNULhwLNUdki3kFZx1ijUDywPgZOl1PJ8muJKVyl6tsG/tjAu6WFJV+fBIunLCyHvFPg40x83WRahIGeSRoFXmP64yU4zO54iLLl1UCJofS59sdgp9ikrZOTbAKjOKE4y/YmccWfxBoAjZjZYcOwzD1CTR/v5lfQ7leYAmgOoGP0H0w81cYWuu1gAAAAASUVORK5CYII=" alt="Instagram" width="18" height="18" style="width:18px;height:18px;display:block;opacity:.75"></a><a href="https://www.facebook.com/evacircularluxury" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAFQ0lEQVR42u2cW4hVVRjHf/89Xqa8ThJSKNlVIjTJB01MUYMGsjKzVFApughFaETUU/jSQw8RjFrUi4GlFWZRZGCWafUgiGY6aqZFhZe85XgpZ5yZfw97jYzjzDhnzzn7XOb84XCGM2dd9m+vvb5vfes7S6Qo2xXAXcBoYCRwG3AT0A+oCu8A54B/wvtvwC/APmAHsF1SU1p9VgpQhgGzgGnAJGBgN6usAzYD3wBrJB2k2GT7KtvzbX9tu8m5U6Pt9bbn2a4sBjD9bS+yfdDp66jtJbYHFSKY3rZfsn3C+dcJ2y/a7l0ocO6xvdOFp722780nmErby203u3DVbLvGdt9UrZjtEcCHwLgisRvbgNmS9uccUBi2n2TBXKetOmCmpG8zKRRlCOdh4IsihAMwCPjK9uycALL9DLAGqKR41QdYZfvprD5itmcEOBWUhpqBuZI+7jYg21OBdUBfSksNwAOS1icGZPtWYGue5px6YBewGzgCnAqvOqBXWNy2vIYBo4AbMxzldcBYSQeS+jnbUvZbztheYbva9tUJ+7wwwza3JvKTghOYlv6z/Zrtqiw4sNUJ2q/JtJHJKXrIP9m+PYsefnVCj3til8x8WOQtTyNWFOI6kyTtyfOELeAt27264gctBu5IoVO1wIOSTheIVRsFPN+VeM7xFB6retujcrSIru5Gv47b7t/ZCHoWGJLC3aqRtLMAfaMhwMLOwqRHUhg952xfm8MwTHU3+3eodfi29Qh6FBiawl36TNKxAvawrwNmtgdofkod+KgIliELLllqhK2ZPzINfyRQIzAkqeWyPQCYA0wl3lurahVdqAuLUAM3d7OfTcBwSYdb7P6sFOAA1HYDznTgvU6MSFUW+1kBPAIsa4EyLaWhuyshnLuBtSlZ2BZNBYjCdvDElBr9K2G5ZUDa2zhTbFdExHvlg1Nq9HSC0TMm9DFtDQbGRMCdKTZ6KkGZ8Xm0ZqMj4gwLCnUEEWd/5EsjI+I0lLR0NkGZgfkGNKLAnbZ8xsJHRMT7RWW1r0ERMKDMoUMNiID+ZQ4dA5Lthiw6YX9KuiFfV2M7CmuybN30hgj4t4Tu+C1ZfiLORMSZpKWibDu9ZyPgRAkBGp1tzz8Cfi8hQGOyXN+BMqDOtT8C9pQCGdvXECcxZB3QlvIE3aG2RMDOhIvIUgdUB9RG4YchP5Yt2GX6QVJTS0z68/IEfZm+bD3BXZ9SustDCSbflXlIQG+0PRTCVo+kQ8SpKGXF2iTp74uAgt4pc7moFS1/tAa0FjhWZsNBWm2PXwQkqR54s8yHpZIutDeCAGqAoz0YzjHg7dYfXAJI0jng9R4MaEnb3IH2EhaWknAPvci1F3i37YeXAQrP33PEaSQ9Rc3AU5IarwgoQNoc5qOeojcktbvc6iwn6GVgew+A8zPwakf/7BBQMPtzgJMlDOc4MEPS+YwBBUj7iDOtGkoQTiPwmKROI6pXTLuT9B3wZJjISkVNwAJJG6/0xS7lJUp6H5gXqJeCxXpC0uqufLnLiZuhwseBC0UMpx6YL2llVwtklNkq6QNgSpEuak8C90lalUmhjFN/g78wgfgsn2LRNmC8pE2ZFkyUGx1OMBgX1m2FPHk7OLwTJP2apILEyeOS6iW9QpxjXVugDuBkSYuCT0eqgNq4AWOAFyiMff4TxD+MGyvp+8Iaz3a/KxywlMug/ZGCPWCpnYuqtD3X9oY2R3RlG1Cj7XWhrT65uJZeuag0rG1WA6ttDwfuB6YD57NQ/SlgI7AB+FTS4VzebBXBaFxM/CO33cTb5DvSPCbwf/LAzl2U/utiAAAAAElFTkSuQmCC" alt="Facebook" width="18" height="18" style="width:18px;height:18px;display:block;opacity:.75"></a><a href="mailto:eva@circular-luxury.com" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAEI0lEQVR42u2bXYhVVRSAv3Wd/AFNwlIiM0MTHwo1IslIUBPKijIiIqWnyiDCR3sMgqjHnqKwlyghQSpMSFJHUigEy5+XyqHUMrSyKK38G78ePLdmhjl3zv2dO/fuD+blHM7aa313n73PWfcOJBKJRCKRSCQSwxBDD6gTgLXAamABMAO4qkPrvwicAg4AHwDvRcT5XEHq/cAbwE1dOmGOAesiYnv5QGmAnOeArV0sh6z2beq6QTMomzlbgXFp1QGgH3ggIraHOhH4BpiVvAziKDC/BKxJcoZlNrCmJ9ut8rgAfAWc6VAJU4DbK+zSj6Aed3guqHd1+jRRl2S1Dscx1PM5J/d3y72kfpnj4HwJGJ9z3Vx1ehfImQ7MyTk9HitzSJ3XwXLmZTXmMpIg1T/VJzpQzmr195GKLyKozDvqpA4QM0F9vWjR1QhS3a/OGcNyZqmfV1NwtYJU/1AfG4NyHlJPV1tsLYJUL2fTdPwYENOjvqT211JorYLK7FNnt7GcmereegqsV5DqL1k3oN3kLFdP1ltcJUFfqBsLxulXX1bHtYGYcVkuRW+pjVmtVQvqzQZcq54tONhu9fpRlHOdur1grv+oT2fX9dYsKAswXz1ccOBT6spRkLNUPVEwx6/V2wZcW5+gLMgk9e2CCVzKdo5SC8SEur7CG/lQ3lUnD4lRv6ABwZ5S/yqYzA51RhPlTFO3FczlnLo+J07jBGUBF6lHCib2g3p3E+TcoX5XMIej6p0VYjVWUBZ0ivp+wQQvqhvUaJCcZyv0sYbyoXrNCPEaL6jGZD8aKdkRxrpa3dzoD6WpgmqY7sfUxTXIWaT2FRzjuLqkitjNFZQNMlXdUu+CWWFj+Ltg7I/VaVXm3nxBNW65W9SpFeJNVjc1+9GiZYJqfGj7Vl01cK1QS+qDVeyUJ9SldeTbWkHlZnj2HFSU0+qe7K+avs2Oer9cGBVBA265Ddn0bzSX1Vcb8YJcSVBTXwUiwoh4DVgJnGxg6F+BVRHxYkT0N7OGpr8rZaJ6ufJjrJ0NCLcHWBgRn7Qi95YIyiT9DNwHvAJcqiHEpeza5RFxopVtgqatQRXGXFjpvh+GXeqCJuaTm0vPaDS2IuIAsCwr+klgKXArUG5DnAUOA58BmyLi0Gg14XoYRSLiIHBwwCc5MTt+rl162z20Ee0kpuWL9FglCUqCkqAkKAlqc0F5P/G9oYs8zMw5fqYE/JRz8hb1+U43o74AzM05/WOobwHPVIjRx5Wf5XcisyvIAXgz1HuBT9NqMywryv/tsxNYnnwMYndELCsLuhnYB1ybvADwG7A4IvpK2Uvi98Cj2Ylu5zTwcET0DXoOiog9wGKgt4vl7Mpmzt7/vORsfSuAx4F7gBv5v5HVaZwFjnOlz705InalGyiRSCQSiUQiUYh/AUYXUaGNIHFtAAAAAElFTkSuQmCC" alt="E-mail" width="18" height="18" style="width:18px;height:18px;display:block;opacity:.75"></a></div></div></div>`;
 }
 
 /* ---------- la liste des personnes ---------- */
@@ -177,9 +181,15 @@ function popupLireEmail(d) {
   const c = contenuEmail(d, envoi.mois);
   ouvrirPopup(
     `<h2>E-mail à ${echapperHtml(d.prenom)}</h2><p class="small mute">${d.email ? echapperHtml(d.email) : "Pas d'adresse"} · ${LANGUES[d.langue] || 'Français'}</p>
-    <p class="small mute">Objet : ${echapperHtml(c.objet)}</p>${c.html}
+    <p class="small mute">Objet : ${echapperHtml(c.objet)}</p><div id="mailLu">${c.html}</div>
     <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok">Fermer</button></div>`,
-    (p, close) => (p.querySelector('#ok').onclick = close),
+    (p, close) => {
+      p.querySelector('#ok').onclick = close;
+      const lu = p.querySelector('#mailLu');
+      lu.onclick = e => {
+        if (e.target.closest('[data-voirplus]')) lu.innerHTML = contenuEmail(d, envoi.mois, null, true).html;
+      };
+    },
   );
 }
 function popupDejaEnvoye(d) {

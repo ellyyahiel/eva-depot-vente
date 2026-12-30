@@ -28,21 +28,22 @@ function pageEmail() {
   <p style="text-align:center;margin-top:14px"><button class="lnk" id="reset">Remettre les textes d'origine</button></p>`;
 }
 /* aperçu avec un exemple : le même dessin que le vrai e-mail */
+let apercuOuvert = false; /* « Voir plus » touché dans l'aperçu */
 function apercuEmail() {
-  const vente = (libelle, part) => ({ libelle, vendu: { part } }),
-    c = contenuEmail({ prenom: 'Caroline', langue: 'fr' }, moisPrecedent(), {
-      ventes: [vente('Jupe Balenciaga noire', 250), vente('Foulard Hermès soie', 64), vente('Robe Zadig & Voltaire', 144)],
-      part: 458,
-      achats: 160,
-      aPayer: 298,
-      reste: 3,
-    });
+  const ventes = [['Sac Chanel noir', 900], ['Manteau Max Mara camel', 520], ['Robe Zadig & Voltaire', 410], ['Jupe Balenciaga noire', 350], ['Escarpins Louboutin', 320], ['Veste Sandro', 240], ['Blazer Maje', 210], ['Sac Longchamp', 190], ['Foulard Hermès soie', 180], ['Pull Isabel Marant', 160], ['Jean Acne Studios', 130], ['Chemise Equipment', 110], ['Ceinture Gucci', 100], ['Top Ba&sh', 80], ['Lunettes Dior', 60]].map(([libelle, part]) => ({ libelle, vendu: { part } })),
+    c = contenuEmail({ prenom: 'Caroline', langue: 'fr' }, moisPrecedent(), { ventes, part: 3960, achats: 160, aPayer: 3800, reste: 3 }, apercuOuvert);
   return `<p class="small mute" style="padding:0 18px">Objet : ${echapperHtml(c.objet)}</p>${c.html}`;
 }
 branchements.email = r => {
   const t = texteEmail(),
     pv = r.querySelector('#prev');
+  apercuOuvert = false;
   pv.innerHTML = apercuEmail();
+  pv.onclick = e => {
+    if (!e.target.closest('[data-voirplus]')) return;
+    apercuOuvert = true;
+    pv.innerHTML = apercuEmail();
+  };
   r.querySelectorAll('[data-k]').forEach(
     i =>
       (i.oninput = () => {
