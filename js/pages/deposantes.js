@@ -4,9 +4,10 @@
  */
 
 /* ---------- Déposantes ---------- */
-const triDeposantes = () => (donnees.settings.sort === 'bag' ? 'bag' : 'az');
+const triDeposantes = () => (['bag', 'payer'].includes(donnees.settings.sort) ? donnees.settings.sort : 'az');
 function pageDeposantes() {
-  /* deux façons de ranger (29 déc.) : A → Z (par défaut) ou « Dernier arrivage » (dernière valise en haut) */
+  /* trois façons de ranger : A → Z (par défaut), « Dernier arrivage » (dernière valise en haut) ou
+     « À payer d'abord » (30 déc.) : point rouge en haut, puis celles à qui on doit le mois en cours, puis les autres */
   const sort = triDeposantes();
   const old = new Date();
   old.setDate(old.getDate() - 90);
@@ -14,10 +15,15 @@ function pageDeposantes() {
     old.getFullYear() + '-' + deuxChiffres(old.getMonth() + 1) + '-' + deuxChiffres(old.getDate());
   const lastBag = id => articlesDe(id).reduce((m, i) => (i.ajoute > m ? i.ajoute : m), '');
   const byName = (a, b) => a.prenom.localeCompare(b.prenom, 'fr');
+  const rang = Object.fromEntries(
+    donnees.deps.map(d => [d.id, resteDuMoisPasses(d.id) > 0 ? 0 : resteDu(d.id) > 0 ? 1 : 2]),
+  );
   const list = [...donnees.deps].sort(
     sort === 'bag'
       ? (a, b) => lastBag(b.id).localeCompare(lastBag(a.id)) || byName(a, b)
-      : byName,
+      : sort === 'payer'
+        ? (a, b) => rang[a.id] - rang[b.id] || byName(a, b)
+        : byName,
   );
   const stock = donnees.items.length,
     tot = donnees.deps.reduce((s, d) => s + resteDu(d.id), 0);
@@ -28,7 +34,7 @@ function pageDeposantes() {
     <button class="stat" id="goPay"><b>${montantAffiche(tot)}</b><span class="l">à payer</span></button>
   </div>
   <div class="qsort"><input id="q" type="search" placeholder="Chercher une déposante" aria-label="Chercher une déposante">
-  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="bag">Dernier arrivage</option></select></div></div>
+  <div class="sortrow"><select id="srt" aria-label="Trier"><option value="az">A → Z</option><option value="bag">Dernier arrivage</option><option value="payer">À payer d'abord</option></select></div></div>
   ${list.length ? '<p class="small mute titreCol">à payer</p>' : ''}
   <div id="dl"${list.some(d => resteDuMoisPasses(d.id) > 0) ? ' class="avecPoints"' : ''}>${list
     .map(d => {
