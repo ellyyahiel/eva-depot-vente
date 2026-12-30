@@ -2872,100 +2872,93 @@ label.rgr {
   margin-left: 10px;
 }
 
-/* ---------- Page Paiements : deux grands carrés, puis une liste aérée (30 déc.) ---------- */
-.carres {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 18px 0 22px;
+/* ---------- Page Paiements : légère, contours fins (30 déc.) ---------- */
+.paycadre {
+  border: 1px solid #d9d4cf;
+  border-radius: 20px;
+  background: #fff;
+  padding: 6px 20px;
 }
-.carre {
-  position: relative;
-  border-radius: 14px;
-  background: #f4f3f1;
-  color: var(--ink);
-}
-.carre.on {
-  background: var(--terra);
-  color: #fff;
-}
-.carre > [data-liste] {
+.paytotal {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  min-height: 132px;
-  padding: 16px 14px 16px 18px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 20px;
+  padding: 14px 10px 14px 20px;
 }
-.carre span {
-  font-weight: 500;
+.paytotal span,
+.paytotal b {
+  display: block;
 }
-.carre b {
-  font-size: min(1.75rem, 7.4vw);
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.carre small {
+.paytotal > div > span {
   font-size: max(15px, 0.94rem);
-}
-.carre:not(.on) small {
   color: var(--mute);
 }
-.carre > :not([data-liste]) {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  color: inherit;
-}
-.listepay .row {
-  min-height: 82px;
-  border: 0;
-}
-.listepay .row b,
-.listepay .amt {
-  font-size: 1.0625rem;
+.paytotal b,
+.paytotal b span {
+  font-size: 1.375rem;
   font-weight: 500;
 }
-.listepay .amt.rien {
+.paytotal b span {
+  display: inline;
+}
+.paytotal .eye {
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+}
+.payinter {
+  display: flex;
+  margin: 0 0 20px;
+  border-radius: 23px;
+  background: #eceae7;
+}
+.payinter button {
+  flex: 1 1 0;
+  min-height: 46px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 23px;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.payinter button.on {
+  background: #fff;
+  border-color: #d9d4cf;
+  color: var(--terra);
+  font-weight: 500;
+}
+.payinter i {
+  font-style: normal;
+  margin-left: 4px;
+}
+.paycadre .row {
+  min-height: 56px;
+  padding: 12px 0;
+  border: 0;
+}
+.paycadre .row + .row {
+  border-top: 1px solid #f0edea;
+}
+.paycadre .row b,
+.paycadre .row .amt {
+  font-size: 1.0625rem;
   font-weight: 400;
 }
-.listepay .grow > span {
+.paycadre .grow > span {
   display: block;
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: max(15px, 0.94rem);
 }
 .paygroupe {
-  margin: 0 0 32px;
+  margin: 0 0 22px;
 }
 .paygroupe h3 {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 4px 10px;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.paygroupe h3 i {
-  font-style: normal;
+  margin: 0 4px 8px;
+  font-size: max(15px, 0.94rem);
   font-weight: 400;
   color: var(--mute);
-}
-.paygroupe > div {
-  padding: 4px 14px;
-  border-radius: 14px;
-  background: #f4f3f1;
-}
-.paygroupe .row {
-  min-height: 74px;
 }
