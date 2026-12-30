@@ -2962,3 +2962,16 @@ label.rgr {
   font-weight: 400;
   color: var(--mute);
 }
+
+/* ---------- E-mail mensuel : aperçu (30 déc.) ---------- */
+.pop .mail {
+  margin: 10px -20px 0;
+}
+.mailtitre {
+  font-size: min(28px, 6.6vw);
+  white-space: nowrap;
+}
+.mailcadre {
+  border: 1px solid #d9d4cf;
+  padding-top: 12px;
+}

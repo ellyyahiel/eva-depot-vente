@@ -9,15 +9,16 @@
 /* ---------- le contenu de l'e-mail d'une personne ---------- */
 /* les textes modifiables sont ceux du français ; l'anglais et l'hébreu ont leurs propres textes */
 const EMAIL_MOTS = {
-  fr: { vendu: 'Vendu en [mois]', part: 'Votre part', achats: 'Vos achats en boutique', total: 'À vous reverser', rien: "Rien de vendu en [mois].", reste: n => (n ? `Il vous reste ${n} pièce${n > 1 ? 's' : ''} en boutique.` : '') },
-  en: { objet: 'Eva Circular Luxury – Your sales in [mois]', bonjour: 'Hello [prénom],', intro: 'Here is the summary of your sales for [mois] at Eva Circular Luxury.', fin: 'Thank you for your trust,', vendu: 'Sold in [mois]', part: 'Your share', achats: 'Your purchases in the shop', total: 'Amount due to you', rien: 'Nothing sold in [mois].', reste: n => (n ? `You have ${n} item${n > 1 ? 's' : ''} left in the shop.` : '') },
-  he: { objet: 'Eva Circular Luxury – המכירות שלך בחודש [mois]', bonjour: 'שלום [prénom],', intro: 'הנה סיכום המכירות שלך לחודש [mois] ב-Eva Circular Luxury.', fin: 'תודה על האמון,', vendu: 'נמכר בחודש [mois]', part: 'החלק שלך', achats: 'הקניות שלך בחנות', total: 'סכום לתשלום עבורך', rien: 'לא נמכרו פריטים בחודש [mois].', reste: n => (n ? `פריטים שנותרו בחנות: ${n}.` : '') },
+  fr: { titre: 'Vos ventes du mois|de [mois]', resume: 'Résumé des ventes', solde: "Solde de l'année d'avant", total: 'Total', achats: 'Vos achats en boutique', touche: 'Pour le mois de [mois],|vous touchez', rien: 'Rien de vendu en [mois].', reste: n => `Il vous reste ${n} pièce${n > 1 ? 's' : ''} en boutique.`, voir: 'Voir', pdf: 'Télécharger le PDF de mes ventes' },
+  en: { objet: 'Eva Circular Luxury – Your sales in [mois]', bonjour: 'Hello [prénom],', fin: 'Thank you for your trust,', titre: 'Your sales|in [mois]', resume: 'Sales summary', solde: "Last year's balance", total: 'Total', achats: 'Your purchases in the shop', touche: 'For [mois],|you receive', rien: 'Nothing sold in [mois].', reste: n => `You have ${n} item${n > 1 ? 's' : ''} left in the shop.`, voir: 'View', pdf: 'Download the PDF of my sales' },
+  he: { objet: 'Eva Circular Luxury – המכירות שלך בחודש [mois]', bonjour: 'שלום [prénom],', fin: 'תודה על האמון,', titre: 'המכירות שלך|בחודש [mois]', resume: 'סיכום המכירות', solde: 'יתרה מהשנה הקודמת', total: 'סה״כ', achats: 'הקניות שלך בחנות', touche: 'עבור חודש [mois]|מגיע לך', rien: 'לא נמכרו פריטים בחודש [mois].', reste: n => `פריטים שנותרו בחנות: ${n}.`, voir: 'לצפייה', pdf: 'להורדת PDF של המכירות שלי' },
 };
 function nomMoisLangue(mois, langue) {
   const [y, k] = mois.split('-').map(Number);
   return langue === 'fr' ? NOMS_MOIS[k - 1] : new Date(y, k - 1, 15).toLocaleDateString(langue === 'he' ? 'he-IL' : 'en-GB', { month: 'long' });
 }
-/* ce qu'elle a vendu ce mois-là. Le prix montré est le prix estimé avec elle, jamais le prix de vente en boutique. */
+/* ce qu'elle a vendu ce mois-là. À côté de chaque pièce : sa part, pour que la somme fasse bien le total
+   (jamais le prix de vente en boutique). */
 function recapDuMois(id, mois) {
   const x = repartitionPaiements(id).mois.find(m => m.mois === mois);
   return {
@@ -28,7 +29,7 @@ function recapDuMois(id, mois) {
     reste: articlesDe(id).filter(i => etatArticle(i) === 'boutique').length,
   };
 }
-function contenuEmail(d, mois) {
+function contenuEmail(d, mois, exemple) {
   const langue = EMAIL_MOTS[d.langue] ? d.langue : 'fr',
     M = EMAIL_MOTS[langue],
     t = langue === 'fr' ? texteEmail() : { ...M, sign: texteEmail().sign },
@@ -37,18 +38,38 @@ function contenuEmail(d, mois) {
       (langue === 'fr' && /^[ao]/.test(nom) ? s.replace(/\bde \[mois\]/g, "d'[mois]") : s)
         .replace(/\[prénom\]/g, d.prenom)
         .replace(/\[mois\]/g, nom),
-    h = s => echapperHtml(rep(s)),
-    r = recapDuMois(d.id, mois),
-    kv = (a, b, gras) => `<div class="kv"${gras ? ' style="font-weight:700"' : ''}><span>${a}</span><span class="nw">${b}</span></div>`;
-  const corps = r.ventes.length
-    ? `<p>${h(t.intro)}</p><p style="font-weight:600;margin-bottom:4px">${h(M.vendu)}</p>
-      ${r.ventes.map(i => kv(echapperHtml(i.libelle), formatShekels(i.prix))).join('')}
-      <div class="emtrait"></div>${kv(M.part, formatShekels(r.part))}${r.achats ? kv(M.achats, '− ' + formatShekels(r.achats)) : ''}${kv(M.total, formatShekels(r.aPayer), true)}`
-    : `<p>${h(M.rien)}</p>`;
-  return {
-    objet: rep(t.objet),
-    html: `<div${langue === 'he' ? ' dir="rtl"' : ''}><p>${h(t.bonjour)}</p>${corps}${r.reste ? `<p>${M.reste(r.reste)}</p>` : ''}<p>${h(t.fin)}<br>${h(t.sign)}</p></div>`,
-  };
+    h = s => echapperHtml(rep(s)).replace(/\|/g, '<br>');
+  return { objet: rep(t.objet), html: dessinEmail(M, t, h, exemple || recapDuMois(d.id, mois), langue === 'he') };
+}
+/* le dessin choisi le 30 déc. : logo ; photo avec le titre ; la liste sur blanc ; l'addition sur une bande brune ;
+   deux liens ; la signature. Les styles sont dans le texte même, car une boîte mail ne lit pas les fichiers de style. */
+function dessinEmail(M, t, h, r, hebreu) {
+  const fin = hebreu ? 'left' : 'right',
+    ligne = (a, b, td = '') => `<tr><td style="width:100%;${td}">${a}</td><td style="${td};text-align:${fin};white-space:nowrap;padding-inline-start:12px">${b}</td></tr>`,
+    table = l => `<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;text-align:start">${l}</table>`,
+    lien = 'color:#1f5fa8;text-decoration:underline;text-underline-offset:3px',
+    somme = r.ventes.reduce((s, i) => s + Math.round(+i.vendu.part || 0), 0),
+    solde = Math.round(r.part) - somme,
+    pieces = r.ventes.map(i => [echapperHtml(i.libelle), i.vendu.part]);
+  if (solde > 1) pieces.unshift([h(M.solde), solde]);
+  const trait = i => `padding:14px 0;${i ? 'border-top:1px solid #eee9e4' : ''}`;
+  return `<div class="mail"${hebreu ? ' dir="rtl"' : ''} style="background:#fff;color:#3b2416;font-size:16px;line-height:1.5">
+  <div style="padding:24px 0;text-align:center"><img src="${document.querySelector('.logo').src}" alt="Eva Circular Luxury" width="68" height="68" style="width:68px;height:68px;border-radius:50%;display:inline-block;vertical-align:top"></div>
+  <div style="margin:0 24px;position:relative;background:#230e06;padding-bottom:34px"><img src="images/email-photo.jpg" alt="" style="display:block;width:100%">
+    <div style="position:absolute;left:0;right:0;bottom:33px;height:150px;background:linear-gradient(rgba(35,14,6,0),rgba(35,14,6,.6) 45%,#230e06)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff"><div class="mailtitre" style="font-weight:300;line-height:1.3;text-transform:uppercase">${h(M.titre)}</div><div style="font-size:17px;margin-top:6px">${h(t.bonjour.replace(/\s*,\s*$/, ''))}</div></div></div>
+  ${
+    pieces.length
+      ? `<div style="margin:0 24px;padding:36px 0 26px"><div style="font-size:24px;font-weight:300;text-align:center;margin-bottom:8px">${h(M.resume)}</div>${table(pieces.map(([a, b], i) => ligne(a, formatShekels(b), trait(i))).join(''))}</div>
+  <div style="margin:0 24px;padding:18px 20px;background:#4b271a;color:#fff">${table(
+    ligne(h(M.total), formatShekels(r.part), 'font-size:15px;color:#e9ddd3;padding:0 0 8px') +
+      ligne(h(M.achats), '− ' + formatShekels(r.achats), 'font-size:15px;color:#e9ddd3;padding:0 0 14px') +
+      ligne(h(M.touche), `<span style="font-size:20px;font-weight:500">${formatShekels(r.aPayer)}</span>`, 'border-top:1px solid rgba(255,255,255,.28);padding:14px 0 0'),
+  )}</div>`
+      : `<div style="margin:0 24px;padding:36px 0 0;text-align:center">${h(M.rien)}</div>`
+  }
+  <div style="padding:34px 20px 0;text-align:center">${r.reste ? `<div style="margin-bottom:14px">${M.reste(r.reste)} <span style="${lien}">${M.voir}</span></div>` : ''}<span style="${lien}">${M.pdf}</span></div>
+  <div style="padding:38px 20px 34px;text-align:center">${h(t.fin)}<br>${h(t.sign)}<div style="font-size:17px;font-weight:500;margin-top:20px">Chic, Conscious, Circular</div><div style="font-size:15px">circular-luxury.com</div></div></div>`;
 }
 
 /* ---------- la liste des personnes ---------- */
