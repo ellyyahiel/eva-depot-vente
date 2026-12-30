@@ -27,12 +27,23 @@ function moisRegleParAchats(id) {
     .map(x => nomDuMois(x.mois));
 }
 function listeAJour(L) {
-  const achats = L.map(x => [x, moisRegleParAchats(x.d.id)]).filter(([, m]) => m.length),
-    vus = new Set(achats.map(([x]) => x.d.id)),
-    autres = L.filter(x => !vus.has(x.d.id)).map(x => lignePaiement(x)).join('');
-  if (!achats.length) return autres;
-  return `<h3 class="paytitre">Payées par leurs achats en boutique</h3>${achats.map(([x, m]) => lignePaiement(x, majuscule(m.join(' et ')))).join('')}
-    ${autres ? `<h3 class="paytitre">Les autres</h3>${autres}` : ''}`;
+  const achats = [],
+    payees = [],
+    rien = [];
+  L.forEach(x => {
+    const m = moisRegleParAchats(x.d.id);
+    if (m.length) achats.push(lignePaiement(x, majuscule(m.join(' et '))));
+    else (donnees.paiements.some(p => p.depId === x.d.id) ? payees : rien).push(lignePaiement(x));
+  });
+  /* chaque catégorie a son titre, son nombre et son propre bloc gris */
+  return [
+    ['Réglées en achats boutique', achats],
+    ['Payées', payees],
+    ['Rien à payer', rien],
+  ]
+    .filter(([, l]) => l.length)
+    .map(([t, l]) => `<section class="paygroupe"><h3><span>${t}</span><i>${l.length}</i></h3><div>${l.join('')}</div></section>`)
+    .join('');
 }
 /* « Novembre et décembre » ; au-delà de deux mois : « 3 mois » */
 function moisAPayer(id) {

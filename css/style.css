@@ -2945,9 +2945,27 @@ label.rgr {
   margin-top: 4px;
   font-size: max(15px, 0.94rem);
 }
-.paytitre {
-  margin: 26px 4px 4px;
-  font-size: 1rem;
+.paygroupe {
+  margin: 0 0 32px;
+}
+.paygroupe h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 4px 10px;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: var(--ink);
+}
+.paygroupe h3 i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--mute);
+}
+.paygroupe > div {
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: #f4f3f1;
+}
+.paygroupe .row {
+  min-height: 74px;
 }
