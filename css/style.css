@@ -2228,7 +2228,8 @@ label.rgr {
   margin: 10px 0 8px;
   border-bottom: 1px solid var(--line);
 }
-.artong > [data-onglet-btn] {
+.artong > [data-onglet-btn],
+.artong > [data-liste] {
   flex: 1 1 0;
   min-width: max-content;
   min-height: 46px;
@@ -2360,10 +2361,6 @@ label.rgr {
 }
 
 /* ---------- Fin de mois : une ligne par catégorie (29 déc.) ---------- */
-.fdmois {
-  font-weight: 600;
-  margin: 6px 0 18px;
-}
 .fdm {
   display: flex;
   align-items: center;
