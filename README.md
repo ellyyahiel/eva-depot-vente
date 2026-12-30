@@ -35,6 +35,7 @@ js/                   le fonctionnement, un fichier par sujet
     reglages.js           pop-up Réglages
     copies-excel.js       Excel sauvegardés
     email.js              e-mail mensuel
+    envoi-emails.js       Fin de mois, E-mails : choisir à qui envoyer, relire, confirmer
     corbeille.js          la Corbeille : ce qui est supprimé y reste 30 jours, « Remettre »
     connexion.js          écran de connexion (une fois par appareil)
 sw.js                 garde l'appli dans le téléphone : elle s'ouvre tout de suite, même sans internet

@@ -51,8 +51,5 @@ branchements.paiements = r => {
         popupPayer(d, resteDu(d.id));
       }),
   );
-  r.querySelector('#recap').onclick = () =>
-    ouvrirPopup(
-      `<h2>Récapitulatifs du mois</h2><p>Les e-mails « Vos ventes du mois » arrivent à l'étape suivante, avec l'aperçu et le bouton « Envoyer ».</p>`,
-    );
+  r.querySelector('#recap').onclick = () => allerA({ tab: 'pay', page: 'envoi' });
 };

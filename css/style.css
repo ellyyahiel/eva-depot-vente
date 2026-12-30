@@ -2781,3 +2781,62 @@ label.rgr {
 .pill#selBtn {
   position: relative;
 }
+
+/* Envoyer les e-mails (30 déc.) */
+.eml {
+  cursor: default;
+  gap: 4px;
+  padding-left: 0;
+}
+.emc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.emc:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.emc.on .ffcase {
+  border-color: var(--terra);
+  color: var(--terra);
+}
+.emn {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.emsous {
+  overflow-wrap: anywhere;
+}
+.emtous {
+  padding-left: 0;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.emaj {
+  min-height: 44px;
+}
+.emtrait {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.apliste {
+  max-height: 42vh;
+  overflow-y: auto;
+}
+.apliste .ffl {
+  padding-left: 0;
+}

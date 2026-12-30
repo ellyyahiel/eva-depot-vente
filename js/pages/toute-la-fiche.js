@@ -61,10 +61,11 @@ branchements.toute = r => {
 };
 
 /* changer une seule information : pays, langue, téléphone ou e-mail */
-function popupCoordonnee(d, cle) {
+function popupCoordonnee(d, cle, apres) {
   const titres = { pays: 'Pays', langue: 'Langue des e-mails', tel: 'Téléphone', email: 'E-mail' };
   const enregistrer = (v, close) => {
     d[cle] = v;
+    if (apres) apres();
     enregistrerDonnees();
     close();
     afficher();

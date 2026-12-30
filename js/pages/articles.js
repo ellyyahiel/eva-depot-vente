@@ -594,7 +594,7 @@ function moisChoisiArticles() {
   return donnees.settings.artMonth || moisEnCours();
 }
 /* petit calendrier des mois (maquette A, 29 déc.) : l'année en haut avec ses flèches, 12 mois, « Toute l'année » */
-function ouvrirChoixPeriode(bouton, choisi, onChoix) {
+function ouvrirChoixPeriode(bouton, choisi, onChoix, moisSeulement) {
   const deja = document.querySelector('.permenu');
   if (deja) return deja.fermer();
   const maintenant = moisEnCours(),
@@ -614,7 +614,7 @@ function ouvrirChoixPeriode(bouton, choisi, onChoix) {
       return `<button type="button" data-per="${v}" class="${v === choisi ? 'on' : ''}" ${v > maintenant ? 'disabled' : ''}>${n[0].toUpperCase() + n.slice(1)}</button>`;
     }).join('');
     box.innerHTML = `<div class="perh"><button type="button" data-an="-1" aria-label="Année précédente" ${annee <= premiere ? 'disabled' : ''}>‹</button><b>${annee}</b><button type="button" data-an="1" aria-label="Année suivante" ${annee >= max ? 'disabled' : ''}>›</button></div>
-    <div class="perg">${mois}<button type="button" data-per="${annee}" class="pertout ${String(annee) === choisi ? 'on' : ''}">Toute l'année ${annee}</button></div>`;
+    <div class="perg">${mois}${moisSeulement ? '' : `<button type="button" data-per="${annee}" class="pertout ${String(annee) === choisi ? 'on' : ''}">Toute l'année ${annee}</button>`}</div>`;
     box.querySelectorAll('[data-an]').forEach(
       b =>
         (b.onclick = e => {
