@@ -93,7 +93,7 @@ function fermerEnPoussant(ov, close) {
     'touchstart',
     e => {
       depart = null;
-      if (ecrit || e.target.closest('.ffmfond')) return;
+      if (ecrit || e.target.closest('.ffmfond, .pmliste, .apliste')) return;
       const enBas = p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
       depart =
         enBas && e.touches.length === 1

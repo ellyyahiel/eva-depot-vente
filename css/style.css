@@ -2855,3 +2855,9 @@ label.rgr {
   font-weight: 400;
   cursor: pointer;
 }
+
+/* historique des paiements : 4 mois visibles, on fait défiler pour les plus anciens (30 déc.) */
+.pmliste {
+  max-height: min(388px, 52vh); /* le mois suivant dépasse un peu : on voit que ça défile */
+  overflow-y: auto;
+}

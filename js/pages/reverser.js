@@ -42,7 +42,7 @@ function popupPayer(d, montant) {
 }
 branchements.paiements = r => {
   r.querySelectorAll('[data-dep]').forEach(
-    b => (b.onclick = () => allerA({ tab: 'pay', fiche: b.dataset.dep })),
+    b => (b.onclick = () => popupPaiementsMois(b.dataset.dep)), /* son historique, sur place (30 déc.) */
   );
   r.querySelectorAll('[data-pay]').forEach(
     b =>

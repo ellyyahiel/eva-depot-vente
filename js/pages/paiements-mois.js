@@ -112,15 +112,22 @@ function popupPaiementsMois(id) {
   let annee = '';
   ouvrirPopup(
     `<h2>Paiements ${dePrenom(d.prenom)}</h2>
-    ${L.length ? '<p class="mute">Touchez un mois pour le corriger.</p>' : '<p class="mute">Aucune vente pour l\'instant.</p>'}
-    ${L.map(x => {
+    ${L.length ? '<p class="mute">Touchez un mois pour annuler ou corriger son paiement.</p>' : '<p class="mute">Aucune vente pour l\'instant.</p>'}
+    <div class="pmliste">${L.map(x => {
       const y = x.mois.slice(0, 4),
         titre = y !== annee ? `<div class="ghd"><span>${y}</span></div>` : '',
         [k, t] = etatDuMois(x);
       annee = y;
       return `${titre}<button type="button" class="row pmois" data-mois="${x.mois}"><span class="grow"><b>${majuscule(NOMS_MOIS[+x.mois.slice(5) - 1])}</b><br><span class="small pm-${k}">${t}</span></span><span class="amt">${montantAffiche(x.du)}</span></button>`;
-    }).join('')}`,
+    }).join('')}</div>
+    ${vue.fiche === id ? '' : `<div class="horsVente"><button type="button" class="lnk" id="pmFiche">Voir la fiche ${dePrenom(d.prenom)}</button></div>`}`,
     (p, close) => {
+      const fi = p.querySelector('#pmFiche');
+      if (fi)
+        fi.onclick = () => {
+          close();
+          allerA({ tab: vue.tab, fiche: id });
+        };
       p.querySelectorAll('[data-mois]').forEach(
         b =>
           (b.onclick = () => {
@@ -164,7 +171,8 @@ function popupUnMois(id, mois) {
       <p class="small mute" id="pmReste"></p></div>
     <div id="pmMoyen">${choixMoyen(d, moyen)}</div>
     <div id="pmDate">${ligneDate('Date du paiement', date)}</div>
-    <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div></div>`,
+    <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div>
+    ${x.paye > 0 ? '<div class="horsVente"><button type="button" class="lnk delDep" id="pmAnnuler">Annuler ce paiement</button></div>' : ''}</div>`,
     (p, close) => {
       const $ = s => p.querySelector(s),
         champ = $('#pmMontant');
@@ -199,15 +207,15 @@ function popupUnMois(id, mois) {
           date = v;
           peindre();
         });
-      $('#ok').onclick = () => {
+      const garder = (montantMois, message) => {
         const avant = donnees.paiements.slice(),
           achatsAvant = donnees.achats.slice();
-        changerPaiementMois(d, mois, montant(), date, moyen);
+        changerPaiementMois(d, mois, montantMois, date, moyen);
         enregistrerDonnees();
         close();
         afficher();
         popupPaiementsMois(id);
-        messageAvecAnnuler(majuscule(nomDuMois(mois)) + ' corrigé', () => {
+        messageAvecAnnuler(message, () => {
           donnees.paiements = avant;
           donnees.achats = achatsAvant;
           enregistrerDonnees();
@@ -215,6 +223,9 @@ function popupUnMois(id, mois) {
           afficher();
         });
       };
+      $('#ok').onclick = () => garder(montant(), majuscule(nomDuMois(mois)) + ' corrigé');
+      const an = $('#pmAnnuler');
+      if (an) an.onclick = () => garder(0, 'Paiement annulé');
       peindre();
     },
   );
