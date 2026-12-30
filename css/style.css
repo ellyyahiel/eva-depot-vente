@@ -2228,8 +2228,7 @@ label.rgr {
   margin: 10px 0 8px;
   border-bottom: 1px solid var(--line);
 }
-.artong > [data-onglet-btn],
-.artong > [data-liste] {
+.artong > [data-onglet-btn] {
   flex: 1 1 0;
   min-width: max-content;
   min-height: 46px;
@@ -2871,4 +2870,84 @@ label.rgr {
   color: var(--mute);
   font-size: 20px;
   margin-left: 10px;
+}
+
+/* ---------- Page Paiements : deux grands carrés, puis une liste aérée (30 déc.) ---------- */
+.carres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+.carre {
+  position: relative;
+  border-radius: 14px;
+  background: #f4f3f1;
+  color: var(--ink);
+}
+.carre.on {
+  background: var(--terra);
+  color: #fff;
+}
+.carre > [data-liste] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 132px;
+  padding: 16px 14px 16px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carre span {
+  font-weight: 500;
+}
+.carre b {
+  font-size: min(1.75rem, 7.4vw);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.carre small {
+  font-size: max(15px, 0.94rem);
+}
+.carre:not(.on) small {
+  color: var(--mute);
+}
+.carre > :not([data-liste]) {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: inherit;
+}
+.listepay .row {
+  min-height: 82px;
+  border: 0;
+}
+.listepay .row b,
+.listepay .amt {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.listepay .amt.rien {
+  font-weight: 400;
+}
+.listepay .grow > span {
+  display: block;
+  margin-top: 4px;
+  font-size: max(15px, 0.94rem);
+}
+.paytitre {
+  margin: 26px 4px 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
 }
