@@ -68,6 +68,7 @@ branchements.deps = r => {
 function popupNouvelleDeposante(after) {
   ouvrirPopup(
     `<h2>Nouvelle déposante</h2>
+  ${after ? '' : `<label class="lnk impLien" id="impDep">Importer d'un fichier Excel<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label>`}
   <label for="np">Prénom</label><input id="np" autocomplete="off">
   <label for="nn">Nom</label><input id="nn" autocomplete="off">
   <label for="npa">Pays</label><input id="npa" value="France">
@@ -79,6 +80,14 @@ function popupNouvelleDeposante(after) {
   <p class="small mute" id="ncm"></p>
   <div class="btnrow" style="margin-top:18px"><button class="btn" id="ok">Enregistrer</button></div>`,
     (p, close) => {
+      const imp = p.querySelector('#impDep input');
+      if (imp)
+        imp.onchange = () => {
+          const f = [...imp.files];
+          if (!f.length) return;
+          close();
+          importerExcel(f);
+        };
       let lang = 'fr';
       p.querySelectorAll('#nl button').forEach(
         b =>

@@ -2845,3 +2845,13 @@ label.rgr {
   min-height: 44px;
   margin-left: auto;
 }
+
+/* Nouvelle déposante : « Importer d'un fichier Excel » (30 déc.) */
+.impLien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+}

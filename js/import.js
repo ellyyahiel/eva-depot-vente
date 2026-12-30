@@ -51,6 +51,7 @@ function lireNomFichier(nom) {
   const an = (base.match(/\b(20\d\d)\b/) || [])[1];
   base = base
     .replace(/\b20\d\d\b/, '')
+    .replace(/\bstock\b/i, '') /* « ALEXIA COHEN Stock 2026 » */
     .replace(/\s+/g, ' ')
     .trim();
   const mots = base.split(' ');
@@ -137,19 +138,52 @@ function lireFichierDeposante(wb, nomFichier) {
   return res;
 }
 
-/* la déposante existe-t-elle déjà dans l'appli ? (même prénom + nom, ou même code) */
+/* La déposante existe-t-elle déjà dans l'appli ? (30 déc.)
+   On compare le prénom ET le nom, jamais le code : Alexandra et Alexia ont toutes les deux « ALEX »,
+   ce sont deux personnes. « Alexandra A. » et « Alexandra Arbib » se ressemblent : l'appli propose
+   que ce soit la même, et ta mère peut dire non (f.autre = true). */
+const cleNom = s => normaliser(s || '').replace(/[^a-z0-9]/g, '');
 function deposanteExistante(f) {
-  const n = normaliser(f.prenom + ' ' + f.nom).trim();
+  if (f.autre) return undefined;
+  const p = cleNom(f.prenom),
+    n = cleNom(f.nom),
+    memes = donnees.deps.filter(d => cleNom(d.prenom) === p);
   return (
-    donnees.deps.find(d => normaliser(d.prenom + ' ' + (d.nom || '')).trim() === n) ||
-    donnees.deps.find(d => d.code === f.code)
+    memes.find(d => cleNom(d.nom) === n) ||
+    memes.find(d => cleNom(d.nom).startsWith(n) || n.startsWith(cleNom(d.nom)))
   );
+}
+const nomExact = (f, d) => cleNom(d.prenom) === cleNom(f.prenom) && cleNom(d.nom) === cleNom(f.nom);
+/* un code pour chaque nouvelle déposante, jamais déjà pris (ni dans l'appli, ni par un autre fichier) */
+function attribuerCodes(lus) {
+  const pris = new Map(donnees.deps.map(d => [d.code, d.prenom + ' ' + (d.nom || '')]));
+  codesDeposantesEnCorbeille().forEach(c => pris.has(c) || pris.set(c, 'quelqu’un dans la corbeille'));
+  lus.forEach(f => {
+    if (f.erreur || deposanteExistante(f)) return;
+    let c = f.code;
+    f.pris = pris.get(c) || '';
+    if (f.pris) {
+      const N = cleNom(f.nom).replace(/[^a-z]/g, '').toUpperCase(),
+        essais = [...N].map((_, k) => f.code + N.slice(0, k + 1));
+      for (let k = 0; k < 26; k++) essais.push(f.code + String.fromCharCode(65 + k));
+      for (let k = 0; k < 676; k++) essais.push(f.code + String.fromCharCode(65 + Math.floor(k / 26), 65 + (k % 26)));
+      c = essais.find(x => !pris.has(x));
+    }
+    f.codeFinal = c;
+    pris.set(c, f.prenom + ' ' + f.nom);
+  });
+}
+/* les articles de ce fichier que cette déposante n'a pas encore */
+function articlesNouveaux(f, exist) {
+  if (!exist) return f.articles;
+  const siens = new Set(donnees.items.filter(i => i.depId === exist.id).map(i => i.code));
+  return f.articles.filter(a => !siens.has(a.code));
 }
 
 /* résumé d'un fichier pour le récapitulatif */
 function resumeImport(f) {
   const exist0 = deposanteExistante(f);
-  const liste = exist0 ? f.articles.filter(a => !donnees.items.some(i => i.code === a.code)) : f.articles;
+  const liste = articlesNouveaux(f, exist0);
   const vendus = liste.filter(a => a.vente).length,
     rendus = liste.filter(a => a.rendu).length;
   const vus = {},
@@ -161,9 +195,12 @@ function resumeImport(f) {
     achats = f.achats.reduce((s, p) => s + p.montant, 0);
   const moisCourt = d => MOIS_COURTS[+d.slice(5, 7) - 1];
   const exist = deposanteExistante(f);
-  const nouveaux = exist
-    ? f.articles.filter(a => !donnees.items.some(i => i.code === a.code))
-    : f.articles;
+  const nouveaux = liste;
+  /* codes déjà écrits sur les vêtements d'une autre personne : gardés, mais signalés */
+  const chezAutre = {};
+  if (!donnees.exemple)
+    donnees.items.forEach(i => (exist && i.depId === exist.id) || (chezAutre[i.code] = i.depId));
+  const partages = [...new Set(liste.filter(a => chezAutre[a.code]).map(a => a.code))];
   return {
     vendus,
     rendus,
@@ -174,6 +211,8 @@ function resumeImport(f) {
     exist,
     nouveaux,
     doublons,
+    partages,
+    chezQui: [...new Set(partages.map(c => deposante(chezAutre[c])?.prenom).filter(Boolean))],
   };
 }
 
@@ -194,6 +233,7 @@ async function importerExcel(fichiers) {
 }
 
 function popupImport(lus) {
+  attribuerCodes(lus);
   const ok = lus.filter(f => !f.erreur);
   const n = lus.length;
   const bloc = f => {
@@ -203,8 +243,8 @@ function popupImport(lus) {
     const lignes = [];
     lignes.push(
       r.exist
-        ? `<div class="small mute">Déjà dans l'appli : ${echapperHtml(r.exist.prenom)} ${echapperHtml(r.exist.nom || '')} · on ajoute seulement les articles qui manquent</div>`
-        : `<div class="small mute">Nouvelle déposante : ${echapperHtml(f.prenom)} ${echapperHtml(f.nom)} · code ${echapperHtml(f.code)}</div>`,
+        ? `<div class="small mute">Déjà dans l'appli : ${echapperHtml(r.exist.prenom)} ${echapperHtml(r.exist.nom || '')} · on ajoute seulement les articles qui manquent${nomExact(f, r.exist) ? '' : `<br><button type="button" class="lnk" data-autre="${lus.indexOf(f)}">Ce n'est pas la même personne</button>`}</div>`
+        : `<div class="small mute">Nouvelle déposante : ${echapperHtml(f.prenom)} ${echapperHtml(f.nom)} · code ${echapperHtml(f.codeFinal)}${f.pris ? ` (« ${echapperHtml(f.code)} » est déjà pris par ${echapperHtml(f.pris.trim())}). Ses anciens codes ne changent pas.` : ''}</div>`,
     );
     lignes.push(
       `<div>${r.exist ? r.nouveaux.length + ' article' + (r.nouveaux.length > 1 ? 's' : '') + ' à ajouter' : f.articles.length + ' articles'} · ${r.vendus} vendu${r.vendus > 1 ? 's' : ''} · ${r.rendus} rendu${r.rendus > 1 ? 's' : ''}</div>`,
@@ -226,6 +266,10 @@ function popupImport(lus) {
       lignes.push(
         `<div class="small" style="color:var(--due)">Même code utilisé deux fois : ${r.doublons.map(echapperHtml).join(', ')}. Les deux articles sont gardés ; pensez à changer l'un des codes.</div>`,
       );
+    if (r.partages.length)
+      lignes.push(
+        `<div class="small" style="color:var(--due)">${r.partages.length} code${r.partages.length > 1 ? 's existent' : ' existe'} aussi chez ${echapperHtml(r.chezQui.join(', '))} (${r.partages.slice(0, 3).map(echapperHtml).join(', ')}${r.partages.length > 3 ? '…' : ''}). Tous les articles sont gardés.</div>`,
+      );
     return `<div class="impf"><b>${echapperHtml(f.fichier)}</b>${lignes.join('')}</div>`;
   };
   ouvrirPopup(
@@ -235,6 +279,14 @@ function popupImport(lus) {
     <div class="big2" style="margin-top:16px">${ok.length ? '<button class="btn" id="impGo">Importer</button>' : ''}<button class="btn ghost" id="impNo">Annuler</button></div>`,
     (p, close) => {
       p.querySelector('#impNo').onclick = close;
+      p.querySelectorAll('[data-autre]').forEach(
+        b =>
+          (b.onclick = () => {
+            lus[+b.dataset.autre].autre = true;
+            close();
+            popupImport(lus);
+          }),
+      );
       const go = p.querySelector('#impGo');
       if (go)
         go.onclick = () => {
@@ -266,6 +318,7 @@ function appliquerImport(lus) {
     copiesExcel = copiesExcel.filter(c => !c.exemple);
     enregistrerCopies();
   }
+  attribuerCodes(lus); /* les données d'exemple viennent peut-être d'être effacées */
   let total = 0;
   for (const f of lus) {
     let d = deposanteExistante(f);
@@ -280,16 +333,14 @@ function appliquerImport(lus) {
         email: '',
         langue: 'fr',
         pct: 50,
-        code: f.code,
+        code: f.codeFinal,
         solde: f.solde ? { montant: f.solde, date: f.annee + '-01-01' } : null,
       };
       donnees.deps.push(d);
     }
-    /* on ne saute que les codes déjà présents AVANT l'import : si le fichier a deux fois
+    /* on ne saute que les codes que CETTE déposante avait déjà avant l'import : si le fichier a deux fois
        le même code (ça arrive), on garde les deux articles, rien ne doit se perdre */
-    const dejaLa = new Set(donnees.items.map(i => i.code));
-    for (const a of f.articles) {
-      if (dejaLa.has(a.code)) continue;
+    for (const a of articlesNouveaux(f, d)) {
       donnees.items.push({
         id: nouvelId(),
         depId: d.id,
