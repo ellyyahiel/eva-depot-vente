@@ -2418,11 +2418,22 @@ label.rgr {
 }
 
 /* accueil : point rouge devant le montant quand un mois terminé n'a pas été payé (29 déc.) */
-.pointListe {
+/* accueil : point rouge devant le nom, qui commence au début du trait ;
+   tous les noms se décalent ensemble pour rester alignés (30 déc.) */
+.avecPoints .row {
+  padding-left: 20px;
+}
+.avecPoints .row b {
+  position: relative;
   display: inline-block;
-  width: 11px;
-  height: 11px;
-  margin-right: 8px;
+}
+.pointListe {
+  position: absolute;
+  left: -19px;
+  top: 5px;
+  top: calc(0.5lh - 5px);
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--red);
 }
