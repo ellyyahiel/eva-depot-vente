@@ -36,10 +36,13 @@ js/                   le fonctionnement, un fichier par sujet
     copies-excel.js       Excel sauvegardés
     email.js              e-mail mensuel
     envoi-emails.js       Fin de mois, E-mails : choisir à qui envoyer, relire, confirmer
+    envoi-gmail.js        l'envoi lui-même, par la fonction Supabase « emails »
     corbeille.js          la Corbeille : ce qui est supprimé y reste 30 jours, « Remettre »
     connexion.js          écran de connexion (une fois par appareil)
 sw.js                 garde l'appli dans le téléphone : elle s'ouvre tout de suite, même sans internet
 manifest.webmanifest  nom et icône quand on l'installe sur l'écran d'accueil
+supabase/functions/   la fonction « emails » : envoie avec le compte Google d'Eva (les clés sont dans Supabase, pas ici)
+gmail.html            page affichée après « Relier Gmail »
 docs/                 cahier des charges, ancienne maquette, création de la base Supabase
 ```
 

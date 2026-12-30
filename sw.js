@@ -3,13 +3,16 @@
  * Les fichiers de l'appli sont gardés dans le téléphone (cache) et mis à jour en arrière-plan.
  * À chaque nouvelle version : augmenter le numéro ci-dessous (eva-v75 → eva-v76).
  */
-const C = 'eva-v142';
+const C = 'eva-v143';
 const FICHIERS = [
   './',
   'index.html',
   'css/style.css',
   'images/logo.png',
   'images/email-photo.jpg',
+  'images/email-instagram.png',
+  'images/email-facebook.png',
+  'images/email-enveloppe.png',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
@@ -34,6 +37,7 @@ const FICHIERS = [
   'js/pages/copies-excel.js',
   'js/pages/email.js',
   'js/pages/envoi-emails.js',
+  'js/pages/envoi-gmail.js',
   'js/pages/corbeille.js',
   'js/glisser.js',
   'js/retour.js',

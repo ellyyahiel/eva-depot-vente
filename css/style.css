@@ -2975,3 +2975,17 @@ label.rgr {
   border: 1px solid #d9d4cf;
   padding-top: 12px;
 }
+
+/* ---------- Envoi des e-mails : les deux boutons ne se touchent pas (30 déc.) ---------- */
+.evBtns {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.evBtns .btn[hidden] {
+  display: none;
+}
+.evBtns .btn:disabled {
+  opacity: 0.4;
+}

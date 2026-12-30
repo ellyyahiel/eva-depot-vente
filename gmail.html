@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gmail · Eva</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#3b2416;font:18px/1.5 Inter,-apple-system,'Helvetica Neue',Arial,sans-serif;text-align:center}
+main{padding:24px;max-width:380px}
+img{border-radius:50%}
+h1{font-size:26px;line-height:1.25;margin:20px 0 8px}
+a{color:#1f5fa8}
+</style>
+</head>
+<body>
+<main><img src="images/logo.png" width="80" height="80" alt="Eva Circular Luxury"><h1 id="t"></h1><p id="p"></p><p><a href="./">Revenir à l'appli</a></p></main>
+<script>
+const T = {
+  ok: ['Gmail est relié', "L'appli peut maintenant envoyer les récapitulatifs. Elle ne peut pas lire les e-mails."],
+  refus: ["Gmail n'est pas relié", "Vous n'avez pas donné l'accord. Rien n'a changé."],
+  expire: ['Ce lien est trop vieux', "Retournez dans l'appli et appuyez encore une fois sur « Relier Gmail »."],
+  droit: ["Il manque l'accord pour envoyer", "Recommencez, et cochez la case pour envoyer des e-mails si Google la montre."],
+  compte: ["Ce n'est pas le bon compte", "Recommencez en choisissant le compte Google d'Eva."],
+  souci: ["Ça n'a pas marché", "Retournez dans l'appli et réessayez."],
+};
+const x = T[new URLSearchParams(location.search).get('r')] || T.souci;
+document.getElementById('t').textContent = x[0];
+document.getElementById('p').textContent = x[1];
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
  * Fin de mois → E-mails (30 déc.) : ouvre directement la liste des personnes à qui envoyer, avec « Changer le texte » en haut.
  * Celles qui ont vendu dans le mois sont déjà cochées. Chacune reçoit son propre e-mail, sans voir les autres.
  * d.envois = { '2026-11': '2026-12-01' } : le récapitulatif d'un mois déjà envoyé, et quand.
- * L'envoi lui-même n'est pas encore branché (compte Google d'Eva) : rien ne part d'ici pour l'instant.
+ * L'envoi lui-même (compte Google d'Eva) est dans envoi-gmail.js.
  */
 
 /* ---------- le contenu de l'e-mail d'une personne ---------- */
@@ -30,7 +30,10 @@ function recapDuMois(id, mois) {
   };
 }
 /* tout = la version ouverte par « Voir plus » : le même mail, avec toutes les pièces */
-function contenuEmail(d, mois, exemple, tout) {
+/* reel = la version qui part vraiment : images prises sur internet, toutes les pièces, et sans les liens
+   « Voir plus », « Voir » et « PDF » tant que leurs pages n'existent pas */
+const SITE_IMAGES = 'https://ellyyahiel.github.io/eva-depot-vente/images/';
+function contenuEmail(d, mois, exemple, tout, reel) {
   const langue = EMAIL_MOTS[d.langue] ? d.langue : 'fr',
     M = EMAIL_MOTS[langue],
     t = langue === 'fr' ? texteEmail() : { ...M, sign: texteEmail().sign },
@@ -40,14 +43,22 @@ function contenuEmail(d, mois, exemple, tout) {
         .replace(/\[prénom\]/g, d.prenom)
         .replace(/\[mois\]/g, nom),
     h = s => echapperHtml(rep(s)).replace(/\|/g, '<br>');
-  return { objet: rep(t.objet), html: dessinEmail(M, t, h, { ...(exemple || recapDuMois(d.id, mois)), tout }, langue === 'he') };
+  return { objet: rep(t.objet), html: dessinEmail(M, t, h, { ...(exemple || recapDuMois(d.id, mois)), tout: tout || reel, reel }, langue === 'he') };
 }
+/* Gmail ne sait pas poser du texte sur une photo : dans le vrai e-mail, la photo est le fond d'une case
+   (email-photo-titre.jpg, avec l'ombre du bas déjà dessinée) et le titre est écrit dans la case. */
+const photoTitre = (bonjour, titre) => {
+  const f = SITE_IMAGES + 'email-photo-titre.jpg';
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse"><tr><td height="404" valign="bottom" align="center" background="${f}" bgcolor="#230e06" style="height:404px;padding:0;vertical-align:bottom;text-align:center;background-color:#230e06;background-image:url('${f}');background-size:cover;background-position:center bottom;background-repeat:no-repeat;color:#ffffff"><div style="padding:0 6px 16px"><div style="font-size:17px;margin-bottom:6px">${bonjour}</div><div style="font-size:26px;font-weight:300;line-height:1.3;text-transform:uppercase">${titre}</div></div></td></tr></table>`;
+};
 /* le dessin choisi le 30 déc. : logo ; photo avec le titre ; la liste sur blanc ; l'addition sur une bande brune ;
    deux liens. Le tout dans un cadre blanc arrondi (8px) ; la signature en blanc dessous, sur le fond dégradé : beige en haut, brun très foncé en bas. Les styles sont dans le texte même, car une boîte mail ne lit pas les fichiers de style. */
 function dessinEmail(M, t, h, r, hebreu) {
   const fin = hebreu ? 'left' : 'right',
-    ligne = (a, b, td = '') => `<tr><td style="width:100%;${td}">${a}</td><td style="${td};text-align:${fin};white-space:nowrap;padding-inline-start:12px">${b}</td></tr>`,
-    table = l => `<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;text-align:start">${l}</table>`,
+    debut = hebreu ? 'right' : 'left',
+    ligne = (a, b, td = '') => `<tr><td style="width:100%;${td}">${a}</td><td style="${td};text-align:${fin};white-space:nowrap;padding-${debut}:12px">${b}</td></tr>`,
+    table = l => `<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;text-align:${debut}">${l}</table>`,
+    icone = n => (r.reel ? SITE_IMAGES : 'images/') + 'email-' + n + '.png',
     lien = 'color:#1f5fa8;text-decoration:underline;text-underline-offset:3px',
     somme = r.ventes.reduce((s, i) => s + Math.round(+i.vendu.part || 0), 0),
     solde = Math.round(r.part) - somme,
@@ -56,12 +67,13 @@ function dessinEmail(M, t, h, r, hebreu) {
     cachees = r.ventes.length - montrees.length,
     pieces = montrees.map(i => [echapperHtml(i.libelle), i.vendu.part]);
   if (solde > 1) pieces.unshift([h(M.solde), solde]);
+  const bonjour = h(t.bonjour.replace(/\s*,\s*$/, ''));
   const trait = i => `font-size:15px;padding:7px 0;${i ? 'border-top:1px solid #eee9e4' : ''}`;
-  return `<div class="mail"${hebreu ? ' dir="rtl"' : ''} style="background-color:#8a6248;background-image:linear-gradient(to bottom,#cdb298 0%,#8a6248 45%,#230e06 100%);padding:28px 14px;color:#3b2416;font-size:16px;line-height:1.5"><div style="background:#fff;border-radius:8px;overflow:hidden">
-  <div style="padding:6px 0;text-align:center;line-height:0"><img src="${document.querySelector('.logo').src}" alt="Eva Circular Luxury" width="68" height="68" style="width:68px;height:68px;border-radius:50%;display:inline-block;vertical-align:top"></div>
-  <div style="position:relative;background:#230e06;padding-bottom:34px"><img src="images/email-photo.jpg" alt="" style="display:block;width:100%">
+  return `<div class="mail"${hebreu ? ' dir="rtl"' : ''} style="${r.reel ? "max-width:412px;margin:0 auto;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;" : ''}background-color:#8a6248;background-image:linear-gradient(to bottom,#cdb298 0%,#8a6248 45%,#230e06 100%);padding:28px 14px;color:#3b2416;font-size:16px;line-height:1.5"><div style="background:#fff;border-radius:8px;overflow:hidden">
+  <div style="padding:6px 0;text-align:center;line-height:0"><img src="${r.reel ? SITE_IMAGES + 'logo.png' : document.querySelector('.logo').src}" alt="Eva Circular Luxury" width="68" height="68" style="width:68px;height:68px;border-radius:50%;display:inline-block;vertical-align:top"></div>
+  ${r.reel ? photoTitre(bonjour, h(M.titre)) : `<div style="position:relative;background:#230e06;padding-bottom:34px"><img src="images/email-photo.jpg" alt="" style="display:block;width:100%">
     <div style="position:absolute;left:0;right:0;bottom:33px;height:150px;background:linear-gradient(rgba(35,14,6,0),rgba(35,14,6,.6) 45%,#230e06)"></div>
-    <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff"><div style="font-size:17px;margin-bottom:6px">${h(t.bonjour.replace(/\s*,\s*$/, ''))}</div><div class="mailtitre" style="font-weight:300;line-height:1.3;text-transform:uppercase">${h(M.titre)}</div></div></div>
+    <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#fff"><div style="font-size:17px;margin-bottom:6px">${bonjour}</div><div class="mailtitre" style="font-weight:300;line-height:1.3;text-transform:uppercase">${h(M.titre)}</div></div></div>`}
   ${
     pieces.length
       ? `<div style="margin:0 18px;padding:36px 0 26px"><div style="font-size:24px;font-weight:300;text-align:center">${h(M.resume)}</div><div style="font-size:14px;color:#7d6f66;text-align:center;margin:2px 0 20px">${r.ventes.length ? M.vendues(r.ventes.length) : ''}</div>${table(pieces.map(([a, b], i) => ligne(a, formatShekels(b), trait(i))).join(''))}${cachees ? `<div style="border-top:1px solid #eee9e4;margin-top:7px;padding-top:14px;text-align:center;font-size:14px"><span data-voirplus role="button" tabindex="0" style="${lien};cursor:pointer">${M.tout}</span></div>` : ''}</div>
@@ -72,8 +84,8 @@ function dessinEmail(M, t, h, r, hebreu) {
   )}</div>`
       : `<div style="margin:0 14px;padding:36px 0 0;text-align:center">${h(M.rien)}</div>`
   }
-  <div style="padding:34px 12px;text-align:center;font-size:14px">${r.reste ? `<div style="margin-bottom:14px;white-space:nowrap">${M.reste(r.reste)} <span style="${lien}">${M.voir}</span></div>` : ''}<span style="${lien}">${M.pdf}</span></div>
-  </div><div style="padding:34px 20px 8px;text-align:center;color:#fff">${h(t.fin)}<br>${h(t.sign)}<div style="margin-top:10px"><a href="https://www.instagram.com/eva_circularluxury/" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="data:image/png;base64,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" alt="Instagram" width="18" height="18" style="width:18px;height:18px;display:block;opacity:.75"></a><a href="https://www.facebook.com/evacircularluxury" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAFQ0lEQVR42u2cW4hVVRjHf/89Xqa8ThJSKNlVIjTJB01MUYMGsjKzVFApughFaETUU/jSQw8RjFrUi4GlFWZRZGCWafUgiGY6aqZFhZe85XgpZ5yZfw97jYzjzDhnzzn7XOb84XCGM2dd9m+vvb5vfes7S6Qo2xXAXcBoYCRwG3AT0A+oCu8A54B/wvtvwC/APmAHsF1SU1p9VgpQhgGzgGnAJGBgN6usAzYD3wBrJB2k2GT7KtvzbX9tu8m5U6Pt9bbn2a4sBjD9bS+yfdDp66jtJbYHFSKY3rZfsn3C+dcJ2y/a7l0ocO6xvdOFp722780nmErby203u3DVbLvGdt9UrZjtEcCHwLgisRvbgNmS9uccUBi2n2TBXKetOmCmpG8zKRRlCOdh4IsihAMwCPjK9uycALL9DLAGqKR41QdYZfvprD5itmcEOBWUhpqBuZI+7jYg21OBdUBfSksNwAOS1icGZPtWYGue5px6YBewGzgCnAqvOqBXWNy2vIYBo4AbMxzldcBYSQeS+jnbUvZbztheYbva9tUJ+7wwwza3JvKTghOYlv6z/Zrtqiw4sNUJ2q/JtJHJKXrIP9m+PYsefnVCj3til8x8WOQtTyNWFOI6kyTtyfOELeAt27264gctBu5IoVO1wIOSTheIVRsFPN+VeM7xFB6retujcrSIru5Gv47b7t/ZCHoWGJLC3aqRtLMAfaMhwMLOwqRHUhg952xfm8MwTHU3+3eodfi29Qh6FBiawl36TNKxAvawrwNmtgdofkod+KgIliELLllqhK2ZPzINfyRQIzAkqeWyPQCYA0wl3lurahVdqAuLUAM3d7OfTcBwSYdb7P6sFOAA1HYDznTgvU6MSFUW+1kBPAIsa4EyLaWhuyshnLuBtSlZ2BZNBYjCdvDElBr9K2G5ZUDa2zhTbFdExHvlg1Nq9HSC0TMm9DFtDQbGRMCdKTZ6KkGZ8Xm0ZqMj4gwLCnUEEWd/5EsjI+I0lLR0NkGZgfkGNKLAnbZ8xsJHRMT7RWW1r0ERMKDMoUMNiID+ZQ4dA5Lthiw6YX9KuiFfV2M7CmuybN30hgj4t4Tu+C1ZfiLORMSZpKWibDu9ZyPgRAkBGp1tzz8Cfi8hQGOyXN+BMqDOtT8C9pQCGdvXECcxZB3QlvIE3aG2RMDOhIvIUgdUB9RG4YchP5Yt2GX6QVJTS0z68/IEfZm+bD3BXZ9SustDCSbflXlIQG+0PRTCVo+kQ8SpKGXF2iTp74uAgt4pc7moFS1/tAa0FjhWZsNBWm2PXwQkqR54s8yHpZIutDeCAGqAoz0YzjHg7dYfXAJI0jng9R4MaEnb3IH2EhaWknAPvci1F3i37YeXAQrP33PEaSQ9Rc3AU5IarwgoQNoc5qOeojcktbvc6iwn6GVgew+A8zPwakf/7BBQMPtzgJMlDOc4MEPS+YwBBUj7iDOtGkoQTiPwmKROI6pXTLuT9B3wZJjISkVNwAJJG6/0xS7lJUp6H5gXqJeCxXpC0uqufLnLiZuhwseBC0UMpx6YL2llVwtklNkq6QNgSpEuak8C90lalUmhjFN/g78wgfgsn2LRNmC8pE2ZFkyUGx1OMBgX1m2FPHk7OLwTJP2apILEyeOS6iW9QpxjXVugDuBkSYuCT0eqgNq4AWOAFyiMff4TxD+MGyvp+8Iaz3a/KxywlMug/ZGCPWCpnYuqtD3X9oY2R3RlG1Cj7XWhrT65uJZeuag0rG1WA6ttDwfuB6YD57NQ/SlgI7AB+FTS4VzebBXBaFxM/CO33cTb5DvSPCbwf/LAzl2U/utiAAAAAElFTkSuQmCC" alt="Facebook" width="18" height="18" style="width:18px;height:18px;display:block;opacity:.75"></a><a href="mailto:eva@circular-luxury.com" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAEI0lEQVR42u2bXYhVVRSAv3Wd/AFNwlIiM0MTHwo1IslIUBPKijIiIqWnyiDCR3sMgqjHnqKwlyghQSpMSFJHUigEy5+XyqHUMrSyKK38G78ePLdmhjl3zv2dO/fuD+blHM7aa313n73PWfcOJBKJRCKRSCQSwxBDD6gTgLXAamABMAO4qkPrvwicAg4AHwDvRcT5XEHq/cAbwE1dOmGOAesiYnv5QGmAnOeArV0sh6z2beq6QTMomzlbgXFp1QGgH3ggIraHOhH4BpiVvAziKDC/BKxJcoZlNrCmJ9ut8rgAfAWc6VAJU4DbK+zSj6Aed3guqHd1+jRRl2S1Dscx1PM5J/d3y72kfpnj4HwJGJ9z3Vx1ehfImQ7MyTk9HitzSJ3XwXLmZTXmMpIg1T/VJzpQzmr195GKLyKozDvqpA4QM0F9vWjR1QhS3a/OGcNyZqmfV1NwtYJU/1AfG4NyHlJPV1tsLYJUL2fTdPwYENOjvqT211JorYLK7FNnt7GcmereegqsV5DqL1k3oN3kLFdP1ltcJUFfqBsLxulXX1bHtYGYcVkuRW+pjVmtVQvqzQZcq54tONhu9fpRlHOdur1grv+oT2fX9dYsKAswXz1ccOBT6spRkLNUPVEwx6/V2wZcW5+gLMgk9e2CCVzKdo5SC8SEur7CG/lQ3lUnD4lRv6ABwZ5S/yqYzA51RhPlTFO3FczlnLo+J07jBGUBF6lHCib2g3p3E+TcoX5XMIej6p0VYjVWUBZ0ivp+wQQvqhvUaJCcZyv0sYbyoXrNCPEaL6jGZD8aKdkRxrpa3dzoD6WpgmqY7sfUxTXIWaT2FRzjuLqkitjNFZQNMlXdUu+CWWFj+Ltg7I/VaVXm3nxBNW65W9SpFeJNVjc1+9GiZYJqfGj7Vl01cK1QS+qDVeyUJ9SldeTbWkHlZnj2HFSU0+qe7K+avs2Oer9cGBVBA265Ddn0bzSX1Vcb8YJcSVBTXwUiwoh4DVgJnGxg6F+BVRHxYkT0N7OGpr8rZaJ6ufJjrJ0NCLcHWBgRn7Qi95YIyiT9DNwHvAJcqiHEpeza5RFxopVtgqatQRXGXFjpvh+GXeqCJuaTm0vPaDS2IuIAsCwr+klgKXArUG5DnAUOA58BmyLi0Gg14XoYRSLiIHBwwCc5MTt+rl162z20Ee0kpuWL9FglCUqCkqAkKAlqc0F5P/G9oYs8zMw5fqYE/JRz8hb1+U43o74AzM05/WOobwHPVIjRx5Wf5XcisyvIAXgz1HuBT9NqMywryv/tsxNYnnwMYndELCsLuhnYB1ybvADwG7A4IvpK2Uvi98Cj2Ylu5zTwcET0DXoOiog9wGKgt4vl7Mpmzt7/vORsfSuAx4F7gBv5v5HVaZwFjnOlz705InalGyiRSCQSiUQiUYh/AUYXUaGNIHFtAAAAAElFTkSuQmCC" alt="E-mail" width="18" height="18" style="width:18px;height:18px;display:block;opacity:.75"></a></div></div></div>`;
+  ${r.reel ? (r.reste ? `<div style="padding:28px 12px;text-align:center;font-size:14px">${M.reste(r.reste)}</div>` : pieces.length ? '' : '<div style="height:36px"></div>') : `<div style="padding:34px 12px;text-align:center;font-size:14px">${r.reste ? `<div style="margin-bottom:14px;white-space:nowrap">${M.reste(r.reste)} <span style="${lien}">${M.voir}</span></div>` : ''}<span style="${lien}">${M.pdf}</span></div>`}
+  </div><div style="padding:34px 20px 8px;text-align:center;color:#fff">${h(t.fin)}<br>${h(t.sign)}<div style="margin-top:10px"><a href="https://www.instagram.com/eva_circularluxury/" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="${icone('instagram')}" alt="Instagram" width="18" height="18" style="width:18px;height:18px;display:block"></a><a href="https://www.facebook.com/evacircularluxury" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="${icone('facebook')}" alt="Facebook" width="18" height="18" style="width:18px;height:18px;display:block"></a><a href="mailto:eva@circular-luxury.com" target="_blank" rel="noopener" style="display:inline-block;padding:10px;line-height:0"><img src="${icone('enveloppe')}" alt="E-mail" width="18" height="18" style="width:18px;height:18px;display:block"></a></div></div></div>`;
 }
 
 /* ---------- la liste des personnes ---------- */
@@ -275,16 +287,5 @@ function popupAjouterPersonnes() {
       };
       peindre();
     },
-  );
-}
-function popupConfirmerEnvoi() {
-  const L = personnesEnvoi().filter(d => envoi.coches.has(d.id) && d.email);
-  ouvrirPopup(
-    `<h2>Envoyer ${combienEmails(L.length)} ?</h2>
-    ${L.map(d => `<div class="kv"><span>${echapperHtml(nomComplet(d))}</span><span class="nw">${aVendu(d, envoi.mois) ? montantAffiche(recapDuMois(d.id, envoi.mois).aPayer) : ''}</span></div>`).join('')}
-    <p class="mute">Chacune reçoit seulement son récapitulatif.</p>
-    <p class="cnxErr">L'envoi n'est pas encore branché : rien ne peut partir pour l'instant.</p>
-    <div class="btnrow" style="margin-top:16px"><button class="btn" id="ok" disabled style="opacity:.4">Envoyer</button><button class="btn ghost" id="no">Annuler</button></div>`,
-    (p, close) => (p.querySelector('#no').onclick = close),
   );
 }
